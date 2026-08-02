@@ -91,7 +91,13 @@ if (!root || !canvas) {
         s >>>= 0;
         return s / 0x100000000;
       };
-      const inverted = Array.from({ length: rows * cols }, () => rnd() < 0.42);
+      /**
+       * The point in the 0→100% fill at which each cell flips from black to
+       * white. Uniform and seeded, so the order is scattered but identical on
+       * every reload — the randomness IS the reveal, which is why the old
+       * diagonal wave was removed rather than layered on top of it.
+       */
+      const flipAt = Array.from({ length: rows * cols }, () => rnd());
 
       /**
        * The wordmark mask, centred on the grid.
@@ -156,16 +162,22 @@ if (!root || !canvas) {
 
         ctx.clearRect(0, 0, w, h);
 
+        /**
+         * Every cell draws on every frame — there is no wavefront to hide
+         * behind. The field starts entirely black with white tokens, and each
+         * cell flips to white the moment `fill` passes its own threshold.
+         *
+         * Flips are instant, never eased. Easing two thousand of them would
+         * blur the whole grid into a grey wash and lose the granular,
+         * mechanical read that makes it work.
+         */
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < cols; c++) {
-            // Diagonal wave: cells arrive top-left first.
-            const wave = (c / cols + r / rows) / 2;
-            if (wave > fill) continue;
-
             const x = c * CELL_W;
             const y = r * CELL_H;
             const i = r * cols + c;
             const lit = inMask(c, r);
+            const flipped = fill > flipAt[i];
 
             // As `resolve` runs, mask cells snap solid and the rest recede.
             // The falloff has to be steep — at anything gentler the wordmark
@@ -173,17 +185,23 @@ if (!root || !canvas) {
             const isBlock = lit && resolve > 0.12;
             const dim = resolve * (lit ? 0 : 0.94);
 
-            if (isBlock || inverted[i]) {
-              ctx.globalAlpha = isBlock ? 1 : 1 - dim;
+            if (isBlock) {
+              ctx.globalAlpha = 1;
+              ctx.fillStyle = paper;
+              ctx.fillRect(x, y, CELL_W - 2, CELL_H - 2);
+              continue; // wordmark cells carry no token text
+            }
+
+            ctx.globalAlpha = 1 - dim;
+
+            if (flipped) {
               ctx.fillStyle = paper;
               ctx.fillRect(x, y, CELL_W - 2, CELL_H - 2);
             }
 
-            if (!isBlock) {
-              ctx.globalAlpha = 1 - dim;
-              ctx.fillStyle = inverted[i] ? ink : paper;
-              ctx.fillText(TOKEN, x + 3, y + CELL_H / 2 - 1);
-            }
+            // Ink on a flipped (white) cell, paper on the black ground.
+            ctx.fillStyle = flipped ? ink : paper;
+            ctx.fillText(TOKEN, x + 3, y + CELL_H / 2 - 1);
           }
         }
 

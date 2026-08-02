@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# Screenshot source for the social card, not a page anyone should land on.
+Disallow: /og
+
+Sitemap: https://notjxvn.com/sitemap.xml

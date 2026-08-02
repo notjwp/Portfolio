@@ -1,0 +1,118 @@
+---
+import '@fontsource-variable/archivo';
+import '../styles/globals.css';
+import { site } from '../data/site';
+
+/**
+ * The source for `public/og.png`. Not a route anyone should land on — it exists
+ * so `npm run og` can screenshot it at exactly 1200×630.
+ *
+ * Building the card as a real page rather than reaching for `satori`,
+ * `canvaskit` or `sharp` means zero new dependencies and a card that looks
+ * exactly like the site, because it *is* the site: same fonts, same tokens,
+ * same grain.
+ */
+---
+
+<!doctype html>
+<html lang="en" data-theme="ink">
+  <head>
+    <meta charset="utf-8" />
+    <title>OG card — {site.name}</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link
+      rel="preload"
+      href="/fonts/DepartureMono-Regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+  </head>
+
+  <body>
+    <div class="card" data-og-card>
+      <div class="top micro">
+        <span>{site.shortName}</span>
+        <span>Portfolio</span>
+      </div>
+
+      <h1 class="name display">
+        <span>Jeevan</span>
+        <span>W Prakash</span>
+      </h1>
+
+      <div class="bottom">
+        <p class="role label">{site.role}</p>
+        <p class="host micro">{new URL(site.url).host}</p>
+      </div>
+
+      <div class="grain" aria-hidden="true"></div>
+    </div>
+  </body>
+</html>
+
+<style>
+  body {
+    margin: 0;
+    background: var(--ink);
+  }
+
+  .card {
+    position: relative;
+    width: 1200px;
+    height: 630px;
+    overflow: clip;
+    background: var(--bg);
+    color: var(--fg);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 56px 64px;
+  }
+
+  .top {
+    display: flex;
+    justify-content: space-between;
+    color: var(--fg-2);
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .name {
+    /* Fixed, not clamped — the card is always exactly 1200px wide, so a fluid
+       size would only introduce a way for it to be wrong. */
+    font-size: 132px;
+    line-height: 0.9;
+    margin: 0;
+  }
+
+  .name span {
+    display: block;
+  }
+
+  .bottom {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+    padding-top: 28px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .role {
+    color: var(--fg);
+  }
+
+  .host {
+    color: var(--fg-2);
+  }
+
+  .grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: url('/noise.png');
+    background-size: 64px 64px;
+    opacity: 0.035;
+  }
+</style>

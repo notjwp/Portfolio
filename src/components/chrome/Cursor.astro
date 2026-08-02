@@ -1,19 +1,20 @@
 ---
 /**
- * Two elements: a crosshair that tracks the pointer exactly, and a readout
- * that eases behind it showing either live coordinates or a contextual label
- * pulled from the nearest `[data-cursor]` ancestor.
+ * A disc that inverts everything it passes over, plus a label that eases
+ * behind it.
  *
- * Set `data-cursor="VIEW"` (or OPEN, COPY, TYPE…) on any interactive element
- * to swap the readout.
+ * The inversion is not a filter or a canvas trick — it is `mix-blend-mode:
+ * difference` with a paper-coloured fill. White differenced against paper
+ * reads near-black, against ink reads near-white, and against a canvas reads
+ * as its own negative. One rule, every surface, no per-theme logic.
+ *
+ * Set `data-cursor="View"` (or Open, Copy, Mail…) on any interactive element
+ * to name the action. Nothing shows when the pointer is over plain content.
  */
 ---
 
 <div class="cursor" data-cursor-root aria-hidden="true">
-  <div class="cross" data-cursor-cross>
-    <span class="h"></span>
-    <span class="v"></span>
-  </div>
+  <div class="disc" data-cursor-disc></div>
   <span class="readout micro" data-cursor-readout></span>
 </div>
 
@@ -24,9 +25,6 @@
     z-index: var(--z-cursor);
     pointer-events: none;
 
-    /* The whole reason this works in a two-colour palette: difference blending
-       inverts the cursor against paper, ink, images and canvases alike, with
-       no per-theme rules anywhere. */
     mix-blend-mode: difference;
     color: var(--paper);
 
@@ -39,7 +37,7 @@
     opacity: 1;
   }
 
-  .cross,
+  .disc,
   .readout {
     position: absolute;
     top: 0;
@@ -47,28 +45,32 @@
     will-change: transform;
   }
 
-  .cross span {
-    position: absolute;
+  /**
+   * The single deliberate exception to the project-wide `border-radius: 0`
+   * rule in globals.css. Do not "fix" it — the cursor is meant to be a disc.
+   */
+  .disc {
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px; /* centre on the pointer */
+    border-radius: 50%;
     background: currentColor;
-    display: block;
+    transition: width var(--dur-fast) var(--ease-hover),
+      height var(--dur-fast) var(--ease-hover),
+      margin var(--dur-fast) var(--ease-hover);
   }
 
-  .h {
-    width: 17px;
-    height: 1px;
-    transform: translate(-50%, -50%);
-  }
-
-  .v {
-    width: 1px;
-    height: 17px;
-    transform: translate(-50%, -50%);
+  /* Grows over anything interactive, reinforcing the label rather than
+     repeating it. */
+  :global(html[data-cursor-over]) .disc {
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
   }
 
   .readout {
-    /* Offset clear of the crosshair so it never sits under the thing you are
-       pointing at. */
-    margin: 14px 0 0 16px;
+    /* Clear of the disc at its larger size, so the label is never swallowed. */
+    margin: 34px 0 0 36px;
     white-space: nowrap;
     line-height: 1;
   }

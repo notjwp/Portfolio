@@ -11,7 +11,9 @@ import { site } from '../../data/site';
  */
 ---
 
-<div class="bar micro">
+{/* A <nav>, not a <div>: it is a set of navigation links, and as a bare div it
+    left content outside any landmark — axe's `region` rule caught it. */}
+<nav class="bar micro" aria-label="Social links and resume">
   <div class="links">
     {
       site.socials.map((s) => (
@@ -29,7 +31,7 @@ import { site } from '../../data/site';
   <a class="resume" href={site.resume.href} target="_blank" rel="noopener" data-cursor="OPEN">
     {site.resume.label} ↗
   </a>
-</div>
+</nav>
 
 <style>
   .bar {

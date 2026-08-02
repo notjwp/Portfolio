@@ -63,8 +63,11 @@
     mix-blend-mode: normal;
   }
 
+  /* --paper-70, not --paper-40. At 40% over ink this label lands around 4:1,
+     which fails AA for 10px text — axe flagged it. 70% is ~9:1 and reads
+     better anyway at this size. */
   .word {
-    color: var(--paper-40);
+    color: var(--paper-70);
   }
 
   /* The site's two registers, applied to the loader: numeral in the display

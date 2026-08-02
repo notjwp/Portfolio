@@ -1,0 +1,178 @@
+---
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import '@fontsource-variable/archivo';
+import '../styles/globals.css';
+import { site } from '../data/site';
+
+/**
+ * Deliberately does NOT use Base.astro. A PDF viewer has no business running
+ * the loading sequence, the HUD, the grain overlay or the custom cursor — it
+ * should open instantly and get out of the way. Same design language, none of
+ * the furniture.
+ *
+ * The file's presence is resolved here, at build time, rather than leaning on
+ * `<object>` fallback to mean two different things. "The PDF is missing" and
+ * "your browser will not render a PDF inline" are different problems and
+ * deserve different copy — one is for Jeevan, the other is for a visitor.
+ */
+const PDF = '/resume.pdf';
+const hasPdf = existsSync(path.join(process.cwd(), 'public', 'resume.pdf'));
+
+const title = `Resume — ${site.name}`;
+---
+
+<!doctype html>
+<html lang="en" data-theme="paper">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={`Resume for ${site.name}, ${site.role}.`} />
+    {/* The PDF is the canonical artifact; this is only a wrapper around it. */}
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="/fonts/DepartureMono-Regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+  </head>
+
+  <body>
+    <a class="skip-link" href="#viewer">Skip to document</a>
+
+    <div class="page">
+      <header class="bar micro">
+        {/* Visually the title lives in the bar as a plain span, but that span
+            is display:none below 560px — so it cannot be the document's only
+            <h1>. This .sr-only heading guarantees one at every viewport, and
+            it lives inside the header so it is not orphaned outside a
+            landmark. It is absolutely positioned, so it never becomes a flex
+            item. */}
+        <h1 class="sr-only">{title}</h1>
+        <a class="back" href="/">← {site.name}</a>
+        <span class="mid" aria-hidden="true">Resume</span>
+        {
+          hasPdf ? (
+            <a class="dl" href={PDF} download>
+              Download PDF ↓
+            </a>
+          ) : (
+            <span class="dl muted">Not available</span>
+          )
+        }
+      </header>
+
+      <main class="viewer" id="viewer">
+        {
+          hasPdf ? (
+            <object data={PDF} type="application/pdf" aria-label={title}>
+              {/* Reached when the browser refuses to render a PDF inline —
+                  common on mobile. The download must always be offered here. */}
+              <div class="fallback">
+                <p class="label">This browser cannot display the PDF inline.</p>
+                <p class="note">Open it directly instead.</p>
+                <a class="action label" href={PDF} download>
+                  Download PDF ↓
+                </a>
+              </div>
+            </object>
+          ) : (
+            <div class="fallback">
+              <p class="label">resume.pdf not found</p>
+              <p class="note">
+                Add the file at <code>public/resume.pdf</code> and rebuild. This page picks it up
+                automatically — nothing else needs changing.
+              </p>
+              <a class="action label" href="/">
+                ← Back to the site
+              </a>
+            </div>
+          )
+        }
+      </main>
+    </div>
+  </body>
+</html>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    /* dvh so the viewer does not jump when a mobile URL bar collapses. */
+    height: 100dvh;
+    padding: var(--s-4) var(--inset) var(--inset);
+    gap: var(--s-4);
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  .bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-5);
+    color: var(--fg-2);
+  }
+
+  .back:hover,
+  .dl:hover {
+    color: var(--fg);
+  }
+
+  .mid {
+    color: var(--fg);
+  }
+
+  .muted {
+    opacity: 0.5;
+  }
+
+  .viewer {
+    flex: 1;
+    min-height: 0; /* lets the object actually shrink inside the flex column */
+    border: 1px solid var(--rule);
+  }
+
+  object {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .fallback {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-4);
+    padding: var(--s-6);
+    text-align: center;
+  }
+
+  .note {
+    color: var(--fg-2);
+    max-width: 46ch;
+  }
+
+  code {
+    font-family: inherit;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .action {
+    margin-top: var(--s-4);
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 2px;
+  }
+
+  @media (max-width: 560px) {
+    .mid {
+      display: none;
+    }
+  }
+</style>

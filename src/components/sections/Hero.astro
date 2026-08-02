@@ -20,9 +20,10 @@ const year = new Date().getFullYear();
   <p class="kicker micro">Portfolio / {year}</p>
 
   <div class="name-block">
+    {/* The space between the spans is load-bearing: they are inline on desktop
+        so the name reads as one line, and only become blocks below 900px. */}
     <h1 class="name display" data-parallax="0.94">
-      <span class="line">Jeevan</span>
-      <span class="line">W Prakash</span>
+      <span class="line">Jeevan</span> <span class="line">W Prakash</span>
     </h1>
 
     {/* 11px hard against ~300px. That collision IS the hierarchy — resist
@@ -81,15 +82,30 @@ const year = new Date().getFullYear();
     gap: var(--s-6);
   }
 
+  /**
+   * Sized locally rather than by changing --fs-display-xl: that token also
+   * drives every GhostTitle, so editing it would resize the whole site to fix
+   * one headline.
+   *
+   * The coefficient is tuned by measuring the rendered width, not by assuming
+   * an em-advance for Archivo — "Jeevan W Prakash" is 16 characters against 9
+   * for "W Prakash", so the one-line size is roughly a third smaller.
+   */
   .name {
-    font-size: var(--fs-display-xl);
+    /* 10.2vw, measured not guessed. 1024px is the binding case: the role label
+       is a fixed 11px while the name scales, so clearance is tightest there.
+       At 10.6vw it left 11px — this leaves ~47px. Shrinking the name 4% is a
+       far better trade than dropping the label onto its own line at mid
+       widths, which would lose the collision that is the whole composition. */
+    font-size: clamp(2.5rem, 10.2vw, 12.5rem);
+    white-space: nowrap;
     /* Consumes what parallax.ts writes; the component keeps its own transform. */
     transform: translate3d(0, var(--parallax-y, 0), 0);
     margin-left: -0.055em; /* optical: aligns the J's stem to the inset */
   }
 
   .line {
-    display: block;
+    display: inline;
   }
 
   .role {
@@ -146,14 +162,27 @@ const year = new Date().getFullYear();
     transform: translate3d(0, var(--parallax-y, 0), 0);
   }
 
+  /**
+   * Below 900px the name stacks again and returns to the full display size.
+   * One line on a phone would drop it to ~43px — barely larger than a heading,
+   * and the whole point of the hero is that the name dominates.
+   */
+  @media (max-width: 900px) {
+    .name {
+      font-size: var(--fs-display-xl);
+      white-space: normal;
+      margin-left: -0.04em;
+    }
+    .line {
+      display: block;
+    }
+  }
+
   @media (max-width: 760px) {
     .foot {
       flex-direction: column;
       align-items: flex-start;
       gap: var(--s-5);
-    }
-    .name {
-      margin-left: -0.04em;
     }
   }
 

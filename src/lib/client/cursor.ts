@@ -16,7 +16,7 @@ const fine = window.matchMedia('(pointer: fine)');
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 if (cursor) {
-  const cross = cursor.querySelector<HTMLElement>('[data-cursor-cross]');
+  const disc = cursor.querySelector<HTMLElement>('[data-cursor-disc]');
   const readout = cursor.querySelector<HTMLElement>('[data-cursor-readout]');
 
   let raf = 0;
@@ -30,7 +30,9 @@ if (cursor) {
     eased.x += (target.x - eased.x) * 0.18;
     eased.y += (target.y - eased.y) * 0.18;
 
-    if (cross) cross.style.transform = `translate3d(${target.x}px, ${target.y}px, 0)`;
+    // The disc tracks exactly; only the label eases. A large disc lagging
+    // behind the pointer reads as broken input rather than as weight.
+    if (disc) disc.style.transform = `translate3d(${target.x}px, ${target.y}px, 0)`;
     if (readout) readout.style.transform = `translate3d(${eased.x}px, ${eased.y}px, 0)`;
 
     raf = requestAnimationFrame(frame);
@@ -56,14 +58,23 @@ if (cursor) {
       raf = requestAnimationFrame(frame);
     }
 
+    /**
+     * Over plain content the readout is empty — no coordinates. The live x,y
+     * competed with the disc for attention and said nothing actionable; a
+     * label only appears when there is actually something to do.
+     */
     const hit = (e.target as Element | null)?.closest?.('[data-cursor]');
-    setLabel(hit?.getAttribute('data-cursor') ?? `${Math.round(e.clientX)},${Math.round(e.clientY)}`);
+    setLabel(hit?.getAttribute('data-cursor') ?? '');
+    root.toggleAttribute('data-cursor-over', hit !== null && hit !== undefined);
   }
 
   function teardown(): void {
     cancelAnimationFrame(raf);
     active = false;
     root.removeAttribute('data-cursor-on');
+    // Otherwise the disc stays stuck at its enlarged size if the pointer
+    // leaves the window while over a link.
+    root.removeAttribute('data-cursor-over');
   }
 
   function enable(): void {

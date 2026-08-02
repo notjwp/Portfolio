@@ -24,7 +24,16 @@ const positional = args.filter((a) => !a.startsWith('--'));
    Order-independent, and it means the common case needs no path argument —
    which matters because Git Bash rewrites a bare "/" into a Windows path. */
 const widths = positional.filter((a) => /^\d+$/.test(a)).map(Number);
-const path = positional.find((a) => !/^\d+$/.test(a)) ?? '/';
+const rawPath = positional.find((a) => !/^\d+$/.test(a)) ?? '/';
+/**
+ * Git Bash rewrites any argument that looks like a POSIX path — `/resume`
+ * arrives as `C:/Program Files/Git/resume`. Pass paths WITHOUT the leading
+ * slash (`npm run shot -- resume 1440`) and they are normalised here; a
+ * mangled absolute path is salvaged by taking its last segment.
+ */
+const path = rawPath.startsWith('/')
+  ? rawPath
+  : `/${rawPath.replace(/^.*[/\\]/, '')}`;
 const sizes = widths.length ? widths : [1440, 768, 390];
 
 const fullPage = flags.includes('--full');

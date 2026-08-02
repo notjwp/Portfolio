@@ -57,6 +57,13 @@ export function createRippleMatrix(): SketchInstance {
       originY = (env.h - kh * ROWS) / 2;
       ripples = [];
       nextIdle = 0;
+      /**
+       * Reset too. ResizeObserver fires more than once (mount, then layout
+       * settle), and leaving this stale meant the second still-frame draw no
+       * longer took the "first emission" branch below — so reduced motion
+       * rendered a single lit key at the origin instead of a wavefront.
+       */
+      idleStep = 0;
     },
 
     draw(ctx, env) {
@@ -67,9 +74,17 @@ export function createRippleMatrix(): SketchInstance {
         nextIdle = env.t + IDLE_EVERY;
         const col = phrase[idleStep % phrase.length];
         const row = (idleStep * 2) % ROWS;
+        const first = idleStep === 0;
         idleStep++;
         const c = centre(col, row);
-        ripples.push({ x: c.x, y: c.y, born: env.t });
+        /**
+         * The first ripple is backdated so it is already mid-expansion. Under
+         * reduced motion only one frame is ever drawn, and a ripple at age zero
+         * is a single lit key rather than a legible wavefront — the still frame
+         * has to read as the idea. It also removes a dead beat at the start of
+         * the animated version.
+         */
+        ripples.push({ x: c.x, y: c.y, born: first ? env.t - 0.45 : env.t });
       }
 
       if (env.pointer.active) {

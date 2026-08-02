@@ -242,6 +242,19 @@ table {
   width: 100%;
 }
 
+/**
+ * Skip layout and paint for sections that are still off screen.
+ *
+ * `contain-intrinsic-size` is required alongside it: without a size estimate
+ * the scrollbar would jump around as each section is measured for the first
+ * time. Applied from the second section onward — the Hero is above the fold
+ * and must never be deferred, since it holds the LCP element.
+ */
+main > :not(:first-child) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100vh;
+}
+
 /* Inversion is the accent — so selection inverts too. */
 ::selection {
   background: var(--fg);
