@@ -42,7 +42,7 @@ export const site: Site = {
   shortName: 'JWP',
   role: 'AI Engineer',
   tagline: 'Building the future with AI — one intelligent system at a time.',
-  bio: 'Specialising in machine learning, LLMs, and scalable AI applications.',
+  bio: 'Specialising in Genertive AI, Machine Learning, Large Language Models, and scalable AI applications.',
   email: 'jeevanwp005@gmail.com',
 
   // ASSUMPTION: inferred, not stated. Correct both if wrong — they drive the

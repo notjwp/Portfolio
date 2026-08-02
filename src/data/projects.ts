@@ -44,10 +44,9 @@ export interface Project {
   theme: 'paper' | 'ink';
 }
 
-// TODO(jeevan): replace every href below with the real repository or live URL.
-// Deliberately pointed at the profile rather than a guessed path — a dead link
-// on a portfolio is worse than no link.
-const PROFILE = 'https://github.com/notjwp';
+const MULTI_RAG = 'https://github.com/notjwp/Multilingual-RAG';
+const THE_SENTINEL = 'https://github.com/notjwp/The-Sentinel';
+const ACCESSIBILITY_KEYBOARD = 'https://github.com/notjwp/Accessibility-Keyboard' 
 
 export const projects: Project[] = [
   {
@@ -58,10 +57,8 @@ export const projects: Project[] = [
     narrative:
       'Retrieval that does not degrade when the question and the corpus disagree on language. A hybrid dense-sparse index with cross-lingual reranking, chunk boundaries derived from document structure rather than token counts, and an evaluation harness that scores grounding and citation accuracy on every commit.',
     role: 'Design & Engineering',
-    // Inferred from the project and the confirmed toolchain — unlike a date,
-    // a wrong stack is visible and correctable at a glance.
-    stack: ['Python', 'PyTorch', 'LangChain', 'Qdrant'],
-    links: [{ label: 'GitHub', href: PROFILE }],
+    stack: ['Python', 'PyTorch', 'FastAPI', 'Next.js', 'ChromaDB', 'PostgreSQL'],
+    links: [{ label: 'GitHub', href: MULTI_RAG }],
     sketch: 'embedding-field',
     theme: 'ink',
   },
@@ -73,8 +70,8 @@ export const projects: Project[] = [
     narrative:
       'A review service that reads a diff the way a senior engineer would. Static analysis narrows the search space, an LLM reasons over the survivors with repository context, and findings are ranked by exploitability rather than count. Runs in CI and refuses to report noise.',
     role: 'Design & Engineering',
-    stack: ['Python', 'LangChain', 'FastAPI', 'Docker'],
-    links: [{ label: 'GitHub', href: PROFILE }],
+    stack: ['Python', 'GitHub App API', 'FastAPI', 'Docker', 'Redis'],
+    links: [{ label: 'GitHub', href: THE_SENTINEL }],
     sketch: 'scan-lattice',
     theme: 'paper',
   },
@@ -86,8 +83,8 @@ export const projects: Project[] = [
     narrative:
       'A text-entry system for people who cannot use a conventional keyboard. Scanning and dwell input drive an on-device predictive model, so intent is inferred from very few actuations and nothing leaves the machine. Measured in keystrokes saved, not features shipped.',
     role: 'Design & Engineering',
-    stack: ['TypeScript', 'ONNX Runtime', 'Web Speech API'],
-    links: [{ label: 'GitHub', href: PROFILE }],
+    stack: ['Python', 'Tkinter', 'Ollama', 'MediaPipe'],
+    links: [{ label: 'GitHub', href: ACCESSIBILITY_KEYBOARD }],
     sketch: 'ripple-matrix',
     theme: 'ink',
   },

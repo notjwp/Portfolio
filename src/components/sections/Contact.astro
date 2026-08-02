@@ -1,7 +1,7 @@
 ---
-import MagneticLink from '../primitives/MagneticLink.astro';
-import WordRule from '../primitives/WordRule.astro';
-import { site } from '../../data/site';
+import MagneticLink from "../primitives/MagneticLink.astro";
+import WordRule from "../primitives/WordRule.astro";
+import { site } from "../../data/site";
 
 /**
  * Ink, closing the alternation: capabilities is paper and the document footer
@@ -14,20 +14,30 @@ import { site } from '../../data/site';
 ---
 
 <section id="contact" data-theme="ink" class="contact">
-  <WordRule words={['Available', 'For', 'Work', 'Worldwide']} />
+  <WordRule words={["Get", "In", "Touch"]} />
 
   <div class="middle">
     <h2 class="sr-only">Contact</h2>
 
     <p class="email display">
-      <MagneticLink href={`mailto:${site.email}`} cursorLabel="Mail" strength={0.18} max={14}>
+      <MagneticLink
+        href={`mailto:${site.email}`}
+        cursorLabel="Mail"
+        strength={0.18}
+        max={14}
+      >
         {site.email}
       </MagneticLink>
     </p>
 
     <p class="actions label">
       {/* aria-live so the swap to "Copied" is announced exactly once. */}
-      <button type="button" class="copy" data-copy={site.email} aria-live="polite">
+      <button
+        type="button"
+        class="copy"
+        data-copy={site.email}
+        aria-live="polite"
+      >
         <span data-copy-label>Copy address</span>
       </button>
     </p>
@@ -35,14 +45,16 @@ import { site } from '../../data/site';
     <p class="socials label">
       {
         site.socials
-          .filter((s) => s.href.startsWith('http'))
+          .filter((s) => s.href.startsWith("http"))
           .map((s) => (
             <MagneticLink href={s.href} cursorLabel="Open" newTab={s.newTab}>
               {s.label} ↗
             </MagneticLink>
           ))
       }
-      <MagneticLink href={site.resume.href} cursorLabel="Open" newTab>Resume ↗</MagneticLink>
+      <MagneticLink href={site.resume.href} cursorLabel="Open" newTab
+        >Resume ↗</MagneticLink
+      >
     </p>
   </div>
 
@@ -50,7 +62,14 @@ import { site } from '../../data/site';
     <span>{site.location}</span>
     <span class="status">
       IND({site.timezoneLabel}) <time data-clock={site.timezone}>--:--</time>
-      {site.available && <><span class="dot" aria-hidden="true" />Available</>}
+      {
+        site.available && (
+          <>
+            <span class="dot" aria-hidden="true" />
+            Available
+          </>
+        )
+      }
     </span>
   </div>
 </section>
@@ -150,5 +169,5 @@ import { site } from '../../data/site';
 </style>
 
 <script>
-  import '../../lib/client/copy';
+  import "../../lib/client/copy";
 </script>
