@@ -1,0 +1,124 @@
+---
+/* TEMPORARY — primitive harness. Replaced by the real composition at R9. */
+import Base from '../layouts/Base.astro';
+import Decode from '../components/primitives/Decode.astro';
+import GhostTitle from '../components/primitives/GhostTitle.astro';
+import MagneticLink from '../components/primitives/MagneticLink.astro';
+import Marquee from '../components/primitives/Marquee.astro';
+import Reveal from '../components/primitives/Reveal.astro';
+import SpecTable from '../components/primitives/SpecTable.astro';
+import WordRule from '../components/primitives/WordRule.astro';
+import { site } from '../data/site';
+
+const projectRows = [
+  { cells: ['01', 'MULTILINGUAL RAG PLATFORM', 'PYTHON · PYTORCH · QDRANT', '2026'], href: '#p1', cursorLabel: 'VIEW' },
+  { cells: ['02', 'THE SENTINEL', 'LANGCHAIN · FASTAPI · DOCKER', '2025'], href: '#p2', cursorLabel: 'VIEW' },
+  { cells: ['03', 'ACCESSIBILITY KEYBOARD', 'TYPESCRIPT · ONNX', '2024'], href: '#p3', cursorLabel: 'VIEW' },
+];
+
+const specRows = [
+  { cells: ['Role', 'Design & Engineering'] },
+  { cells: ['Stack', 'Python · PyTorch · Qdrant'] },
+  { cells: ['Year', '2026'] },
+  { cells: ['Status', 'In production'] },
+];
+---
+
+<Base>
+  <main id="main">
+    <section data-theme="paper" class="pane first">
+      <p class="micro dim">SPEC TABLE — INDEX VARIANT / HOVER A ROW</p>
+      <SpecTable head={['№', 'Project', 'Stack', 'Year']} rows={projectRows} />
+
+      <p class="micro dim spaced">SPEC TABLE — SPEC VARIANT</p>
+      <div class="narrow"><SpecTable rows={specRows} variant="spec" /></div>
+
+      <p class="micro dim spaced">MAGNETIC LINKS — HOVER</p>
+      <p class="links label">
+        {site.socials.map((s) => (
+          <MagneticLink href={s.href} cursorLabel="OPEN" newTab={s.newTab}>{s.label}</MagneticLink>
+        ))}
+        <MagneticLink href={site.resume.href} cursorLabel="OPEN" newTab>RESUME ↗</MagneticLink>
+      </p>
+
+      <p class="display l spaced">
+        <MagneticLink href={`mailto:${site.email}`} cursorLabel="COPY" strength={0.22} max={14}>
+          {site.email}
+        </MagneticLink>
+      </p>
+    </section>
+
+    <section data-theme="ink" class="pane">
+      <p class="micro dim">SPEC TABLE ON INK — SAME MECHANISM</p>
+      <SpecTable head={['№', 'Project', 'Stack', 'Year']} rows={projectRows} />
+
+      <div class="spaced"></div>
+      <Marquee items={['MACHINE LEARNING', 'LLMS', 'RETRIEVAL', 'EVALUATION', 'INFERENCE', 'SYSTEMS']} />
+      <p class="micro dim spaced">SHORT LIST — SAME VELOCITY, SHORTER LOOP</p>
+      <Marquee items={['PYTHON', 'PYTORCH']} />
+    </section>
+
+    <section data-theme="paper" class="pane tall">
+      <WordRule words={['ONE', 'INTELLIGENT', 'SYSTEM', 'AT', 'A', 'TIME']} />
+      <div class="gap"></div>
+      <Reveal kind="mask"><p class="display l">mask</p></Reveal>
+      <Reveal kind="rise"><p class="display l">rise</p></Reveal>
+    </section>
+
+    <section data-theme="ink" class="pane ghost-pane">
+      <GhostTitle text="Selected Work" />
+      <div class="over">
+        <p class="label"><Decode text="GHOST TITLE + PARALLAX" /></p>
+      </div>
+    </section>
+
+    <section data-theme="paper" class="pane short"></section>
+  </main>
+</Base>
+
+<style>
+  .pane {
+    background: var(--bg);
+    color: var(--fg);
+    padding: var(--section-y) var(--inset);
+  }
+  .first {
+    padding-top: calc(var(--hud-h) + var(--section-y));
+  }
+  .tall {
+    min-height: 90vh;
+  }
+  .short {
+    min-height: 60vh;
+  }
+  .ghost-pane {
+    position: relative;
+    min-height: 110vh;
+    overflow: hidden;
+  }
+  .over {
+    position: relative;
+    z-index: 1;
+    padding-top: 20vh;
+  }
+  .l {
+    font-size: var(--fs-display-l);
+  }
+  .dim {
+    color: var(--fg-2);
+  }
+  .spaced {
+    margin-top: var(--s-8);
+  }
+  .narrow {
+    max-width: 420px;
+  }
+  .gap {
+    height: var(--s-8);
+  }
+  .links {
+    display: flex;
+    gap: var(--s-7);
+    flex-wrap: wrap;
+  }
+</style>

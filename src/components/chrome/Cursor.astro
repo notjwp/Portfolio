@@ -1,0 +1,79 @@
+---
+/**
+ * Two elements: a crosshair that tracks the pointer exactly, and a readout
+ * that eases behind it showing either live coordinates or a contextual label
+ * pulled from the nearest `[data-cursor]` ancestor.
+ *
+ * Set `data-cursor="VIEW"` (or OPEN, COPY, TYPE…) on any interactive element
+ * to swap the readout.
+ */
+---
+
+<div class="cursor" data-cursor-root aria-hidden="true">
+  <div class="cross" data-cursor-cross>
+    <span class="h"></span>
+    <span class="v"></span>
+  </div>
+  <span class="readout micro" data-cursor-readout></span>
+</div>
+
+<style>
+  .cursor {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-cursor);
+    pointer-events: none;
+
+    /* The whole reason this works in a two-colour palette: difference blending
+       inverts the cursor against paper, ink, images and canvases alike, with
+       no per-theme rules anywhere. */
+    mix-blend-mode: difference;
+    color: var(--paper);
+
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-hover);
+  }
+
+  /* Only revealed once the script confirms a fine pointer is present. */
+  :global(html[data-cursor-on]) .cursor {
+    opacity: 1;
+  }
+
+  .cross,
+  .readout {
+    position: absolute;
+    top: 0;
+    left: 0;
+    will-change: transform;
+  }
+
+  .cross span {
+    position: absolute;
+    background: currentColor;
+    display: block;
+  }
+
+  .h {
+    width: 17px;
+    height: 1px;
+    transform: translate(-50%, -50%);
+  }
+
+  .v {
+    width: 1px;
+    height: 17px;
+    transform: translate(-50%, -50%);
+  }
+
+  .readout {
+    /* Offset clear of the crosshair so it never sits under the thing you are
+       pointing at. */
+    margin: 14px 0 0 16px;
+    white-space: nowrap;
+    line-height: 1;
+  }
+</style>
+
+<script>
+  import '../../lib/client/cursor';
+</script>

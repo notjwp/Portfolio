@@ -1,0 +1,42 @@
+---
+/**
+ * The wordmark, rebuilt from a 5×7 dot grid on canvas. Dots swell toward the
+ * cursor — the site's one moment of playfulness, spent in the footer where it
+ * rewards someone who has read the whole page.
+ *
+ * The canvas is `aria-hidden` with a `.sr-only` sibling carrying the real
+ * text, so the wordmark is a heading to assistive tech and a texture to
+ * everyone else. Renders a static frame under reduced motion or on touch,
+ * where there is no cursor to react to.
+ */
+export interface Props {
+  text: string;
+  class?: string;
+}
+
+const { text, class: className } = Astro.props;
+---
+
+<div class:list={['wordmark', className]}>
+  <span class="sr-only">{text}</span>
+  <canvas data-dotmatrix data-dotmatrix-text={text} aria-hidden="true"></canvas>
+</div>
+
+<style>
+  .wordmark {
+    position: relative;
+    width: 100%;
+  }
+
+  canvas {
+    width: 100%;
+    /* `color` is read by the script for the fill, so the wordmark inherits
+       whatever theme its section is on without any JS theme logic. */
+    color: var(--fg);
+    display: block;
+  }
+</style>
+
+<script>
+  import '../../lib/client/dotmatrix';
+</script>

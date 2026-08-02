@@ -1,0 +1,180 @@
+---
+/**
+ * A technical table whose rows invert under a wiping bar on hover.
+ *
+ * The inversion uses `mix-blend-mode: difference` rather than swapping a colour
+ * on hover. That matters: blending is per-pixel, so text inverts *progressively
+ * as the bar passes it*. A colour swap flips every cell at once, which reads as
+ * a state change rather than a wipe — and the wipe is the whole craft of it.
+ */
+export interface SpecRow {
+  cells: string[];
+  /** Makes the whole row one link and one tab stop. */
+  href?: string;
+  /** Readout shown by the crosshair cursor. */
+  cursorLabel?: string;
+}
+
+export interface Props {
+  head?: string[];
+  rows: SpecRow[];
+  /**
+   * `index` — full width with a head row (project index, capabilities).
+   * `spec`  — compact label/value list inside a case study.
+   */
+  variant?: 'index' | 'spec';
+  class?: string;
+}
+
+const { head, rows, variant = 'index', class: className } = Astro.props;
+---
+
+{/* The variant class is `compact`, not `spec` — naming it `spec` would collide
+    with the base class and `.spec.spec` would match every table. */}
+<table class:list={['spec', variant === 'spec' ? 'compact' : 'index', className]}>
+  {
+    head && (
+      <thead>
+        <tr>
+          {head.map((h) => (
+            <th class="head label">{h}</th>
+          ))}
+        </tr>
+      </thead>
+    )
+  }
+  <tbody>
+    {
+      rows.map((row) => (
+        <tr class="row" data-cursor={row.cursorLabel}>
+          {row.cells.map((c, i) => (
+            <td>
+              {i === 0 && row.href ? (
+                <a class="cell link" href={row.href}>
+                  {c}
+                </a>
+              ) : (
+                <span class="cell">{c}</span>
+              )}
+            </td>
+          ))}
+        </tr>
+      ))
+    }
+  </tbody>
+</table>
+
+<style>
+  .spec {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .head {
+    color: var(--fg-2);
+    text-align: left;
+    font-weight: 400;
+    padding: 0 var(--s-3) var(--s-3) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .head:last-child,
+  td:last-child {
+    text-align: right;
+    padding-right: 0;
+  }
+
+  .row {
+    position: relative;
+    /* Scopes the blend below to this row rather than the whole page. */
+    isolation: isolate;
+    /**
+     * REQUIRED, not cosmetic. `isolation` makes the row an isolated group, and
+     * a group's backdrop starts transparent — difference blending against
+     * nothing leaves the source colour untouched, so the cells rendered as
+     * literal #FDFDFD on paper and vanished. This gives the blend an opaque
+     * surface. The sweep bar is a negative-z-index child, so it paints above
+     * this background and below the text, exactly as needed.
+     */
+    background: var(--bg);
+  }
+
+  td {
+    padding: var(--s-3) var(--s-3) var(--s-3) 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: var(--fs-label);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* The wiping bar. A transform, so it stays on the compositor. */
+  .row::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--fg);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-fast) var(--ease-hover);
+  }
+
+  .row:hover::before,
+  .row:focus-within::before {
+    transform: scaleX(1);
+  }
+
+  /**
+   * The blend is applied to a span inside the cell, never to the <td> itself.
+   * Blend modes and stacking contexts on table elements are a genuinely quirky
+   * corner of CSS; a plain inline-block is an ordinary box and behaves.
+   *
+   * #FDFDFD differenced against paper reads near-black; against the ink bar it
+   * reads near-white. One rule, both themes, no colour logic anywhere.
+   */
+  .cell {
+    display: inline-block;
+    color: #fdfdfd;
+    mix-blend-mode: difference;
+  }
+
+  @supports not (mix-blend-mode: difference) {
+    .cell {
+      color: var(--fg);
+      mix-blend-mode: normal;
+      transition: color var(--dur-fast) var(--ease-hover);
+    }
+    .row:hover .cell {
+      color: var(--bg);
+    }
+  }
+
+  /* Stretches the first cell's link over the whole row: one tab stop, and the
+     markup stays a real table. Transparent, so blending it is a no-op. */
+  .link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Compact two-column variant — no head, label left, value right. */
+  .compact td {
+    padding: var(--s-2) 0;
+  }
+
+  .compact td:first-child {
+    width: 34%;
+  }
+
+  .compact td:first-child .cell {
+    /* Differenced mid-grey: reads as secondary on paper and on ink alike. */
+    color: #8a8a8a;
+  }
+
+  @media (max-width: 640px) {
+    td {
+      padding: var(--s-2) var(--s-2) var(--s-2) 0;
+    }
+  }
+</style>

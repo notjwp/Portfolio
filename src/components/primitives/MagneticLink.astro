@@ -1,0 +1,97 @@
+---
+/**
+ * A link that leans toward the cursor, with a hairline underline that wipes in
+ * from the left.
+ *
+ * The easing is a CSS transition rather than a JS lerp loop — `magnetic.ts`
+ * only writes `--mx`/`--my` and the transition does the smoothing. Fewer moving
+ * parts, and nothing runs when the pointer is elsewhere.
+ */
+export interface Props {
+  href: string;
+  /** How hard it pulls. Above ~0.5 it stops feeling like a link. */
+  strength?: number;
+  /** Maximum displacement in px. Beyond ~12 it detaches from its own hit area. */
+  max?: number;
+  /** Readout shown by the crosshair cursor: OPEN, COPY, VIEW… */
+  cursorLabel?: string;
+  newTab?: boolean;
+  class?: string;
+}
+
+const {
+  href,
+  strength = 0.35,
+  max = 10,
+  cursorLabel,
+  newTab = false,
+  class: className,
+} = Astro.props;
+
+// Never on mailto: — a blank tab is left stranded behind the mail client.
+const opensNewTab = newTab && !href.startsWith('mailto:');
+---
+
+<a
+  href={href}
+  class:list={['magnet', className]}
+  data-magnetic
+  data-magnetic-strength={strength}
+  data-magnetic-max={max}
+  data-cursor={cursorLabel}
+  target={opensNewTab ? '_blank' : undefined}
+  rel={opensNewTab ? 'noopener' : undefined}
+>
+  <slot />
+</a>
+
+<style>
+  .magnet {
+    position: relative;
+    display: inline-block;
+    transform: translate3d(var(--mx, 0), var(--my, 0), 0);
+    transition: transform var(--dur-base) var(--ease-out-quart);
+  }
+
+  .magnet::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.25em;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-fast) var(--ease-hover);
+  }
+
+  .magnet:hover::after,
+  .magnet:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  /**
+   * Keyboard focus gets the underline but never the magnetic transform: the
+   * pointer is not there, and an element that jumps when focused is
+   * disorienting. `magnetic.ts` writes nothing on focus, so this is only a
+   * guard against a stale offset persisting into a focus state.
+   */
+  .magnet:focus-visible {
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .magnet {
+      transform: none;
+      transition: none;
+    }
+    .magnet::after {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import '../../lib/client/magnetic';
+</script>

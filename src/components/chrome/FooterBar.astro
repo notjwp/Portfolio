@@ -1,0 +1,66 @@
+---
+import { site } from '../../data/site';
+
+/**
+ * The fixed bottom bar — the lower jaw of the instrument frame. Same
+ * blend-mode trick as the HUD so it stays legible over every section.
+ *
+ * Separate from the document footer (see Footer.astro): this one is always on
+ * screen and carries the links someone might want at any moment; that one is
+ * the end of the page.
+ */
+---
+
+<div class="bar micro">
+  <div class="links">
+    {
+      site.socials.map((s) => (
+        <a
+          href={s.href}
+          data-cursor="OPEN"
+          {...(s.newTab ? { target: '_blank', rel: 'noopener' } : {})}
+        >
+          {s.label}
+        </a>
+      ))
+    }
+  </div>
+
+  <a class="resume" href={site.resume.href} target="_blank" rel="noopener" data-cursor="OPEN">
+    {site.resume.label} ↗
+  </a>
+</div>
+
+<style>
+  .bar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: var(--z-hud);
+    height: var(--hud-h);
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-5);
+    padding: 0 var(--inset);
+
+    mix-blend-mode: difference;
+    color: var(--paper);
+    pointer-events: none;
+  }
+
+  .bar a {
+    pointer-events: auto;
+  }
+
+  .links {
+    display: flex;
+    gap: var(--s-7);
+  }
+
+  @media (max-width: 560px) {
+    .links {
+      gap: var(--s-4);
+    }
+  }
+</style>

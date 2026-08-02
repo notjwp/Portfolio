@@ -1,0 +1,90 @@
+---
+/**
+ * A phrase spread edge to edge as a section divider, its words rising in on a
+ * stagger. Replaces `<hr>` while carrying meaning — the cheapest, highest
+ * impact device in the system.
+ *
+ * Reuses the shared `[data-reveal]` observer rather than owning one, and the
+ * per-word delay is pure CSS off `--i`, so a seven-word rule still costs
+ * exactly one observed element.
+ */
+export interface Props {
+  /** One word per cell. Keep to 4–7 — beyond that the spacing stops reading. */
+  words: string[];
+  class?: string;
+}
+
+const { words, class: className } = Astro.props;
+---
+
+<div class:list={['rule', 'micro', className]} data-reveal>
+  {/*
+    The phrase is exposed once for assistive tech and the visible words are
+    hidden from it, so a screen reader hears a sentence rather than seven
+    disconnected fragments. `.sr-only` is absolutely positioned, so it never
+    becomes a flex item and cannot disturb the justification.
+  */}
+  <span class="sr-only">{words.join(' ')}</span>
+  {
+    words.map((word, i) => (
+      <span class="word" style={`--i:${i}`} aria-hidden="true">
+        {word}
+      </span>
+    ))
+  }
+</div>
+
+<style>
+  .rule {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s-3);
+    width: 100%;
+    color: var(--fg-2);
+  }
+
+  .word {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  @media (scripting: enabled) {
+    .word {
+      opacity: 0;
+      transform: translateY(0.8em);
+    }
+  }
+
+  .rule[data-in] .word {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity var(--dur-base) var(--ease-out-quart),
+      transform var(--dur-base) var(--ease-out-expo);
+    transition-delay: calc(var(--i) * 45ms);
+  }
+
+  /* Six words forced edge to edge on a phone produce unreadable spacing, so
+     below 640px the rule stops justifying and simply wraps. */
+  @media (max-width: 640px) {
+    .rule {
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: var(--s-2) var(--s-4);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .word {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import '../../lib/client/reveal';
+</script>

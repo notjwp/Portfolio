@@ -1,0 +1,104 @@
+---
+/**
+ * Reveals its children once, when scrolled into view.
+ *
+ * All motion is CSS; the shared observer only flips a `data-in` attribute.
+ * That keeps work off the main thread and means a failed or blocked script
+ * degrades to "everything visible" rather than "everything blank".
+ */
+export interface Props {
+  /**
+   * `mask` wipes up from behind a clip edge — for display type.
+   * `rise` lifts and fades — the default, for blocks of copy.
+   * `fade` is opacity only — where movement would be noise.
+   */
+  kind?: 'mask' | 'rise' | 'fade';
+  /** ms, usually from `stagger(i)`. */
+  delay?: number;
+  class?: string;
+}
+
+const { kind = 'rise', delay = 0, class: className } = Astro.props;
+---
+
+<div
+  class:list={['reveal', kind, className]}
+  data-reveal
+  style={`--reveal-delay:${delay}ms`}
+>
+  <div class="inner"><slot /></div>
+</div>
+
+<style>
+  /**
+   * Two elements by necessity, not preference. The outer element is what the
+   * IntersectionObserver watches and must stay unclipped: hiding it with
+   * `clip-path` drives its visible area to zero, so Chromium reports an
+   * intersection ratio of 0, the threshold is never met, and it can never
+   * reveal itself. All hiding happens on `.inner`, whose geometry the
+   * observer does not consider.
+   *
+   * Consequence: `.mask` establishes a clipping context, so content that must
+   * escape its bounds cannot be wrapped in a mask Reveal.
+   */
+  .reveal {
+    --reveal-delay: 0ms;
+  }
+
+  .mask {
+    overflow: clip;
+  }
+
+  /**
+   * Pre-reveal state is gated behind `scripting: enabled`. Without it, a
+   * visitor with JS disabled gets permanently invisible content, because the
+   * observer that adds [data-in] never runs. Browsers too old for the query
+   * skip the block and render everything visible — the correct degradation.
+   */
+  @media (scripting: enabled) {
+    /* 101% keeps descenders from peeking above the clip edge. */
+    .mask .inner {
+      transform: translateY(101%);
+    }
+
+    .rise .inner {
+      transform: translateY(1.1em);
+      opacity: 0;
+    }
+
+    .fade .inner {
+      opacity: 0;
+    }
+  }
+
+  /* Transitions live on the revealed state so the first paint never animates. */
+  .mask[data-in] .inner {
+    transform: none;
+    transition: transform var(--dur-reveal) var(--ease-out-expo) var(--reveal-delay);
+  }
+
+  .rise[data-in] .inner {
+    transform: none;
+    opacity: 1;
+    transition:
+      transform var(--dur-reveal) var(--ease-out-expo) var(--reveal-delay),
+      opacity var(--dur-base) var(--ease-out-quart) var(--reveal-delay);
+  }
+
+  .fade[data-in] .inner {
+    opacity: 1;
+    transition: opacity var(--dur-slow) var(--ease-out-quart) var(--reveal-delay);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal .inner {
+      transform: none;
+      opacity: 1;
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import '../../lib/client/reveal';
+</script>

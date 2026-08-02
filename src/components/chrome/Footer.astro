@@ -1,0 +1,49 @@
+---
+import { site } from '../../data/site';
+import DotMatrix from '../primitives/DotMatrix.astro';
+
+/**
+ * The end of the document — distinct from the always-visible FooterBar.
+ * The dot-matrix wordmark is the closing statement, and its bottom padding
+ * clears the fixed bar so the two never collide.
+ */
+const year = new Date().getFullYear();
+---
+
+<footer class="foot" data-theme="ink" id="colophon">
+  <div class="top micro">
+    <span>© {year} {site.name}</span>
+    <span>Built with code, not templates</span>
+  </div>
+
+  <DotMatrix text={site.name} class="mark" />
+</footer>
+
+<style>
+  .foot {
+    background: var(--bg);
+    color: var(--fg);
+    padding: var(--s-9) var(--inset) calc(var(--hud-h) + var(--s-7));
+  }
+
+  .top {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-5);
+    color: var(--fg-2);
+    padding-bottom: var(--s-8);
+  }
+
+  .mark {
+    /* The wordmark is 95 dot-columns wide; full bleed is the only scale at
+       which it reads as a mark rather than as noise. */
+    width: 100%;
+  }
+
+  @media (max-width: 640px) {
+    .top {
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+  }
+</style>

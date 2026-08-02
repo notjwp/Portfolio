@@ -1,0 +1,41 @@
+---
+/**
+ * The first thing anyone sees. Renders over fully-formed content, never
+ * instead of it, so it cannot affect LCP or hide the page from crawlers.
+ *
+ * Skipped entirely for repeat visits within a session and under reduced
+ * motion — a loading animation someone has already watched is just latency.
+ */
+---
+
+<div class="loader" data-loader aria-hidden="true">
+  <canvas data-loader-canvas></canvas>
+</div>
+
+<style>
+  .loader {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-loader);
+    background: var(--ink);
+    pointer-events: none;
+
+    clip-path: inset(0 0 0 0);
+    transition: clip-path var(--dur-slow) var(--ease-out-expo);
+  }
+
+  .loader[data-loader-done] {
+    /* Wipes upward, so the page appears to rise into place. */
+    clip-path: inset(0 0 100% 0);
+  }
+
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+</style>
+
+<script>
+  import '../../lib/client/loader';
+</script>

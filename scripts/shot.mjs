@@ -29,6 +29,11 @@ const sizes = widths.length ? widths : [1440, 768, 390];
 
 const fullPage = flags.includes('--full');
 const reduceMotion = flags.some((f) => f === '--motion=reduce');
+/** --scroll=1200 — scroll before capturing, to verify scroll-triggered state. */
+const scrollTo = Number(flags.find((f) => f.startsWith('--scroll='))?.split('=')[1] ?? 0);
+/** --wait=700 — override the settle delay, to catch a transient state. */
+const waitFlag = flags.find((f) => f.startsWith('--wait='))?.split('=')[1];
+const waitMs = waitFlag === undefined ? undefined : Number(waitFlag);
 const base = process.env.BASE_URL ?? 'http://localhost:3000';
 const outDir = '.shots';
 
@@ -39,7 +44,13 @@ let failed = false;
 
 for (const width of sizes) {
   const context = await browser.newContext({
-    viewport: { width, height: Math.round(width * 0.68) },
+    // Realistic device heights. Deriving height from width produced absurdly
+    // short viewports (390x265), which made fixed bars look like they were
+    // colliding with content when they were not.
+    viewport: {
+      width,
+      height: width < 500 ? 844 : width < 900 ? 1024 : Math.round(width * 0.62),
+    },
     deviceScaleFactor: 2,
     reducedMotion: reduceMotion ? 'reduce' : 'no-preference',
   });
@@ -51,9 +62,40 @@ for (const width of sizes) {
   });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
 
+  // The site must make zero third-party requests: fonts are self-hosted and
+  // there is no CDN, analytics or embed anywhere. Anything off-origin is a bug.
+  const baseOrigin = new URL(base).origin;
+  page.on('request', (r) => {
+    const origin = new URL(r.url()).origin;
+    if (origin !== baseOrigin && !r.url().startsWith('data:')) {
+      problems.push(`third-party request: ${r.url()}`);
+    }
+  });
+
   await page.goto(base + path, { waitUntil: 'networkidle' });
-  // Let entrance animations settle before capturing.
-  await page.waitForTimeout(reduceMotion ? 300 : 2200);
+
+  if (fullPage) {
+    // A full-page screenshot captures below-fold content WITHOUT scrolling, so
+    // IntersectionObservers never fire and every scroll-revealed element is
+    // photographed in its hidden state. Walk the page first to trigger them,
+    // then return to the top.
+    await page.evaluate(async () => {
+      const step = window.innerHeight * 0.8;
+      for (let y = 0; y < document.body.scrollHeight; y += step) {
+        window.scrollTo({ top: y, behavior: 'instant' });
+        await new Promise((r) => setTimeout(r, 60));
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+  }
+
+  if (scrollTo) {
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), scrollTo);
+  }
+
+  // Let entrance animations settle before capturing — or override with
+  // --wait=700 to catch a transient state like the loading sequence.
+  await page.waitForTimeout(waitMs ?? (reduceMotion ? 300 : 2200));
 
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
