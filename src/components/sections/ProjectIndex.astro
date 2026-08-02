@@ -1,0 +1,50 @@
+---
+import GhostTitle from '../primitives/GhostTitle.astro';
+import SpecTable from '../primitives/SpecTable.astro';
+import { projects } from '../../data/projects';
+
+/**
+ * The index comes *before* the case studies deliberately: it gives the shape of
+ * the work in three seconds and then lets the reader choose. Three full-bleed
+ * spreads with no index is an unnavigable slideshow.
+ *
+ * Rows are derived here rather than exported from `projects.ts` — the content
+ * layer should not import a component's prop type.
+ *
+ * No Year column: those values were deliberately omitted in R4 because they are
+ * facts about real work that were not supplied. Add the column when the data
+ * has it, not before — an empty Year column is the exact failure the omission
+ * was meant to avoid.
+ */
+const rows = projects.map((p) => ({
+  cells: [p.index, p.title, p.stack.join(' · '), p.role],
+  href: `#${p.slug}`,
+  cursorLabel: 'View',
+}));
+---
+
+<section id="work" data-theme="paper" class="index">
+  <h2 class="sr-only">Selected Work</h2>
+  <GhostTitle text="Selected Work" />
+
+  <div class="table">
+    <SpecTable head={['№', 'Project', 'Stack', 'Role']} rows={rows} />
+  </div>
+</section>
+
+<style>
+  .index {
+    position: relative;
+    background: var(--bg);
+    color: var(--fg);
+    padding: var(--section-y) var(--inset);
+    overflow: clip;
+  }
+
+  /* The table crosses the ghost title rather than clearing it. */
+  .table {
+    position: relative;
+    z-index: 1;
+    padding-top: clamp(120px, 20vh, 280px);
+  }
+</style>

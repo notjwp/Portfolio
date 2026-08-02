@@ -1,0 +1,154 @@
+---
+import MagneticLink from '../primitives/MagneticLink.astro';
+import WordRule from '../primitives/WordRule.astro';
+import { site } from '../../data/site';
+
+/**
+ * Ink, closing the alternation: capabilities is paper and the document footer
+ * is paper, so this is the last inversion before the end.
+ *
+ * The clock and availability marker deliberately mirror the HUD — a bookend
+ * that closes the composition. `clock.ts` already drives every `[data-clock]`
+ * on the page, so this needs no new JavaScript.
+ */
+---
+
+<section id="contact" data-theme="ink" class="contact">
+  <WordRule words={['Available', 'For', 'Work', 'Worldwide']} />
+
+  <div class="middle">
+    <h2 class="sr-only">Contact</h2>
+
+    <p class="email display">
+      <MagneticLink href={`mailto:${site.email}`} cursorLabel="Mail" strength={0.18} max={14}>
+        {site.email}
+      </MagneticLink>
+    </p>
+
+    <p class="actions label">
+      {/* aria-live so the swap to "Copied" is announced exactly once. */}
+      <button type="button" class="copy" data-copy={site.email} aria-live="polite">
+        <span data-copy-label>Copy address</span>
+      </button>
+    </p>
+
+    <p class="socials label">
+      {
+        site.socials
+          .filter((s) => s.href.startsWith('http'))
+          .map((s) => (
+            <MagneticLink href={s.href} cursorLabel="Open" newTab={s.newTab}>
+              {s.label} ↗
+            </MagneticLink>
+          ))
+      }
+      <MagneticLink href={site.resume.href} cursorLabel="Open" newTab>Resume ↗</MagneticLink>
+    </p>
+  </div>
+
+  <div class="foot micro">
+    <span>{site.location}</span>
+    <span class="status">
+      IND({site.timezoneLabel}) <time data-clock={site.timezone}>--:--</time>
+      {site.available && <><span class="dot" aria-hidden="true" />Available</>}
+    </span>
+  </div>
+</section>
+
+<style>
+  .contact {
+    background: var(--bg);
+    color: var(--fg);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: calc(var(--hud-h) + var(--section-y)) var(--inset)
+      calc(var(--hud-h) + var(--s-6));
+  }
+
+  /* Generous silence — this is the last thing anyone reads. */
+  .middle {
+    margin: auto 0;
+    padding: clamp(var(--s-9), 12vh, 160px) 0;
+  }
+
+  .email {
+    font-size: var(--fs-display-l);
+    /* The address is long; let it break rather than overflow at 390. */
+    overflow-wrap: anywhere;
+  }
+
+  .actions {
+    margin-top: var(--s-6);
+  }
+
+  .copy {
+    color: var(--fg-2);
+    padding: var(--s-2) 0;
+    border-bottom: 1px solid var(--rule);
+    transition: color var(--dur-fast) var(--ease-hover);
+  }
+
+  .copy:hover {
+    color: var(--fg);
+  }
+
+  .socials {
+    display: flex;
+    gap: var(--s-7);
+    flex-wrap: wrap;
+    margin-top: var(--s-8);
+  }
+
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-5);
+    color: var(--fg-2);
+    border-top: 1px solid var(--rule);
+    padding-top: var(--s-4);
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7em;
+  }
+
+  .dot {
+    width: 5px;
+    height: 5px;
+    background: currentColor;
+    animation: pulse 3s var(--ease-hover) infinite;
+  }
+
+  @keyframes pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .socials {
+      gap: var(--s-5);
+    }
+    .foot {
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dot {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import '../../lib/client/copy';
+</script>

@@ -1,27 +1,95 @@
-# build output
+# ─── Build output ────────────────────────────────────────────────────────────
 dist/
-# generated types
+.output/
+
+# Deploy-platform scratch dirs
+.vercel/
+.netlify/
+
+# ─── Astro / Vite generated ──────────────────────────────────────────────────
 .astro/
+.vite/
 
-# dependencies
+# ─── Dependencies ────────────────────────────────────────────────────────────
 node_modules/
+.pnpm-store/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
 
-# logs
+# ─── TypeScript ──────────────────────────────────────────────────────────────
+*.tsbuildinfo
+
+# ─── Test and tooling output ─────────────────────────────────────────────────
+coverage/
+.nyc_output/
+
+# Playwright — a devDependency here only so `npm run shot` can drive a browser
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Screenshots from `npm run shot`. Regenerated on demand and never meaningful
+# in a diff — a binary that changes on every run would bloat history fast.
+.shots/
+
+# ─── Logs ────────────────────────────────────────────────────────────────────
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-
-# environment variables
+# ─── Environment ─────────────────────────────────────────────────────────────
+# Everything, then explicitly allow a committed template. Safer than listing
+# each variant: a stray `.env.staging` is ignored by default rather than by
+# remembering to add it.
 .env
-.env.production
+.env.*
+!.env.example
 
-# macOS-specific files
-.DS_Store
+# ─── Caches and temp files ───────────────────────────────────────────────────
+.cache/
+.temp/
+.tmp/
+*.tgz
 
-# jetbrains setting folder
+# ─── Editors ─────────────────────────────────────────────────────────────────
+# .vscode/extensions.json and launch.json are committed on purpose: they point
+# a fresh clone at the Astro extension and a working dev-server debug config.
+# Everything else in there is personal settings.
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+
 .idea/
+*.iml
+*.swp
+*.swo
+*~
 
-# screenshots from scripts/shot.mjs
-/.shots/
+# ─── OS cruft ────────────────────────────────────────────────────────────────
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# ─── NOT ignored, deliberately ───────────────────────────────────────────────
+# public/resume.pdf     — a site asset; it has to ship with the build
+# package-lock.json     — pins the exact dependency tree for reproducible builds
+# public/fonts/*        — self-hosted fonts, including the SIL OFL licence
+# AGENTS.md, CLAUDE.md  — repo guidance, useful to anyone (or anything) cloning

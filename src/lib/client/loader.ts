@@ -1,4 +1,5 @@
 import { GLYPH_H, textToDots } from '../dotfont';
+import { markReady } from './ready';
 
 /**
  * The loading sequence: a grid of tokens that resolves into the wordmark, then
@@ -14,7 +15,12 @@ import { GLYPH_H, textToDots } from '../dotfont';
  */
 const HOLD_KEY = 'jwp:seen';
 
-const FILL_MS = 600; // tokens sweep in on a diagonal
+/**
+ * 900, not 600. At 600 the count raced from 0 to 100 faster than it could be
+ * read, which wastes the one beat the sequence has. This is the main lever if
+ * LCP needs shortening later — see the note in the plan.
+ */
+const FILL_MS = 900; // tokens sweep in on a diagonal, driven by the counter
 const RESOLVE_MS = 620; // wordmark emerges out of the noise
 const HOLD_MS = 180;
 const CELL_W = 78;
@@ -31,7 +37,7 @@ function finish(el: HTMLElement): void {
   } catch {
     /* private mode — replaying the loader is harmless */
   }
-  window.dispatchEvent(new CustomEvent('jwp:loaded'));
+  markReady();
   el.addEventListener('transitionend', () => el.remove(), { once: true });
   // Belt and braces: if the transition never fires, do not strand an overlay.
   setTimeout(() => el.remove(), 1200);
@@ -47,15 +53,23 @@ function seen(): boolean {
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-if (root && canvas) {
+/**
+ * Every branch below must reach `markReady()`. The rest of the site waits on
+ * that signal, so a path that exits without it leaves the page permanently
+ * un-revealed — including this outer `else`, which fires only if the loader
+ * markup is somehow absent.
+ */
+if (!root || !canvas) {
+  markReady();
+} else {
   if (reduced || seen()) {
     root.remove();
-    window.dispatchEvent(new CustomEvent('jwp:loaded'));
+    markReady();
   } else {
     const ctx = canvas.getContext('2d');
     if (!ctx) {
       root.remove();
-      window.dispatchEvent(new CustomEvent('jwp:loaded'));
+      markReady();
     } else {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = window.innerWidth;
@@ -111,12 +125,34 @@ if (root && canvas) {
       ctx.font = `11px ${getComputedStyle(document.body).fontFamily}`;
       ctx.textBaseline = 'middle';
 
+      const countEl = document.querySelector<HTMLElement>('[data-loader-count]');
+
+      /**
+       * The count is honest, not decorative. Departure Mono is
+       * `font-display: block`, so every label on the page is genuinely
+       * invisible until it arrives — reaching 100% before then would be a lie
+       * the user can see. Hold at 92 until the font resolves.
+       */
+      let fontsReady = false;
+      void document.fonts.ready.then(() => {
+        fontsReady = true;
+      });
+
       const start = performance.now();
+      let fillCompletedAt = 0;
 
       const render = (now: number) => {
         const t = now - start;
-        const fill = Math.min(1, t / FILL_MS);
-        const resolve = Math.min(1, Math.max(0, (t - FILL_MS) / RESOLVE_MS));
+        const raw = Math.min(1, t / FILL_MS);
+        const fill = fontsReady ? raw : Math.min(raw, 0.92);
+
+        if (countEl) countEl.textContent = String(Math.round(fill * 100));
+
+        // The resolve phase begins when the fill *actually* completes, not on a
+        // fixed timer — otherwise a slow font desyncs the wordmark from the grid.
+        if (fill >= 1 && fillCompletedAt === 0) fillCompletedAt = now;
+        const resolve =
+          fillCompletedAt === 0 ? 0 : Math.min(1, (now - fillCompletedAt) / RESOLVE_MS);
 
         ctx.clearRect(0, 0, w, h);
 
@@ -153,11 +189,13 @@ if (root && canvas) {
 
         ctx.globalAlpha = 1;
 
-        if (t < FILL_MS + RESOLVE_MS + HOLD_MS) {
-          requestAnimationFrame(render);
-        } else {
-          finish(root);
-        }
+        // Measured from actual fill completion, not from start. A time-based
+        // end would cut the wordmark short — or skip it entirely — whenever the
+        // font made the fill hold at 92.
+        const done = fillCompletedAt !== 0 && now - fillCompletedAt >= RESOLVE_MS + HOLD_MS;
+
+        if (done) finish(root);
+        else requestAnimationFrame(render);
       };
 
       requestAnimationFrame(render);

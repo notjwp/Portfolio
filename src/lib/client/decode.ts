@@ -1,4 +1,5 @@
 import { hashString, scrambleFrame } from '../scramble';
+import { onReady } from './ready';
 
 /** Textures, not games — 30fps halves the work with no perceptible difference. */
 const FRAME_MS = 1000 / 30;
@@ -54,10 +55,15 @@ if (!prefersReduced) {
     { threshold: 0.2 },
   );
 
-  for (const node of nodes) {
-    // `immediate` is for above-the-fold text, which the loader covers while it
-    // decodes; everything else waits until it is actually on screen.
-    if (node.dataset.decodeImmediate !== undefined) run(node);
-    else observer.observe(node);
-  }
+  /**
+   * Gated on the loader, which is also what gives `immediate` its real meaning:
+   * "as soon as the wipe clears", not "at module load". Without this, hero text
+   * decodes and finishes while the loader is still covering it.
+   */
+  onReady(() => {
+    for (const node of nodes) {
+      if (node.dataset.decodeImmediate !== undefined) run(node);
+      else observer.observe(node);
+    }
+  });
 }

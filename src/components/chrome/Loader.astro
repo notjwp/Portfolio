@@ -10,6 +10,12 @@
 
 <div class="loader" data-loader aria-hidden="true">
   <canvas data-loader-canvas></canvas>
+  {/* No aria-live: a screen reader announcing a hundred numbers is hostile,
+      and the whole overlay is already aria-hidden. */}
+  <div class="readout">
+    <span class="word micro">Loading</span>
+    <span class="count display"><span data-loader-count>0</span>%</span>
+  </div>
 </div>
 
 <style>
@@ -34,6 +40,41 @@
     height: 100%;
     display: block;
   }
+
+  /**
+   * Bottom-left on the page inset, on the same grid as the HUD.
+   *
+   * The ink ground is required, not decorative: white type sitting directly on
+   * the token grid competes with cells that are themselves white and black, and
+   * the count became unreadable. Punching a solid block through the grid also
+   * reads as deliberate rather than layered-on.
+   */
+  .readout {
+    position: absolute;
+    left: var(--inset);
+    bottom: calc(var(--hud-h) + var(--s-5));
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    padding: var(--s-4) var(--s-6) var(--s-5) var(--s-4);
+    background: var(--ink);
+    color: var(--paper);
+    z-index: 1;
+    mix-blend-mode: normal;
+  }
+
+  .word {
+    color: var(--paper-40);
+  }
+
+  /* The site's two registers, applied to the loader: numeral in the display
+     face, label in the bitmap mono. */
+  .count {
+    font-size: var(--fs-display-l);
+    line-height: 0.9;
+    font-variant-numeric: tabular-nums;
+  }
+
 </style>
 
 <script>

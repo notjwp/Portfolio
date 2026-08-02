@@ -75,6 +75,15 @@ for (const width of sizes) {
   await page.goto(base + path, { waitUntil: 'networkidle' });
 
   if (fullPage) {
+    // Reveal observers do not attach until the loader clears (lib/client/ready),
+    // so pre-scrolling before that scrolls past everything while nothing is
+    // listening — and the page photographs blank. Wait for the flag first.
+    await page
+      .waitForFunction(() => document.documentElement.hasAttribute('data-loaded'), null, {
+        timeout: 8000,
+      })
+      .catch(() => console.log('   (no data-loaded flag — continuing)'));
+
     // A full-page screenshot captures below-fold content WITHOUT scrolling, so
     // IntersectionObservers never fire and every scroll-revealed element is
     // photographed in its hidden state. Walk the page first to trigger them,
@@ -97,8 +106,14 @@ for (const width of sizes) {
   // --wait=700 to catch a transient state like the loading sequence.
   await page.waitForTimeout(waitMs ?? (reduceMotion ? 300 : 2200));
 
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth,
+  // Both, deliberately: `overflow-x: clip` on <html> clamps
+  // documentElement.scrollWidth to the viewport, so it silently reports zero
+  // while content really is overflowing. body.scrollWidth still sees it.
+  const overflow = await page.evaluate(() =>
+    Math.max(
+      document.documentElement.scrollWidth - window.innerWidth,
+      document.body.scrollWidth - window.innerWidth,
+    ),
   );
 
   const slug = path.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '') || 'home';

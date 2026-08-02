@@ -10,7 +10,9 @@ import DotMatrix from '../primitives/DotMatrix.astro';
 const year = new Date().getFullYear();
 ---
 
-<footer class="foot" data-theme="ink" id="colophon">
+{/* Paper, not ink. Contact above it is ink, and every boundary in the site is
+    a cut — so the page opens light and closes light. */}
+<footer class="foot" data-theme="paper" id="colophon">
   <div class="top micro">
     <span>© {year} {site.name}</span>
     <span>Built with code, not templates</span>

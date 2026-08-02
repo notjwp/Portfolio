@@ -1,0 +1,149 @@
+---
+import Sketch from '../canvas/Sketch.astro';
+import Decode from '../primitives/Decode.astro';
+import MagneticLink from '../primitives/MagneticLink.astro';
+import SpecTable from '../primitives/SpecTable.astro';
+import type { Project } from '../../data/projects';
+
+/** Plain-language description of each sketch, for assistive tech. */
+const SKETCH_LABELS: Record<Project['sketch'], string> = {
+  'embedding-field':
+    'An animated point cloud settling into clusters, with connecting lines forming near the cursor.',
+  'scan-lattice':
+    'An animated grid of code-like rows with a scanning bar sweeping down it, leaving flagged findings behind.',
+  'ripple-matrix':
+    'An animated keyboard grid where key presses radiate outward as expanding rings.',
+};
+
+export interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+
+/**
+ * Built conditionally — this is where R4's optional fields pay off. The table
+ * grows itself the moment real years and statuses land in the data, with no
+ * change here.
+ */
+const specRows = [
+  { cells: ['Role', project.role] },
+  { cells: ['Stack', project.stack.join(' · ')] },
+  ...(project.year ? [{ cells: ['Year', project.year] }] : []),
+  ...(project.status ? [{ cells: ['Status', project.status] }] : []),
+];
+---
+
+<article
+  id={project.slug}
+  data-theme={project.theme}
+  class="case"
+  aria-label={`${project.title} — ${project.kicker}`}
+>
+  <div class="visual">
+    <Sketch id={project.sketch} label={SKETCH_LABELS[project.sketch]} />
+  </div>
+
+  <div class="text">
+    <p class="micro idx">{project.index}</p>
+
+    <h2 class="title display">
+      <Decode text={project.title} />
+    </h2>
+
+    <p class="label kicker">{project.kicker}</p>
+    <p class="narrative">{project.narrative}</p>
+
+    <SpecTable rows={specRows} variant="spec" class="spec" />
+
+    <p class="links label">
+      {
+        project.links.map((link) => (
+          <MagneticLink href={link.href} cursorLabel="Open" newTab>
+            {link.label} ↗
+          </MagneticLink>
+        ))
+      }
+    </p>
+  </div>
+</article>
+
+<style>
+  .case {
+    position: relative;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--fg);
+    padding: var(--section-y) var(--inset);
+
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: var(--gutter);
+    align-items: center;
+    /* Deliberately NOT overflow: clip — the title breaks out of its column and
+       must be allowed to cross the visual. */
+  }
+
+  .visual {
+    grid-column: 1 / span 7;
+  }
+
+  .text {
+    grid-column: 8 / span 5;
+    position: relative;
+    z-index: 1;
+  }
+
+  .idx {
+    color: var(--fg-2);
+  }
+
+  /**
+   * The layer collision, used once per spread. The title leaves its column and
+   * crosses the visual — treating overlap as intent rather than as a bug is the
+   * whole device. Once per spread, never everywhere.
+   */
+  .title {
+    font-size: var(--fs-display-l);
+    margin: var(--s-3) 0 var(--s-5);
+    margin-left: clamp(-260px, -14vw, -80px);
+  }
+
+  .kicker {
+    color: var(--fg-2);
+  }
+
+  .narrative {
+    color: var(--fg-2);
+    max-width: 42ch;
+    margin-top: var(--s-4);
+  }
+
+  .spec {
+    margin-top: var(--s-7);
+    max-width: 42ch;
+  }
+
+  .links {
+    display: flex;
+    gap: var(--s-6);
+    flex-wrap: wrap;
+    margin-top: var(--s-7);
+  }
+
+  @media (max-width: 900px) {
+    .case {
+      grid-template-columns: 1fr;
+      align-items: start;
+      gap: var(--s-8);
+    }
+    .visual,
+    .text {
+      grid-column: 1 / -1;
+    }
+    /* No room to break out on a narrow screen — the collision would just clip. */
+    .title {
+      margin-left: 0;
+    }
+  }
+</style>
