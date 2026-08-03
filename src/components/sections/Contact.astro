@@ -114,14 +114,27 @@ const [emailLocal, emailDomain] = site.email.split("@");
     padding: clamp(var(--s-9), 12vh, 160px) 0;
   }
 
+  /**
+   * Sized so the address always fits on ONE line, at every width.
+   *
+   * `--fs-display-l` floors at 40px, and the address measures a constant
+   * 11.108px of width per 1px of font-size (measured, not estimated — the
+   * ratio is identical at 20/40/80/115px). 21 characters at 40px is 444px
+   * against 288px of usable width on a 320px phone, so the floor is what
+   * forced the wrap.
+   *
+   * The `calc()` is that ratio with ~4% of slack: (100vw - 2×16px inset) /
+   * 11.6. It only ever wins below ~496px, which is exactly where the token's
+   * floor would overflow; above that the token is smaller and `min()` keeps
+   * the display size untouched.
+   */
   .email {
-    font-size: var(--fs-display-l);
+    font-size: min(var(--fs-display-l), calc(8.6vw - 3px));
     /**
-     * `break-word`, not `anywhere` — a last-resort safety net only.
-     * `anywhere` treats every character as a break opportunity, so the address
-     * split as "jeevanwp005@gmai / l.com" on a phone. The `<wbr>` at the `@`
-     * now supplies the preferred break; this only ever fires if a half still
-     * does not fit.
+     * Both kept as insurance, and neither should ever fire now: the `<wbr>` at
+     * the `@` is the preferred break if a device's font metrics come out wider
+     * than measured, and `break-word` is the last resort below that. An
+     * unexpected break is recoverable; overflow is not.
      */
     overflow-wrap: break-word;
   }
