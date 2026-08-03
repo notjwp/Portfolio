@@ -17,6 +17,15 @@ const links = [
   ...site.socials.filter((s) => s.href.startsWith("http")),
   site.resume,
 ];
+
+/**
+ * Split at the `@` so the address has one sane place to wrap.
+ *
+ * At display size the address is wider than a phone, and it was breaking
+ * wherever the line ran out — "jeevanwp005@gmai / l.com". The `@` is where a
+ * person would break an email, and both halves fit even at 320px.
+ */
+const [emailLocal, emailDomain] = site.email.split("@");
 ---
 
 <section id="contact" data-theme="ink" class="contact">
@@ -31,9 +40,13 @@ const links = [
         cursorLabel="Mail"
         strength={0.18}
         max={14}
-      >
-        {site.email}
-      </MagneticLink>
+      >{/* `<wbr>` is a break *opportunity*, not a break: one line on a laptop,
+           two on a phone, and never mid-word. It is ignored by assistive tech,
+           so the address is still announced and copied as one string. The
+           whitespace control matters — a newline here would render as a space
+           inside the address. */}<span
+          >{emailLocal}</span
+        ><wbr /><span>@{emailDomain}</span></MagneticLink>
     </p>
 
     {/*
@@ -103,8 +116,14 @@ const links = [
 
   .email {
     font-size: var(--fs-display-l);
-    /* The address is long; let it break rather than overflow at 390. */
-    overflow-wrap: anywhere;
+    /**
+     * `break-word`, not `anywhere` — a last-resort safety net only.
+     * `anywhere` treats every character as a break opportunity, so the address
+     * split as "jeevanwp005@gmai / l.com" on a phone. The `<wbr>` at the `@`
+     * now supplies the preferred break; this only ever fires if a half still
+     * does not fit.
+     */
+    overflow-wrap: break-word;
   }
 
   /**
@@ -211,6 +230,13 @@ const links = [
     /* Finger-sized hit area, same technique and same reason as MagneticLink. */
     .copy {
       padding-block: 12px;
+    }
+
+    /* The control inside now supplies 12px of its own on each side for the tap
+       target, so the cell stops paying for it twice — otherwise a stacked row
+       is ~77px tall and the list reads as drifting apart. */
+    .cell {
+      padding: var(--s-2) 0;
     }
 
     .copy::after {
