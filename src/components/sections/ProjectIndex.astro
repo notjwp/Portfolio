@@ -15,9 +15,14 @@ import { projects } from '../../data/projects';
  * facts about real work that were not supplied. Add the column when the data
  * has it, not before — an empty Year column is the exact failure the omission
  * was meant to avoid.
+ *
+ * No Role column either. It read "Design & Engineering" on all three rows, so
+ * it cost a quarter of the table's width to say nothing — a column earns its
+ * place by *differing* between rows. `project.role` is still shown once per
+ * case spread, where it is a fact about that project rather than a repetition.
  */
 const rows = projects.map((p) => ({
-  cells: [p.index, p.title, p.stack.join(' · '), p.role],
+  cells: [p.index, p.title, p.stack.join(' · ')],
   href: `#${p.slug}`,
   cursorLabel: 'View',
 }));
@@ -28,7 +33,7 @@ const rows = projects.map((p) => ({
   <GhostTitle text="Selected Work" />
 
   <div class="table">
-    <SpecTable head={['№', 'Project', 'Stack', 'Role']} rows={rows} />
+    <SpecTable head={['№', 'Project', 'Stack']} rows={rows} />
   </div>
 </section>
 

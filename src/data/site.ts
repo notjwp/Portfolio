@@ -81,15 +81,15 @@ export const site: Site = {
       {
         heading: 'Practice',
         body: [
-          'I build systems that use machine learning, not demos that showcase it. The distinction matters: a demo has to work once, in front of an audience. A system has to work on the inputs nobody anticipated.',
-          'Most of the work is not modelling. It is retrieval, evaluation, failure modes, and the plumbing that decides whether any of the modelling ever reaches a user.',
+          'I ship the whole path: ingestion, retrieval, prompting, evaluation, the service that answers and the interface where someone finally reads it. Splitting that path between people is where most of the quality leaks out.',
+          'So the decisions that matter are rarely the model: how documents are split, what gets ranked first, what the system says when it does not know. Those set the ceiling, and no upgrade rescues a system that answered them badly.',
         ],
       },
       {
         heading: 'Method',
         body: [
-          'Start from the failure. Before a model is chosen I want to know what wrong looks like, how it gets detected, and what it costs. An evaluation harness written after launch measures nothing but relief.',
-          'Then narrow. Rules before inference, retrieval before fine-tuning, the smallest model that clears the bar. Reaching for scale first is how a project becomes expensive and unexplainable at the same time.',
+          'Measure first. If I cannot describe what a wrong answer looks like across fifty real examples, I do not understand the problem well enough to choose a model for it, and everything after that is guesswork wearing a benchmark.',
+          'Then take the cheapest thing that clears the bar: a rule before a model, retrieval before fine-tuning, a small model before a large one. Let measured failure argue for the next step up — complexity added on speculation never gets removed.',
         ],
       },
       {

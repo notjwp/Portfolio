@@ -54,7 +54,13 @@ const specRows = [
     <p class="label kicker">{project.kicker}</p>
     <p class="narrative">{project.narrative}</p>
 
-    <SpecTable rows={specRows} variant="spec" class="spec" />
+    {/* Wrapped for the same reason as Manifesto's word rule: a `class` prop
+        lands on the child's root, which carries the child's scope attribute,
+        so a parent-scoped selector never matches it. Both of these rules were
+        silently doing nothing. */}
+    <div class="spec">
+      <SpecTable rows={specRows} variant="spec" />
+    </div>
 
     <p class="links label">
       {

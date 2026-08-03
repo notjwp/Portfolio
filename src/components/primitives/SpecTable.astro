@@ -108,8 +108,22 @@ const { head, rows, variant = 'index', class: className } = Astro.props;
     letter-spacing: 0.1em;
   }
 
-  /* The wiping bar. A transform, so it stays on the compositor. */
-  .row::before {
+  /**
+   * The wiping bar. A transform, so it stays on the compositor.
+   *
+   * Hung off the first CELL, never off the `<tr>`. A pseudo-element child of a
+   * `display: table-row` box gets table fixup — Chromium wraps it in an
+   * anonymous table-cell and it claims a column, which silently shifted every
+   * real `<td>` one column right while the `<thead>` stayed put. That is why
+   * the head labels used to sit above the wrong data. `position: absolute` does
+   * not save it; the anonymous cell is generated before positioning applies.
+   *
+   * A `<td>` is already a table-cell, so its pseudo-element is an ordinary box.
+   * `inset: 0` still resolves against `.row` (the nearest positioned ancestor),
+   * so the bar spans the whole row exactly as before — the same technique
+   * `.link::after` below already relies on.
+   */
+  td:first-child::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -120,8 +134,8 @@ const { head, rows, variant = 'index', class: className } = Astro.props;
     transition: transform var(--dur-fast) var(--ease-hover);
   }
 
-  .row:hover::before,
-  .row:focus-within::before {
+  .row:hover td:first-child::before,
+  .row:focus-within td:first-child::before {
     transform: scaleX(1);
   }
 

@@ -34,7 +34,16 @@ const { title, columns } = site.manifesto;
     }
   </div>
 
-  <WordRule words={['Models', 'Are', 'Material', 'Not', 'Magic']} class="rule" />
+  {/*
+    Wrapped, not given a `class` prop. Astro's scoped styles do not reach a
+    child component's root element — it carries WordRule's scope attribute, not
+    this one — so the `class="rule"` this used to pass silently matched nothing
+    and the rule sat flush against the columns with the section's whole bottom
+    padding stranded beneath it. The wrapper is ours, so it scopes.
+  */}
+  <div class="rule">
+    <WordRule words={['Models', 'Are', 'Material', 'Not', 'Magic']} />
+  </div>
 </section>
 
 <style>
@@ -88,8 +97,10 @@ const { title, columns } = site.manifesto;
     margin-top: var(--s-4);
   }
 
+  /* Deliberately more than the section's bottom padding, so the rule reads as
+     sitting low in the section rather than centred in the leftover space. */
   .rule {
-    margin-top: clamp(var(--s-9), 12vh, 160px);
+    margin-top: clamp(var(--s-10), 22vh, 280px);
   }
 
   @media (max-width: 900px) {

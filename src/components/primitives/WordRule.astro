@@ -11,13 +11,28 @@
 export interface Props {
   /** One word per cell. Keep to 4–7 — beyond that the spacing stops reading. */
   words: string[];
+  /**
+   * 'divider' (default) — the quiet edge-to-edge rule between sections.
+   * 'heading'  — the rule *is* the section's visible heading, as in Contact,
+   *              where the real `<h2>` is `.sr-only`. Full contrast, label
+   *              size, and a hairline anchoring it.
+   *
+   * A prop rather than a `class` passed in from the parent: Astro's scoped
+   * styles do not reach a child component's root element, so a parent class is
+   * not a reliable hook. This also keeps all three usages honest about which
+   * job the rule is doing.
+   */
+  tone?: 'divider' | 'heading';
   class?: string;
 }
 
-const { words, class: className } = Astro.props;
+const { words, tone = 'divider', class: className } = Astro.props;
 ---
 
-<div class:list={['rule', 'micro', className]} data-reveal>
+<div
+  class:list={['rule', 'micro', tone === 'heading' && 'heading', className]}
+  data-reveal
+>
   {/*
     The phrase is exposed once for assistive tech and the visible words are
     hidden from it, so a screen reader hears a sentence rather than seven
@@ -43,6 +58,16 @@ const { words, class: className } = Astro.props;
     gap: var(--s-3);
     width: 100%;
     color: var(--fg-2);
+  }
+
+  /* Two classes, so this outranks the global `.micro` without `!important` and
+     without touching a token that drives the rest of the site. */
+  .rule.heading {
+    color: var(--fg);
+    font-size: var(--fs-label);
+    letter-spacing: 0.12em; /* .label's tracking, not .micro's 0.14em */
+    padding-bottom: var(--s-4);
+    border-bottom: 1px solid var(--rule);
   }
 
   .word {

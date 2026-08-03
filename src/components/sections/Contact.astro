@@ -11,10 +11,16 @@ import { site } from "../../data/site";
  * that closes the composition. `clock.ts` already drives every `[data-clock]`
  * on the page, so this needs no new JavaScript.
  */
+
+/** The three navigating controls, in the order they sit in the row. */
+const links = [
+  ...site.socials.filter((s) => s.href.startsWith("http")),
+  site.resume,
+];
 ---
 
 <section id="contact" data-theme="ink" class="contact">
-  <WordRule words={["Get", "In", "Touch"]} />
+  <WordRule words={["Get", "In", "Touch"]} tone="heading" />
 
   <div class="middle">
     <h2 class="sr-only">Contact</h2>
@@ -30,32 +36,36 @@ import { site } from "../../data/site";
       </MagneticLink>
     </p>
 
-    <p class="actions label">
-      {/* aria-live so the swap to "Copied" is announced exactly once. */}
-      <button
-        type="button"
-        class="copy"
-        data-copy={site.email}
-        aria-live="polite"
-      >
-        <span data-copy-label>Copy address</span>
-      </button>
-    </p>
+    {/*
+      One row of four equal cells. Each item is wrapped in a `.cell` owned by
+      this component: the grid child is then scoped normally — a class passed
+      into `MagneticLink` would not be — and the link keeps its natural width,
+      so its underline still hugs the text instead of stretching the cell.
+    */}
+    <div class="actions label">
+      <span class="cell">
+        {/* aria-live so the swap to "Copied" is announced exactly once. */}
+        <button
+          type="button"
+          class="copy"
+          data-copy={site.email}
+          data-cursor="Copy"
+          aria-live="polite"
+        >
+          <span data-copy-label>Copy address</span>
+        </button>
+      </span>
 
-    <p class="socials label">
       {
-        site.socials
-          .filter((s) => s.href.startsWith("http"))
-          .map((s) => (
-            <MagneticLink href={s.href} cursorLabel="Open" newTab={s.newTab}>
-              {s.label} ↗
+        links.map((l) => (
+          <span class="cell">
+            <MagneticLink href={l.href} cursorLabel="Open" newTab={l.newTab}>
+              {l.label} ↗
             </MagneticLink>
-          ))
+          </span>
+        ))
       }
-      <MagneticLink href={site.resume.href} cursorLabel="Open" newTab
-        >Resume ↗</MagneticLink
-      >
-    </p>
+    </div>
   </div>
 
   <div class="foot micro">
@@ -97,26 +107,60 @@ import { site } from "../../data/site";
     overflow-wrap: anywhere;
   }
 
+  /**
+   * Edge to edge, four equal columns — so the row rhymes with the WordRule at
+   * the top of the section and the two justified rows bookend the address.
+   */
   .actions {
-    margin-top: var(--s-6);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: var(--s-7);
+  }
+
+  /* The hairline lives on the cell, not the container: at four across the
+     borders butt into one continuous line, and when the grid wraps at narrower
+     widths every row gets its own rule for free. */
+  /* Symmetric padding, not just the top: when the grid wraps, a cell's text
+     would otherwise sit directly on the next row's rule. */
+  .cell {
+    border-top: 1px solid var(--rule);
+    padding: var(--s-4) 0;
   }
 
   .copy {
-    color: var(--fg-2);
-    padding: var(--s-2) 0;
-    border-bottom: 1px solid var(--rule);
-    transition: color var(--dur-fast) var(--ease-hover);
+    /**
+     * Chromium's UA `button` rules set `text-transform: none` and
+     * `letter-spacing: normal`, and the global reset only overrides `font`, so
+     * `.label` never reached this control — it was the one mixed-case, untracked
+     * item in the row.
+     */
+    text-transform: inherit;
+    letter-spacing: inherit;
+    text-align: left; /* the UA centres button text */
+    padding: 0;
+    position: relative;
+    display: inline-block;
   }
 
-  .copy:hover {
-    color: var(--fg);
+  /* The same wipe as MagneticLink.astro:56. A <button> cannot be a
+     MagneticLink, and Astro's scoped styles do not cross a component boundary,
+     so it is re-declared here rather than shared. Keep the two in step. */
+  .copy::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.25em;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-fast) var(--ease-hover);
   }
 
-  .socials {
-    display: flex;
-    gap: var(--s-7);
-    flex-wrap: wrap;
-    margin-top: var(--s-8);
+  .copy:hover::after,
+  .copy:focus-visible::after {
+    transform: scaleX(1);
   }
 
   .foot {
@@ -151,19 +195,33 @@ import { site } from "../../data/site";
     }
   }
 
-  @media (max-width: 640px) {
-    .socials {
-      gap: var(--s-5);
+  /* Four across stops reading long before the layout breaks — at 900 the cells
+     are already narrower than "COPY ADDRESS" wants to be. */
+  @media (max-width: 900px) {
+    .actions {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+  }
+
+  @media (max-width: 640px) {
     .foot {
       flex-direction: column;
       gap: var(--s-2);
     }
   }
 
+  @media (max-width: 560px) {
+    .actions {
+      grid-template-columns: 1fr;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .dot {
       animation: none;
+    }
+    .copy::after {
+      transition: none;
     }
   }
 </style>
