@@ -143,7 +143,39 @@
   :root {
     --inset: 16px;
     --hud-h: 40px;
+
+    /**
+     * The scale moves up on phones. 13px body copy in a bitmap mono is
+     * comfortable at arm's length on a laptop and genuinely hard at phone
+     * distance — this was the first thing a real reader complained about.
+     *
+     * Display sizes are deliberately untouched: they are already vw-based and
+     * measure correctly at every width.
+     */
+    --fs-body: 0.9375rem; /* 15px */
+    --fs-label: 0.75rem; /* 12px */
+    --fs-micro: 0.6875rem; /* 11px */
   }
+
+  /* Open tracking is a display device. At 11–12px on a phone it only costs
+     legibility and line length, so it comes back in. */
+  .label {
+    letter-spacing: 0.09em;
+  }
+
+  .micro {
+    letter-spacing: 0.1em;
+  }
+}
+
+/**
+ * Anchor jumps must clear the fixed HUD. Lenis applies its own offset, but it
+ * is never loaded under reduced motion or on a coarse pointer — which is
+ * exactly a phone, where every #work / #about / #contact jump was landing with
+ * the section's first line under the bar.
+ */
+[id] {
+  scroll-margin-top: calc(var(--hud-h) + var(--s-4));
 }
 
 /* ==========================================================================
@@ -199,8 +231,18 @@ html.lenis body {
 }
 
 html {
-  /* `clip` rather than `hidden`: it prevents horizontal overflow without
-     creating a scroll container, so position: sticky keeps working. */
+  /**
+   * `clip` rather than `hidden`: it prevents horizontal overflow without
+   * creating a scroll container, so position: sticky keeps working.
+   *
+   * `hidden` first as a fallback, and this pairing is repeated everywhere the
+   * site clips (Manifesto, ProjectIndex, Capabilities, Marquee, Reveal).
+   * `overflow: clip` needs Safari 16+; below that the declaration is dropped
+   * entirely and the element falls back to `visible` — which on this site means
+   * the 1320px marquee track and the full-bleed ghost titles escape and the
+   * page scrolls sideways. Modern browsers take the second declaration.
+   */
+  overflow-x: hidden;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -208,6 +250,7 @@ html {
 }
 
 body {
+  overflow-x: hidden;
   overflow-x: clip;
   background: var(--bg);
   color: var(--fg);

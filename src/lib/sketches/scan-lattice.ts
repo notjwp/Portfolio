@@ -12,8 +12,19 @@ import { SENTINEL_SOURCE, SOURCE_HITS, type SourceHit } from './sentinel-source'
  *
  * Moving the cursor over the source scrambles the characters beneath it.
  */
-const LINE_H = 15;
-const FONT_PX = 11;
+/**
+ * Type size is fitted to the canvas, not fixed.
+ *
+ * At 11px a 72-column file needs ~475px. The desktop canvas has it; a 320px
+ * phone gives the canvas 288px, which showed barely 40 columns and chopped
+ * every line mid-token against a hard edge — it read as a broken viewport
+ * rather than as code being audited.
+ */
+const MAX_COLS = 74; // the widest line in sentinel-source, plus a little air
+const FONT_MAX = 11;
+/** Departure Mono is a bitmap face drawn for ~11px; below 7 it turns to mush. */
+const FONT_MIN = 7;
+const LINE_RATIO = 1.36;
 const PAD_X = 10;
 
 const CYCLE = 6; // seconds for a full sweep
@@ -34,6 +45,7 @@ function noise(a: number, b: number): number {
 export function createScanLattice(): SketchInstance {
   let font = 'monospace';
   let charW = 0;
+  let lineH = 15;
   /** Cleared until the webfont has actually arrived — see the measure below. */
   let measured = false;
   let fontsReady = false;
@@ -54,9 +66,16 @@ export function createScanLattice(): SketchInstance {
 
   return {
     resize(env: SketchEnv) {
-      font = `${FONT_PX}px ${getComputedStyle(document.body).fontFamily}`;
+      // 0.6em is Departure Mono's advance. Only used to *choose* a size — the
+      // column count still comes from a real measureText below, so an
+      // inaccurate guess here costs nothing.
+      const fit = (env.w - PAD_X * 2) / (MAX_COLS * 0.6);
+      const fontPx = Math.max(FONT_MIN, Math.min(FONT_MAX, fit));
+      lineH = Math.max(9, Math.round(fontPx * LINE_RATIO));
+
+      font = `${fontPx}px ${getComputedStyle(document.body).fontFamily}`;
       measured = false;
-      rows = Math.ceil(env.h / LINE_H) + 1;
+      rows = Math.ceil(env.h / lineH) + 1;
     },
 
     draw(ctx, env) {
@@ -87,7 +106,7 @@ export function createScanLattice(): SketchInstance {
       const cols = Math.ceil((env.w - PAD_X) / charW);
 
       for (let r = 0; r < rows; r++) {
-        const y = r * LINE_H;
+        const y = r * lineH;
         // Wrap the source so a tall canvas reads as a longer file rather than
         // running out of code partway down.
         const srcLine = r % SENTINEL_SOURCE.length;
@@ -101,12 +120,12 @@ export function createScanLattice(): SketchInstance {
          * (~44 draw calls a frame instead of ~3,600). The distance falloff
          * lives in *which* characters are replaced, not in their alpha.
          */
-        if (env.pointer.active && Math.abs(y + LINE_H / 2 - py) < SCRAMBLE_R) {
+        if (env.pointer.active && Math.abs(y + lineH / 2 - py) < SCRAMBLE_R) {
           const chars = [...text];
           for (let c = 0; c < chars.length; c++) {
             if (chars[c] === ' ') continue; // keep indentation legible
             const cx = PAD_X + (c + 0.5) * charW;
-            const d = Math.hypot(cx - px, y + LINE_H / 2 - py);
+            const d = Math.hypot(cx - px, y + lineH / 2 - py);
             if (d > SCRAMBLE_R) continue;
             // Soft edge: probability falls off with distance.
             const p = 1 - d / SCRAMBLE_R;
@@ -131,7 +150,7 @@ export function createScanLattice(): SketchInstance {
 
           ctx.globalAlpha = cycleAlpha;
           ctx.fillStyle = env.fg;
-          ctx.fillRect(x - 1, y - 1, w + 2, LINE_H - 2);
+          ctx.fillRect(x - 1, y - 1, w + 2, lineH - 2);
           // Knocked out of the block, so the token reads as marked, not hidden.
           ctx.fillStyle = env.bg;
           ctx.fillText(text.slice(hit.col, hit.col + hit.len), x, y);

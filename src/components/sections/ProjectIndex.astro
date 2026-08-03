@@ -43,6 +43,8 @@ const rows = projects.map((p) => ({
     background: var(--bg);
     color: var(--fg);
     padding: var(--section-y) var(--inset);
+    /* `hidden` fallback for pre-16 Safari — see globals.css. */
+    overflow: hidden;
     overflow: clip;
   }
 

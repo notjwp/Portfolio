@@ -60,6 +60,29 @@ import { site } from '../../data/site';
     gap: var(--s-7);
   }
 
+  /* Opaque below 900px for the same reason as the HUD — see the note there. */
+  @media (max-width: 900px) {
+    .bar {
+      mix-blend-mode: normal;
+      background: var(--bg);
+      color: var(--fg);
+      border-top: 1px solid var(--rule);
+      pointer-events: auto;
+    }
+    /* `.links` too, not just the anchors — its children are its own flex
+       items, so stretching the anchors inside a content-height wrapper
+       achieves nothing. */
+    .bar a,
+    .links {
+      align-self: stretch;
+    }
+
+    .bar a {
+      display: inline-flex;
+      align-items: center;
+    }
+  }
+
   @media (max-width: 560px) {
     .links {
       gap: var(--s-4);

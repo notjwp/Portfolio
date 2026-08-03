@@ -7,7 +7,7 @@
  *
  * Exits non-zero on any axe violation or failed invariant.
  */
-import { chromium } from 'playwright';
+import { chromium, devices } from 'playwright';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -169,6 +169,147 @@ console.log('\n─── reduced motion ───');
     : fail(`marquee still animating (${state.marqueePlay})`);
 
   await page.close();
+}
+
+// ---- mobile -----------------------------------------------------------------
+/**
+ * A real mobile context, not a narrow desktop window. `npm run shot -- 390`
+ * passed this whole time while the site was genuinely broken on a phone,
+ * because it only ever checked for horizontal document overflow — and there
+ * never was any. These are the four things that were actually wrong.
+ *
+ * 320px deliberately: it is the narrowest phone still in use and the width at
+ * which the table columns collapsed worst.
+ */
+console.log('\n─── mobile (iPhone, 320 + 390) ───');
+for (const [width, route] of [
+  [320, '/'],
+  [390, '/'],
+  // /resume and /404 have their own shells rather than Base.astro, which is
+  // exactly why their links were missed by the first tap-target pass.
+  [390, '/resume'],
+  [390, '/nope'],
+]) {
+  const onHome = route === '/';
+  const context = await browser.newContext({
+    ...devices['iPhone 13'],
+    viewport: { width, height: 664 },
+    screen: { width, height: 664 },
+    reducedMotion: 'no-preference',
+  });
+  const page = await context.newPage();
+  await page.goto(base + route, { waitUntil: 'networkidle' });
+  await page
+    .waitForFunction(() => document.documentElement.hasAttribute('data-loaded'), null, {
+      timeout: 20000,
+    })
+    .catch(() => {});
+  // Fire the reveal observers so nothing is measured in its hidden state.
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 300) {
+      window.scrollTo({ top: y, behavior: 'instant' });
+      await new Promise((r) => setTimeout(r, 25));
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+  await page.waitForTimeout(900);
+
+  const m = await page.evaluate(() => {
+    const lineCount = (el) =>
+      Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
+    const bar = (sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return { blend: 'n/a', bg: 'n/a' };
+      const cs = getComputedStyle(el);
+      return { blend: cs.mixBlendMode, bg: cs.backgroundColor };
+    };
+    /**
+     * The defect was never "text wraps" — a long stack list has to wrap
+     * somewhere. It was text wrapping inside a *narrow column*: at 320px the
+     * project index gave the stack a 137px cell and five right-aligned lines,
+     * each starting at a different x.
+     *
+     * So the invariant is about the width the wrap happens in. Any cell that
+     * wraps must have essentially the whole content width to do it in.
+     */
+    const cramped = [];
+    let worstWrap = 0;
+    const tableW = (el) => el.closest('table').getBoundingClientRect().width;
+    for (const cell of document.querySelectorAll('table .cell')) {
+      const lines = lineCount(cell);
+      worstWrap = Math.max(worstWrap, lines);
+      if (lines < 2) continue;
+      const td = cell.closest('td');
+      const share = td.getBoundingClientRect().width / tableW(td);
+      if (share < 0.8) {
+        cramped.push(
+          `"${cell.textContent.trim().slice(0, 22)}" ${lines} lines in ${Math.round(share * 100)}% of the width`,
+        );
+      }
+    }
+    return {
+      cramped,
+      overflow: Math.max(
+        document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        document.body.scrollWidth - document.documentElement.clientWidth,
+      ),
+      worstWrap,
+      hud: bar('.hud'),
+      footerBar: bar('.bar'),
+      bodyPx: parseFloat(getComputedStyle(document.body).fontSize),
+    };
+  });
+
+  // Effective hit area, probed with elementFromPoint — a bounding-rect check
+  // cannot see the ::before hit-area expansion the links use, and would report
+  // a false failure on every one of them.
+  const smallTargets = await page.evaluate(async () => {
+    const bad = [];
+    for (const el of document.querySelectorAll('a, button')) {
+      el.scrollIntoView({ block: 'center' });
+      await new Promise((r) => setTimeout(r, 10));
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      // The skip-link is positioned off-screen until focused.
+      if (el.className && String(el.className).includes('skip')) continue;
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      const owns = (y) => {
+        const hit = document.elementFromPoint(cx, y);
+        return hit === el || el.contains(hit) || hit?.closest('a,button') === el;
+      };
+      let h = 1;
+      while (h < 44 && owns(cy - h / 2) && owns(cy + h / 2)) h += 2;
+      if (h < 36) bad.push(`${(el.textContent || '').trim().slice(0, 18)} (${h}px)`);
+    }
+    return bad;
+  });
+
+  console.log(`  ${route} @ ${width}px`);
+  m.overflow <= 0
+    ? pass(`no horizontal overflow`)
+    : fail(`${m.overflow}px horizontal overflow at ${width}px`);
+  if (onHome) {
+    m.cramped.length === 0
+      ? pass(`no table cell wraps inside a narrow column (worst wrap ${m.worstWrap} lines)`)
+      : fail(`cramped table cell(s) at ${width}px: ${m.cramped.join('; ')}`);
+    for (const [name, b] of [
+      ['HUD', m.hud],
+      ['footer bar', m.footerBar],
+    ]) {
+      b.blend === 'normal' && !/rgba\(0, 0, 0, 0\)|transparent/.test(b.bg)
+        ? pass(`${name} is opaque (page text cannot show through it)`)
+        : fail(`${name} is see-through on mobile: blend=${b.blend} bg=${b.bg}`);
+    }
+  }
+  m.bodyPx >= 15
+    ? pass(`body copy is ${m.bodyPx}px`)
+    : fail(`body copy is only ${m.bodyPx}px — too small to read on a phone`);
+  smallTargets.length === 0
+    ? pass('every link has a ≥36px effective hit area')
+    : fail(`${smallTargets.length} tap target(s) under 36px: ${smallTargets.join(', ')}`);
+
+  await context.close();
 }
 
 await browser.close();

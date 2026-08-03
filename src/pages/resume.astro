@@ -170,6 +170,26 @@ const title = `Resume — ${site.name}`;
     padding-bottom: 2px;
   }
 
+  @media (max-width: 640px) {
+    /**
+     * These are plain anchors, not MagneticLinks, so they were the one place
+     * on the site the tap-target pass missed — 17px tall on a phone. Padding
+     * only, no cancelling negative margin — see the note in MagneticLink for
+     * why the margin breaks hit testing.
+     */
+    .back,
+    .dl,
+    .action {
+      padding-block: 12px;
+    }
+
+    /* The bar aligns on the baseline, which the padding would otherwise push
+       the two links apart on. */
+    .bar {
+      align-items: center;
+    }
+  }
+
   @media (max-width: 560px) {
     .mid {
       display: none;

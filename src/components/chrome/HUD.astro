@@ -116,11 +116,42 @@ const nav = [
   /* Below 900px the clocks are the first thing to go — the wordmark, status
      and nav are what actually earn their space. */
   @media (max-width: 900px) {
+    /**
+     * Opaque on small screens, and this is a bug fix rather than a preference.
+     * A transparent difference-blended bar over a short screen means page text
+     * shows straight through it: sampling 35 scroll positions at 360×664, 26 of
+     * them had body copy intersecting a bar band. On a laptop there is enough
+     * empty space that it almost never collides; on a phone it always does.
+     *
+     * No theme logic needed — `theme.ts` mirrors the active section's theme
+     * onto <html>, so these tokens already resolve to the current ground.
+     */
     .hud {
       gap: var(--s-5);
+      mix-blend-mode: normal;
+      background: var(--bg);
+      color: var(--fg);
+      border-bottom: 1px solid var(--rule);
+      /* Was `none` so taps fell through the empty middle of a see-through bar.
+         Once it is opaque that is wrong: the tap would reach content the
+         visitor cannot see. */
+      pointer-events: auto;
     }
     .meta:not(.status) {
       display: none;
+    }
+    /* Stretching makes each link the full 40px bar height — a real tap target
+       instead of the 39×16px it was. `nav` needs it too: its anchors are its
+       flex children, not the bar's, so without stretching the nav itself they
+       only fill its 17px content height. */
+    .hud a,
+    .hud nav {
+      align-self: stretch;
+    }
+
+    .hud a {
+      display: inline-flex;
+      align-items: center;
     }
   }
 

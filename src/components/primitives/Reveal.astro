@@ -46,6 +46,10 @@ const { kind = 'rise', delay = 0, class: className } = Astro.props;
   }
 
   .mask {
+    /* Without the `hidden` fallback, a pre-16 Safari stops clipping and the
+       pre-reveal `translateY(101%)` renders *outside* the mask, landing on top
+       of whatever follows. See globals.css. */
+    overflow: hidden;
     overflow: clip;
   }
 

@@ -81,6 +81,33 @@ const opensNewTab = newTab && !href.startsWith('mailto:');
     transform: none;
   }
 
+  /**
+   * A finger-sized hit area on phones: a 12px line of text is a ~19px target,
+   * this makes it ~43px.
+   *
+   * Plain padding, and deliberately WITHOUT a cancelling negative margin.
+   * Two earlier attempts measured as failures on /404 with `elementFromPoint`:
+   * an absolutely positioned `::before` was never hit-tested there (though it
+   * was on the home page), and `padding` + `margin-block: -12px` reported a
+   * 43px box with a 21px hit area — the negative margin shifts an inline-block
+   * relative to the line box the hit test uses. Padding on its own is the only
+   * version that measures 45px everywhere, so the extra 24px of height is
+   * accepted rather than cancelled. On a phone, a tap target taking up room is
+   * the correct outcome anyway.
+   *
+   * `::after` is the underline, so it has to be pushed back down by the same
+   * amount or it detaches from the text.
+   */
+  @media (max-width: 640px) {
+    .magnet {
+      padding-block: 12px;
+    }
+
+    .magnet::after {
+      bottom: calc(12px - 0.25em);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .magnet {
       transform: none;

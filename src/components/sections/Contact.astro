@@ -208,6 +208,14 @@ const links = [
       flex-direction: column;
       gap: var(--s-2);
     }
+    /* Finger-sized hit area, same technique and same reason as MagneticLink. */
+    .copy {
+      padding-block: 12px;
+    }
+
+    .copy::after {
+      bottom: calc(12px - 0.25em);
+    }
   }
 
   @media (max-width: 560px) {

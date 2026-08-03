@@ -53,7 +53,11 @@ const { title, columns } = site.manifesto;
     background: var(--bg);
     color: var(--fg);
     padding: var(--section-y) var(--inset);
-    overflow: clip; /* the ghost is full-bleed and must not widen the page */
+    /* The ghost is full-bleed and must not widen the page. `hidden` first —
+       `overflow: clip` is Safari 16+, and without the fallback an older phone
+       drops the declaration and the ghost escapes. See globals.css. */
+    overflow: hidden;
+    overflow: clip;
   }
 
   /**
