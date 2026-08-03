@@ -25,9 +25,12 @@ const { project } = Astro.props;
  * Built conditionally — this is where R4's optional fields pay off. The table
  * grows itself the moment real years and statuses land in the data, with no
  * change here.
+ *
+ * No Role row: it read "Design & Engineering" on all three spreads, so it was
+ * a line of table saying the same thing three times. `project.role` stays in
+ * the data — it costs nothing and a future project may differ.
  */
 const specRows = [
-  { cells: ['Role', project.role] },
   { cells: ['Stack', project.stack.join(' · ')] },
   ...(project.year ? [{ cells: ['Year', project.year] }] : []),
   ...(project.status ? [{ cells: ['Status', project.status] }] : []),
@@ -119,15 +122,22 @@ const specRows = [
     color: var(--fg-2);
   }
 
+  /**
+   * No measure cap in the two-column layout. The text column is a deliberate
+   * 5-of-12 region, so it already sets the measure; capping at 42ch on top of
+   * that stopped the copy at 347px and left 227px of the column empty at 1440
+   * and 427px at 1920, which read as an unfinished right-hand side.
+   *
+   * The cap comes back below 900px, where the column becomes the full page
+   * width and there is nothing else holding the line length in.
+   */
   .narrative {
     color: var(--fg-2);
-    max-width: 42ch;
     margin-top: var(--s-4);
   }
 
   .spec {
     margin-top: var(--s-7);
-    max-width: 42ch;
   }
 
   .links {
@@ -150,6 +160,11 @@ const specRows = [
     /* No room to break out on a narrow screen — the collision would just clip. */
     .title {
       margin-left: 0;
+    }
+    /* Stacked, the track no longer sets a measure, so cap it here. */
+    .narrative,
+    .spec {
+      max-width: 42ch;
     }
   }
 </style>
