@@ -21,8 +21,16 @@
  * of the time, which is too sparse to register as texture.
  */
 const BLOCKS = '████';
-const TOKENS = '01<>/\\[]{}|=+-*#@$%&';
-const GLYPHS = BLOCKS + TOKENS;
+/**
+ * ASCII only, and exported for that reason.
+ *
+ * Anything drawing into a fixed monospace grid — the Sentinel sketch renders
+ * Python at a measured cell width — must use this set rather than `GLYPHS`.
+ * `█` is not guaranteed to exist in Departure Mono, and a fallback face with a
+ * different advance width would pull the columns apart mid-line.
+ */
+export const ASCII_GLYPHS = '01<>/\\[]{}|=+-*#@$%&';
+const GLYPHS = BLOCKS + ASCII_GLYPHS;
 
 /**
  * Integer-only hash returning [0, 1). Deliberately avoids `Math.sin`, whose

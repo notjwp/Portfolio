@@ -8,9 +8,9 @@ import type { Project } from '../../data/projects';
 /** Plain-language description of each sketch, for assistive tech. */
 const SKETCH_LABELS: Record<Project['sketch'], string> = {
   'embedding-field':
-    'An animated point cloud settling into clusters, with connecting lines forming near the cursor.',
+    'An animated field of points covering the panel, with connecting lines forming between neighbours near the cursor.',
   'scan-lattice':
-    'An animated grid of code-like rows with a scanning bar sweeping down it, leaving flagged findings behind.',
+    'A panel of Python source for a static-analysis tool. A bar sweeps down it, marking risky calls such as eval and shell=True as it passes, and the characters scramble under the cursor.',
   'ripple-matrix':
     'An animated keyboard grid where key presses radiate outward as expanding rings.',
 };

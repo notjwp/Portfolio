@@ -3,16 +3,22 @@ import { makeRandom, type SketchEnv, type SketchInstance } from '../client/canva
 /**
  * Multilingual RAG Platform — "Embedding Field".
  *
- * A point cloud that settles into semantic clusters, with nearest-neighbour
- * edges drawing only near the cursor: retrieval, made visible.
+ * An even field of points across the whole canvas, with nearest-neighbour edges
+ * drawing only near the cursor: retrieval, made visible.
  *
  * Seeded, so the composition is identical on every reload. A different picture
  * each visit reads as noise rather than authorship.
  */
-const COUNT = 180;
-const CLUSTERS = 4;
+/** ~360, not 180: spread over the full area rather than four dense knots, the
+ *  old count read as sparse dust. Resolved to a grid, so the real total is the
+ *  nearest product of whole rows and columns. */
+const TARGET = 360;
 const RADIUS = 150;
 const MAX_EDGES = 6;
+/** At an even density a 150px radius holds roughly 50 nodes, and the edge pass
+ *  is pairwise over that set. Clamping keeps a very large canvas from turning
+ *  an O(n²) inner loop into a frame-rate problem. */
+const MAX_NEAR = 60;
 
 interface Node {
   x: number;
@@ -29,31 +35,29 @@ export function createEmbeddingField(): SketchInstance {
       const rnd = makeRandom(0x51ed);
 
       /**
-       * One centre per quadrant, jittered — not four purely random points.
-       * Random placement left every cluster bunched in the left half of the
-       * canvas with the right half empty: the seed is deterministic, so an
-       * unlucky layout would have been permanent rather than occasional.
+       * Stratified placement: one node per grid cell, jittered inside it.
+       *
+       * NOT `rnd() * w` — plain uniform sampling clumps visibly and leaves bald
+       * patches, and because the PRNG is seeded an unlucky field would be
+       * *permanent* rather than occasional. A jittered grid guarantees even
+       * coverage by construction while the jitter hides the lattice.
        */
-      const centres = Array.from({ length: CLUSTERS }, (_, i) => {
-        const gx = i % 2;
-        const gy = Math.floor(i / 2);
-        return {
-          x: env.w * (0.28 + gx * 0.44 + (rnd() - 0.5) * 0.12),
-          y: env.h * (0.28 + gy * 0.44 + (rnd() - 0.5) * 0.12),
-        };
-      });
+      const aspect = env.w / Math.max(1, env.h);
+      const cols = Math.max(1, Math.round(Math.sqrt(TARGET * aspect)));
+      const rows = Math.max(1, Math.round(TARGET / cols));
+      const cellW = env.w / cols;
+      const cellH = env.h / rows;
 
-      nodes = Array.from({ length: COUNT }, (_, i) => {
-        const c = centres[i % CLUSTERS];
-        // Gaussian-ish spread: two uniforms averaged, so clusters have soft
-        // edges instead of hard discs.
-        const sx = (rnd() + rnd() - 1) * env.w * 0.13;
-        const sy = (rnd() + rnd() - 1) * env.h * 0.13;
-        const hx = c.x + sx;
-        const hy = c.y + sy;
-        // Start scattered; the draw loop eases them home.
-        return { x: rnd() * env.w, y: rnd() * env.h, hx, hy };
-      });
+      nodes = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          // ±40% of a cell: enough to break the grid, not enough to reopen gaps.
+          const hx = (c + 0.5 + (rnd() - 0.5) * 0.8) * cellW;
+          const hy = (r + 0.5 + (rnd() - 0.5) * 0.8) * cellH;
+          // Start scattered; the draw loop eases them home.
+          nodes.push({ x: rnd() * env.w, y: rnd() * env.h, hx, hy });
+        }
+      }
     },
 
     draw(ctx, env) {
@@ -74,6 +78,7 @@ export function createEmbeddingField(): SketchInstance {
       if (env.pointer.active) {
         const near: Node[] = [];
         for (const n of nodes) {
+          if (near.length >= MAX_NEAR) break;
           if (Math.hypot(n.x - env.pointer.x, n.y - env.pointer.y) < RADIUS) near.push(n);
         }
 
