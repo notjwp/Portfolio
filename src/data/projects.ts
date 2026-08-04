@@ -66,7 +66,7 @@ export const projects: Project[] = [
      * ever disagree on language.
      */
     narrative:
-      'Cross-lingual document question answering across seven languages, with the source passage cited behind every answer. The hard case was Hindi typed in the Latin alphabet: the query and the corpus disagree on spelling before they ever disagree on language, so romanized queries are transliterated into native script before search.',
+      'Cross-lingual document question answering across multiple languages, with the source passage cited behind every answer. The hard case was Hindi typed in the Latin alphabet: the query and the corpus disagree on spelling before they ever disagree on language, so romanized queries are transliterated into native script before search.',
     role: 'Design & Engineering',
     stack: [
       'Python',
