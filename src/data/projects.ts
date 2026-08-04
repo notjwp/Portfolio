@@ -54,10 +54,25 @@ export const projects: Project[] = [
     index: '01',
     title: 'Multilingual RAG Platform',
     kicker: 'Retrieval / Evaluation',
+    /**
+     * Every figure here is measured, not illustrative. The second sentence is
+     * the one worth the space: the interesting failure was not translation but
+     * *script* — people type Hindi in the Latin alphabet, so the query and the
+     * corpus disagreed on how a word is spelled before they ever disagreed on
+     * language.
+     */
     narrative:
-      'Retrieval that does not degrade when the question and the corpus disagree on language. A hybrid dense-sparse index with cross-lingual reranking, chunk boundaries derived from document structure rather than token counts, and an evaluation harness that scores grounding and citation accuracy on every commit.',
+      'Cross-lingual document question answering across seven languages, at 0.90 recall@5 and 0.82 MRR, with the source passage cited behind every answer. The hard case was Hindi typed in the Latin alphabet: transliterating those queries into native script before search moved recall from 0.20 to 0.68, with no English false positives.',
     role: 'Design & Engineering',
-    stack: ['Python', 'PyTorch', 'FastAPI', 'Next.js', 'ChromaDB', 'PostgreSQL'],
+    stack: [
+      'Python',
+      'FastAPI',
+      'ChromaDB',
+      'Celery',
+      'PostgreSQL',
+      'Next.js',
+      'Docker',
+    ],
     links: [{ label: 'GitHub', href: MULTI_RAG }],
     sketch: 'embedding-field',
     theme: 'ink',
