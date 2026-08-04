@@ -19,10 +19,6 @@ export const capabilities: CapabilityGroup[] = [
     items: ['Python', 'TypeScript', 'SQL'],
   },
   {
-    title: 'Modeling',
-    items: ['PyTorch', 'Hugging Face Transformers', 'scikit-learn'],
-  },
-  {
     title: 'LLM & Retrieval',
     items: [
       'LangChain',

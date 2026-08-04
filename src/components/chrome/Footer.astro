@@ -15,7 +15,6 @@ const year = new Date().getFullYear();
 <footer class="foot" data-theme="paper" id="colophon">
   <div class="top micro">
     <span>© {year} {site.name}</span>
-    <span>Built with code, not templates</span>
   </div>
 
   <DotMatrix text={site.name} class="mark" />
@@ -28,10 +27,9 @@ const year = new Date().getFullYear();
     padding: var(--s-9) var(--inset) calc(var(--hud-h) + var(--s-7));
   }
 
+  /* A single line now that the tagline is gone — no flex row to balance, and
+     the mobile column rule it needed went with it. */
   .top {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--s-5);
     color: var(--fg-2);
     padding-bottom: var(--s-8);
   }
@@ -42,10 +40,4 @@ const year = new Date().getFullYear();
     width: 100%;
   }
 
-  @media (max-width: 640px) {
-    .top {
-      flex-direction: column;
-      gap: var(--s-2);
-    }
-  }
 </style>
