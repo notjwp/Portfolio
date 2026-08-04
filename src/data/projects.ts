@@ -55,14 +55,18 @@ export const projects: Project[] = [
     title: 'Multilingual RAG Platform',
     kicker: 'Retrieval / Evaluation',
     /**
-     * Every figure here is measured, not illustrative. The second sentence is
-     * the one worth the space: the interesting failure was not translation but
-     * *script* — people type Hindi in the Latin alphabet, so the query and the
-     * corpus disagreed on how a word is spelled before they ever disagreed on
-     * language.
+     * No figures in the narrative — the metrics live on the résumé, and a
+     * recall score set in running prose reads as a spec sheet rather than as
+     * a voice.
+     *
+     * With the numbers gone the second sentence has to carry the point on the
+     * mechanism alone, so it now states the insight directly: the interesting
+     * failure was not translation but *script*. People type Hindi in the Latin
+     * alphabet, so the query and the corpus disagree on spelling before they
+     * ever disagree on language.
      */
     narrative:
-      'Cross-lingual document question answering across seven languages, at 0.90 recall@5 and 0.82 MRR, with the source passage cited behind every answer. The hard case was Hindi typed in the Latin alphabet: transliterating those queries into native script before search moved recall from 0.20 to 0.68, with no English false positives.',
+      'Cross-lingual document question answering across seven languages, with the source passage cited behind every answer. The hard case was Hindi typed in the Latin alphabet: the query and the corpus disagree on spelling before they ever disagree on language, so romanized queries are transliterated into native script before search.',
     role: 'Design & Engineering',
     stack: [
       'Python',
