@@ -70,26 +70,21 @@ export const site: Site = {
   // JSON-LD `sameAs` must only contain third-party profile URLs.
   resume: { label: 'Resume', href: '/resume', newTab: true },
 
-  /**
-   * This should read like someone with a position, not a summary of the
-   * sections around it. First person, because it is the one place on the site
-   * that is a voice rather than a spec.
-   */
   manifesto: {
     title: 'Intelligence, Engineered',
     columns: [
       {
         heading: 'Practice',
         body: [
-          'I ship the whole path: ingestion, retrieval, prompting, evaluation, the service that answers and the interface where someone finally reads it. Splitting that path between people is where most of the quality leaks out.',
-          'So the decisions that matter are rarely the model: how documents are split, what gets ranked first, what the system says when it does not know. Those set the ceiling, and no upgrade rescues a system that answered them badly.',
+          'I build things end to end, because that is how I learn what actually breaks. Ingestion, retrieval, the API, the page someone finally reads the answer on — doing all of it means I find the seams myself.',
+          'What surprised me most is how rarely the model is the interesting part. How documents get split, what gets ranked first, what the system says when it does not know — those decide whether it works, and no bigger model rescues them.',
         ],
       },
       {
         heading: 'Method',
         body: [
-          'Measure first. If I cannot describe what a wrong answer looks like across fifty real examples, I do not understand the problem well enough to choose a model for it, and everything after that is guesswork wearing a benchmark.',
-          'Then take the cheapest thing that clears the bar: a rule before a model, retrieval before fine-tuning, a small model before a large one. Let measured failure argue for the next step up — complexity added on speculation never gets removed.',
+          'Measure before building. Writing down what a wrong answer looks like, on real examples, is the part I used to skip — and every time I skipped it I optimised the wrong thing. Now it comes first.',
+          'Then reach for the cheapest thing that clears the bar: a rule before a model, retrieval before fine-tuning, a small model before a large one. I would rather be talked into complexity by a failing test than reach for it up front.',
         ],
       },
       {
