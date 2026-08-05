@@ -1,0 +1,26 @@
+{
+  // Without this file, `wrangler deploy` decides the project is unconfigured
+  // and auto-configures it: it runs `astro add cloudflare`, installs the
+  // Cloudflare adapter, and rebuilds. That second build prerenders inside
+  // workerd, where `node:fs` does not exist — and src/pages/resume.astro reads
+  // the filesystem at build time to detect public/resume.pdf. The first build
+  // always succeeded; the auto-configured one always failed.
+  //
+  // This site is 100% static: `output: "static"`, four prerendered pages, no
+  // server routes, no adapter in astro.config.mjs. So it wants Workers Static
+  // Assets — upload `dist/` and serve it — not a Worker runtime.
+  // No `$schema` pointer: wrangler is not a local devDependency (CI runs it
+  // through npx), so the path would dangle in the editor.
+  "name": "portfolio",
+  "compatibility_date": "2026-08-05",
+
+  // No `main`: an assets-only Worker. Adding one would reintroduce exactly the
+  // runtime this project does not need.
+  "assets": {
+    "directory": "./dist",
+
+    // Serves dist/404.html for unmatched routes. Without it Cloudflare returns
+    // its own bare 404 and the designed error page never appears.
+    "not_found_handling": "404-page"
+  }
+}
