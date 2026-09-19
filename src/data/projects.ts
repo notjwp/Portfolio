@@ -120,7 +120,7 @@ export const projects: Project[] = [
     slug: 'noesis',
     index: '04',
     title: 'NOESIS',
-    kicker: 'Personal Agent / Measured',
+    kicker: 'Personal Agent',
     /**
      * No figures here either — the scores live on the résumé and in the
      * repository, where the runs that produced them sit beside them.
