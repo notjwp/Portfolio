@@ -8,7 +8,12 @@
  */
 
 /** Which generative sketch backs each case study (see src/components/canvas). */
-export type SketchId = 'embedding-field' | 'scan-lattice' | 'ripple-matrix';
+export type SketchId =
+  | 'embedding-field'
+  | 'scan-lattice'
+  | 'ripple-matrix'
+  | 'dither-field'
+  | 'dither-ground';
 
 export interface ProjectLink {
   label: string;
@@ -40,13 +45,21 @@ export interface Project {
    * Must alternate, and must start on `ink` — the Project Index above is paper,
    * so a paper first case would run the two together as one white expanse with
    * no cut between them. The alternation IS the inversion rhythm.
+   *
+   * The one exception is a case with a `ground`: a fourth spread cannot
+   * alternate against both 03 (ink) and Capabilities (paper), so its ground is
+   * neither — a one-bit dither that is light at its top edge and solid ink by
+   * its foot, which keeps a hard cut on both sides.
    */
   theme: 'paper' | 'ink';
+  /** A full-bleed generative ground behind the spread. Optional; see `theme`. */
+  ground?: 'dither';
 }
 
 const MULTI_RAG = 'https://github.com/notjwp/Multilingual-RAG';
 const THE_SENTINEL = 'https://github.com/notjwp/The-Sentinel';
-const ACCESSIBILITY_KEYBOARD = 'https://github.com/notjwp/Accessibility-Keyboard' 
+const ACCESSIBILITY_KEYBOARD = 'https://github.com/notjwp/Accessibility-Keyboard'
+const NOESIS = 'https://github.com/notjwp/Noesis';
 
 export const projects: Project[] = [
   {
@@ -106,5 +119,23 @@ export const projects: Project[] = [
     links: [{ label: 'GitHub', href: ACCESSIBILITY_KEYBOARD }],
     sketch: 'ripple-matrix',
     theme: 'ink',
+  },
+  {
+    slug: 'noesis',
+    index: '04',
+    title: 'NOESIS',
+    kicker: 'Personal Agent / Measured',
+    /**
+     * No figures here either — the scores live on the résumé and in the
+     * repository, where the runs that produced them sit beside them.
+     */
+    narrative:
+      'A personal agent that runs on your machine: a goal in plain English, a tool-calling loop, and a verdict. Every call is classified before it runs — reads pass, deletions ask, wiping a disk is refused whatever you answer. Every claim about it is a scored run: one change per cycle, kept if a number moved, reverted and logged if it did not.',
+    role: 'Design & Engineering',
+    stack: ['Python', 'LangGraph', 'SQLite', 'Textual', 'Docker', 'NVIDIA NIM'],
+    links: [{ label: 'GitHub', href: NOESIS }],
+    sketch: 'dither-field',
+    theme: 'ink',
+    ground: 'dither',
   },
 ];
