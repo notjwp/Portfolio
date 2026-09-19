@@ -54,6 +54,12 @@ export interface Project {
   theme: 'paper' | 'ink';
   /** A full-bleed generative ground behind the spread. Optional; see `theme`. */
   ground?: 'dither';
+  /**
+   * `false` keeps the title inside its column instead of breaking out across
+   * the visual. The break-out is the device on every spread; a short one-word
+   * title has nothing to anchor it and reads as misplaced, so 04 opts out.
+   */
+  breakout?: boolean;
 }
 
 const MULTI_RAG = 'https://github.com/notjwp/Multilingual-RAG';
@@ -137,5 +143,6 @@ export const projects: Project[] = [
     sketch: 'dither-field',
     theme: 'ink',
     ground: 'dither',
+    breakout: false,
   },
 ];
