@@ -1,6 +1,6 @@
 import type { SketchId } from '../../data/projects';
-import { createDitherField, createDitherGround } from '../sketches/dither';
 import { createEmbeddingField } from '../sketches/embedding-field';
+import { createGateTrace } from '../sketches/gate-trace';
 import { createRippleMatrix } from '../sketches/ripple-matrix';
 import { createScanLattice } from '../sketches/scan-lattice';
 import { mountSketch, type SketchFactory } from './canvas';
@@ -13,8 +13,7 @@ const registry: Record<SketchId, SketchFactory> = {
   'embedding-field': createEmbeddingField,
   'scan-lattice': createScanLattice,
   'ripple-matrix': createRippleMatrix,
-  'dither-field': createDitherField,
-  'dither-ground': createDitherGround,
+  'gate-trace': createGateTrace,
 };
 
 for (const canvas of document.querySelectorAll<HTMLCanvasElement>('[data-sketch]')) {
