@@ -12,8 +12,7 @@ export type SketchId =
   | 'embedding-field'
   | 'scan-lattice'
   | 'ripple-matrix'
-  | 'dither-field'
-  | 'dither-ground';
+  | 'dither-field';
 
 export interface ProjectLink {
   label: string;
@@ -46,14 +45,11 @@ export interface Project {
    * so a paper first case would run the two together as one white expanse with
    * no cut between them. The alternation IS the inversion rhythm.
    *
-   * The one exception is a case with a `ground`: a fourth spread cannot
-   * alternate against both 03 (ink) and Capabilities (paper), so its ground is
-   * neither — a one-bit dither that is light at its top edge and solid ink by
-   * its foot, which keeps a hard cut on both sides.
+   * 04 is the exception: a fourth spread cannot alternate against both 03
+   * (ink) and Capabilities (paper). It is ink, so the cut it loses is the one
+   * against 03 — its panel and title carry that boundary instead.
    */
   theme: 'paper' | 'ink';
-  /** A full-bleed generative ground behind the spread. Optional; see `theme`. */
-  ground?: 'dither';
   /**
    * `false` keeps the title inside its column instead of breaking out across
    * the visual. The break-out is the device on every spread; a short one-word
@@ -142,7 +138,6 @@ export const projects: Project[] = [
     links: [{ label: 'GitHub', href: NOESIS }],
     sketch: 'dither-field',
     theme: 'ink',
-    ground: 'dither',
     breakout: false,
   },
 ];

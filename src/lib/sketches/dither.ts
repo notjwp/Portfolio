@@ -1,7 +1,7 @@
 import type { SketchEnv, SketchInstance } from '../client/canvas';
 
 /**
- * NOESIS — one-bit dither, twice.
+ * NOESIS — one-bit dither.
  *
  * The agent's whole posture is a two-valued verdict before anything runs, so
  * its visuals are drawn in exactly two values: every cell is the page's ink or
@@ -9,11 +9,7 @@ import type { SketchEnv, SketchInstance } from '../client/canvas';
  * alpha, no anti-aliasing — the grey a reader sees is the eye averaging dots.
  *
  * `createDitherField` fills the case's visual panel: interfering ripples from
- * drifting sources, the cursor among them. `createDitherGround` is the spread's
- * own ground — the fourth case cannot alternate ink/paper against the
- * Capabilities section that follows, so it gets a ground that is neither:
- * dense-light at its top edge (a hard cut from 03's flat ink), solid ink by the
- * time the copy and the section's foot arrive (a hard cut to paper below).
+ * drifting sources, the cursor among them.
  */
 
 /** 8×8 Bayer matrix, normalised to (0, 1). The canonical ordered dither. */
@@ -138,23 +134,5 @@ export function createDitherField(): SketchInstance {
     // Biased toward ink: the panel sits on a dark spread and should read as
     // light drawn on it, not a white panel with dark rings.
     return clamp01(0.42 + 0.5 * Math.tanh(1.7 * m));
-  });
-}
-
-/**
- * The spread's ground. Light concentrated at the top-left, gone by ~60% of
- * the height and gone under the text column (the right 5 of 12 tracks), with
- * a slow breath so it is not a printed texture. No pointer: the canvas sits
- * under the content with pointer-events off, and a ground that reacts to the
- * cursor would compete with the panel that is meant to.
- */
-export function createDitherGround(): SketchInstance {
-  return dithered(4, (x, y, t, env) => {
-    const breath = 1 + 0.05 * Math.sin(t * 0.4);
-    const down = clamp01(1 - y / (env.h * 0.6));
-    // Zero before the text column begins (8 of 12 tracks), not merely dimmer:
-    // a floor here put dots behind the copy.
-    const across = clamp01(1 - x / (env.w * 0.56));
-    return clamp01(0.9 * breath * down * down * across);
   });
 }
