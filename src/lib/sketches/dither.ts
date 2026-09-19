@@ -8,8 +8,8 @@ import type { SketchEnv, SketchInstance } from '../client/canvas';
  * its paper, decided by an 8×8 Bayer threshold, and nothing in between. No
  * alpha, no anti-aliasing — the grey a reader sees is the eye averaging dots.
  *
- * `createDitherField` fills the case's visual panel: interfering ripples from
- * drifting sources, the cursor among them. `createDitherGround` is the spread's
+ * `createDitherField` fills the case's visual panel: a light drifting across
+ * the field, brighter under the cursor. `createDitherGround` is the spread's
  * own ground — the fourth case cannot alternate ink/paper against the
  * Capabilities section that follows, so it gets a ground that is neither:
  * dense-light at its top edge (a hard cut from 03's flat ink), solid ink by the
@@ -100,44 +100,29 @@ function dithered(cell: number, field: Field): SketchInstance {
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
-/**
- * The visual panel: interference. Three wave sources drift slowly around the
- * frame and their ripples add, so the field is a moving moiré of rings and
- * fronts rather than one shape - and dithered to two colours, that is the
- * classic one-bit look. Many signals, one threshold, a verdict per cell: the
- * gate in a picture. The pointer is a fourth source.
- *
- * The still frame (reduced motion draws t = 4 once) is a fully-formed field.
- */
-const WAVE_SOURCES = [
-  { ax: 0.32, ay: 0.28, wx: 0.11, wy: 0.09, px: 0.0, py: 1.9 },
-  { ax: 0.36, ay: 0.3, wx: 0.07, wy: 0.13, px: 2.1, py: 0.4 },
-  { ax: 0.3, ay: 0.34, wx: 0.13, wy: 0.06, px: 4.0, py: 2.8 },
-];
+/** A soft light: 1 at the centre, 0 at `radius`, smooth in between. */
+function glow(dx: number, dy: number, radius: number): number {
+  const d = Math.hypot(dx, dy) / radius;
+  if (d >= 1) return 0;
+  const k = 1 - d;
+  return k * k * (3 - 2 * k); // smoothstep, inverted
+}
 
+/**
+ * The visual panel. One light on a slow Lissajous path, a second under the
+ * cursor, over a faint floor so the field is never fully dark. The still frame
+ * (reduced motion draws t = 4 once) lands the light mid-panel.
+ */
 export function createDitherField(): SketchInstance {
   return dithered(3, (x, y, t, env) => {
-    // Wavelength from the frame, so a phone panel and a desktop panel show the
-    // same number of rings rather than the same pixels.
-    const k = (Math.PI * 2) / (Math.min(env.w, env.h) * 0.2);
-    let sum = 0;
-    let n = 0;
-    for (const s of WAVE_SOURCES) {
-      const cx = env.w * (0.5 + s.ax * Math.sin(t * s.wx + s.px));
-      const cy = env.h * (0.5 + s.ay * Math.sin(t * s.wy + s.py));
-      sum += Math.sin(Math.hypot(x - cx, y - cy) * k - t * 1.1);
-      n++;
-    }
+    const cx = env.w * (0.5 + 0.32 * Math.sin(t * 0.23));
+    const cy = env.h * (0.5 + 0.28 * Math.sin(t * 0.17 + 1.3));
+    const radius = Math.min(env.w, env.h) * 0.62;
+    let v = 0.05 + 0.82 * glow(x - cx, y - cy, radius);
     if (env.pointer.active) {
-      sum += 1.5 * Math.sin(Math.hypot(x - env.pointer.x, y - env.pointer.y) * k - t * 2.2);
-      n++;
+      v += 0.8 * glow(x - env.pointer.x, y - env.pointer.y, radius * 0.45);
     }
-    // A gentle S-curve pulls the mean toward the two ends, so bands read as
-    // bands and the mid-grey speckle between them stays narrow.
-    const m = sum / n;
-    // Biased toward ink: the panel sits on a dark spread and should read as
-    // light drawn on it, not a white panel with dark rings.
-    return clamp01(0.42 + 0.5 * Math.tanh(1.7 * m));
+    return clamp01(v);
   });
 }
 

@@ -14,7 +14,7 @@ const SKETCH_LABELS: Record<Project['sketch'], string> = {
   'ripple-matrix':
     'An animated keyboard grid where key presses radiate outward as expanding rings.',
   'dither-field':
-    'A panel drawn in only two colours as a one-bit dither: ripples from several slowly drifting sources interfere into moving rings, and the cursor adds a source of its own.',
+    'A panel drawn in only two colours as a one-bit dither: a soft light drifts across a field of dots and brightens under the cursor.',
   'dither-ground':
     'A one-bit dithered ground behind the whole spread, light at the top edge and fading to solid ink beneath the text.',
 };
@@ -67,7 +67,7 @@ const specRows = [
   <div class="text">
     <p class="micro idx">{project.index}</p>
 
-    <h2 class:list={['title', 'display', { flush: project.breakout === false }]}>
+    <h2 class="title display">
       <Decode text={project.title} />
     </h2>
 
@@ -151,10 +151,6 @@ const specRows = [
     font-size: var(--fs-display-l);
     margin: var(--s-3) 0 var(--s-5);
     margin-left: clamp(-260px, -14vw, -80px);
-  }
-  /* A project that opts out of the break-out (`breakout: false`). */
-  .title.flush {
-    margin-left: 0;
   }
 
   .kicker {
