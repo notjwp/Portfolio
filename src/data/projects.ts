@@ -129,7 +129,7 @@ export const projects: Project[] = [
   {
     slug: 'noesis',
     index: '04',
-    title: 'NOESIS',
+    title: 'NOESIS: Your personal AI agent',
     kicker: 'Personal Agent / Measured',
     /**
      * No figures here either — the scores live on the résumé and in the
