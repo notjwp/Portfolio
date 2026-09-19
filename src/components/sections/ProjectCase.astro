@@ -52,7 +52,7 @@ const specRows = [
   <div class="text">
     <p class="micro idx">{project.index}</p>
 
-    <h2 class="title display">
+    <h2 class:list={['title', 'display', { flush: project.breakout === false }]}>
       <Decode text={project.title} />
     </h2>
 
@@ -118,6 +118,10 @@ const specRows = [
     font-size: var(--fs-display-l);
     margin: var(--s-3) 0 var(--s-5);
     margin-left: clamp(-260px, -14vw, -80px);
+  }
+  /* A project that opts out of the break-out (`breakout: false`). */
+  .title.flush {
+    margin-left: 0;
   }
 
   .kicker {

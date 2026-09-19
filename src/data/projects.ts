@@ -50,6 +50,12 @@ export interface Project {
    * against 03 — its panel and title carry that boundary instead.
    */
   theme: 'paper' | 'ink';
+  /**
+   * `false` keeps the title inside its column instead of breaking out across
+   * the visual. The break-out is the device on every spread; a short one-word
+   * title has nothing to anchor it and reads as misplaced, so 04 opts out.
+   */
+  breakout?: boolean;
 }
 
 const MULTI_RAG = 'https://github.com/notjwp/Multilingual-RAG';
@@ -132,5 +138,6 @@ export const projects: Project[] = [
     links: [{ label: 'GitHub', href: NOESIS }],
     sketch: 'dither-field',
     theme: 'ink',
+    breakout: false,
   },
 ];
