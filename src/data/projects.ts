@@ -56,6 +56,7 @@ const MULTI_RAG = 'https://github.com/notjwp/Multilingual-RAG';
 const THE_SENTINEL = 'https://github.com/notjwp/The-Sentinel';
 const ACCESSIBILITY_KEYBOARD = 'https://github.com/notjwp/Accessibility-Keyboard'
 const NOESIS = 'https://github.com/notjwp/Noesis';
+const NOESIS_LIVE = 'https://noesis-self.vercel.app/';
 
 export const projects: Project[] = [
   {
@@ -129,7 +130,10 @@ export const projects: Project[] = [
       'A personal agent that runs on your machine: a goal in plain English, a tool-calling loop, and a verdict. Every call is classified before it runs — reads pass, deletions ask, wiping a disk is refused whatever you answer. Every claim about it is a scored run: one change per cycle, kept if a number moved, reverted and logged if it did not.',
     role: 'Design & Engineering',
     stack: ['Python', 'LangGraph', 'SQLite', 'Textual', 'Docker', 'NVIDIA NIM'],
-    links: [{ label: 'GitHub', href: NOESIS }],
+    links: [
+      { label: 'GitHub', href: NOESIS },
+      { label: 'Live', href: NOESIS_LIVE },
+    ],
     sketch: 'gate-trace',
     theme: 'ink',
   },
