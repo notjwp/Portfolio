@@ -16,13 +16,13 @@ export interface CapabilityGroup {
 export const capabilities: CapabilityGroup[] = [
   {
     title: 'Languages',
-    items: ['Python', 'TypeScript', 'SQL'],
+    items: ['Python', 'JavaScript', 'SQL'],
   },
   {
     title: 'LLM & Retrieval',
     items: [
       'LangChain',
-      'LlamaIndex',
+      'LangGraph',
       'OpenAI API',
       'Anthropic API',
       'Pinecone',
