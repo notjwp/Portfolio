@@ -14,13 +14,13 @@ const { button = true } = Astro.props;
 <div class="rc__paper mono">
   <p class="rc__title">{copy.plotTwist.receiptTitle}</p>
   <p>{copy.plotTwist.receiptIntro.replace('{name}', site.name).replace('{location}', site.location)}</p>
-  <p>{copy.plotTwist.receiptFact}</p>
+  <p>{copy.plotTwist.receiptBio}</p>
   <hr />
   <ul class="rc__items">
     {
       projects.map((p) => (
         <li>
-          <span>{p.kicker}</span>
+          <span>{p.title}</span>
           <span>x1</span>
         </li>
       ))

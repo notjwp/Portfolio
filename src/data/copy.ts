@@ -33,8 +33,8 @@ export const copy = {
     /** `{name}` and `{location}` come from site.ts. */
     receiptIntro:
       "Hey, I'm {name}, an AI engineer from {location}. I work with generative AI, machine learning and LLMs, and turn them into apps real people can actually use.",
-    receiptFact:
-      "Fun fact: the model is rarely the problem. My multilingual search had a sad 0.29 recall on Hindi typed in English letters. The fix wasn't a bigger model. It was rewriting the question in Devanagari before searching, and recall jumped to 0.77. The boring stuff wins, every time.",
+    receiptBio:
+      "Right now I'm studying Computer Science in Bengaluru. Honestly, most of what I know came from building stuff, breaking it, and googling the error way past midnight. I still get way too happy when something finally works. When I'm not coding, you'll find me swimming, playing badminton or chess.",
     button: 'Read the full log',
   },
 
@@ -51,14 +51,14 @@ export const copy = {
   },
 
   steps: {
-    headline: 'HOW I SHIP AI WITHOUT SHIPPING HALLUCINATIONS.',
+    headline: 'FROM IDEA TO “IT ACTUALLY WORKS.”',
     button: 'About me',
     /**
      * Each part is [text, weight]: 's' is the small connective word, 'b' the
      * bold one. `href` turns the bold words into a link.
      */
     items: [
-      { label: 'Step 1', parts: [['First,', 's'], ['write down', 'b'], ['what a', 's'], ['wrong answer', 'b'], ['looks like', 's']] },
+      { label: 'Step 1', parts: [['First,', 's'], ['decide', 'b'], ['what a', 's'], ['good answer', 'b'], ['looks like', 's']] },
       { label: 'Step 2', parts: [['Then', 's'], ['the cheapest thing', 'b'], ['that', 's'], ['clears the bar', 'b']] },
       { label: 'Step 3', parts: [['Build it', 's'], ['end to end', 'b'], ['from', 's'], ['ingestion', 'b'], ['to', 's'], ['interface', 'b']] },
       { label: 'Extra step', parts: [['Read', 's'], ['the code', 'b'], ['on', 's'], ['GitHub', 'b']], href: 'https://github.com/notjwp' },

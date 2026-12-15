@@ -47,7 +47,7 @@ export const projects: Project[] = [
   {
     slug: 'multilingual-rag',
     index: '01',
-    title: 'Multilingual RAG Platform',
+    title: 'Multilingual RAG Chatbot',
     kicker: 'Retrieval / Evaluation',
     narrative:
       'Cross-lingual document question answering across multiple languages, with the source passage cited behind every answer. The hard case was Hindi typed in the Latin alphabet: the query and the corpus disagree on spelling before they ever disagree on language, so romanized queries are transliterated into native script before search.',

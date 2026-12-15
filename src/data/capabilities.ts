@@ -21,7 +21,7 @@ export const capabilities: CapabilityGroup[] = [
     items: ['Python', 'SQL', 'JavaScript'],
   },
   {
-    // RAG platform, Noesis
+    // RAG chatbot, Noesis
     title: 'LLMs & GenAI',
     items: ['RAG Pipelines', 'LangGraph', 'Vector Search (ChromaDB, FAISS)', 'Prompt Engineering'],
   },
