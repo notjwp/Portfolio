@@ -4,8 +4,9 @@ import { site } from '../data/site';
 import Site from '../layouts/Site.astro';
 ---
 
-{/* No loader: someone who followed a dead link should be able to leave at once. */}
-<Site title={`404 — ${site.name}`} description={copy.notFound.sub} loader={false}>
+{/* No loader, menu, footer or status card: someone who followed a dead link
+    gets the message and one way home. */}
+<Site title={`404 — ${site.name}`} description={copy.notFound.sub} loader={false} bare>
   <section class="nf wrap">
     <p class="nf__code display" aria-hidden="true">404</p>
     <h1 class="display nf__title">{copy.notFound.title}</h1>
@@ -27,8 +28,7 @@ import Site from '../layouts/Site.astro';
     justify-content: center;
     gap: 20px;
     min-height: 100svh;
-    padding-top: var(--header-h);
-    padding-bottom: 10vh;
+    padding-block: 10vh; /* no header above it, so centre it truly */
     text-align: center;
   }
 

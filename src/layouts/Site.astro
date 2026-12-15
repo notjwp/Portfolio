@@ -18,12 +18,15 @@ interface Props {
   description?: string;
   /** The white 0→100 screen with the Enter button, once per session. */
   loader?: boolean;
+  /** Just the page: no header, menu, footer or status card (the 404 page). */
+  bare?: boolean;
 }
 
 const {
   title = `${site.name} — ${site.role}`,
   description = `${site.tagline} ${site.bio}`,
   loader = true,
+  bare = false,
 } = Astro.props;
 
 const origin = Astro.site ?? new URL(site.url);
@@ -94,13 +97,13 @@ const personSchema = {
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <Header />
+    {!bare && <Header />}
     <main id="main">
       <slot />
     </main>
-    <Footer />
+    {!bare && <Footer />}
 
-    <StatusCard />
+    {!bare && <StatusCard />}
     <Toasts />
     {loader && <Loader />}
     <Cursor />
