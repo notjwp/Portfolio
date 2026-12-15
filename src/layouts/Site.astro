@@ -50,10 +50,12 @@ const personSchema = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <!-- The JWP mark from the header, as vector outlines (no font needed). -->
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- The JWP mark from the header, as vector outlines (no font needed).
+         Bump ?v= whenever the icon changes: browsers cache tab icons by URL
+         and almost never refetch them on their own. -->
+    <link rel="icon" href="/favicon.ico?v=2" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
     <meta name="theme-color" content="#000000" />
 
     <meta property="og:type" content="website" />
