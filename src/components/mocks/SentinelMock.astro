@@ -1,0 +1,121 @@
+---
+/* Illustrative UI, built in code: a pull-request review where one finding is
+   ranked first by exploitability and the noise is suppressed. */
+---
+
+<div class="mk mk-sen" aria-hidden="true">
+  <div class="win">
+    <div class="head">
+      <span class="av">S</span>
+      <span><b>sentinel</b> reviewed <span class="mute">app/routes/users.py</span></span>
+    </div>
+    <pre class="diff"><span class="ln">41</span>  def get_user(request):
+<span class="ln">42</span>      uid = request.args["id"]
+<span class="ln bad">43</span><span class="bad">+     q = f"SELECT * FROM users WHERE id = &#123;uid&#125;"</span>
+<span class="ln">44</span>      return db.execute(q)</pre>
+    <div class="note">
+      <p class="sev"><span class="pill">High</span> Exploitable</p>
+      <p>Request input reaches a SQL string unescaped. Use a parameterised query.</p>
+      <p class="foot">Ranked by exploitability · low-signal findings suppressed</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .mk {
+    container-type: inline-size;
+    width: 100%;
+  }
+
+  .win {
+    background: #0e0e0e;
+    color: #e9e9e9;
+    border: 1px solid #262626;
+    border-radius: 2.4cqw;
+    overflow: hidden;
+    box-shadow: 0 3cqw 8cqw rgba(0, 0, 0, 0.3);
+    font: 400 3cqw/1.45 var(--f-body);
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 2cqw;
+    padding: 3cqw 4cqw;
+    border-bottom: 1px solid #262626;
+  }
+
+  .av {
+    display: grid;
+    place-items: center;
+    width: 5.4cqw;
+    height: 5.4cqw;
+    border-radius: 50%;
+    background: #ff6a3d;
+    color: #0b0b0b;
+    font: 700 2.8cqw var(--f-mono);
+  }
+
+  .mute {
+    color: #8b8b8b;
+    font-family: var(--f-mono);
+    font-size: 2.5cqw;
+  }
+
+  .diff {
+    margin: 0;
+    padding: 3cqw 0;
+    font: 400 2.45cqw/1.8 var(--f-mono);
+    color: #bdbdbd;
+    white-space: pre;
+    overflow: hidden;
+  }
+
+  .ln {
+    display: inline-block;
+    width: 7cqw;
+    padding-right: 2cqw;
+    text-align: right;
+    color: #8a8a8a;
+  }
+
+  .bad {
+    background: rgba(255, 106, 61, 0.18);
+    color: #ffb59c;
+  }
+
+  .ln.bad {
+    background: rgba(255, 106, 61, 0.3);
+    color: #ff9a7a;
+  }
+
+  .note {
+    margin: 0 4cqw 4cqw;
+    padding: 3cqw;
+    background: #171717;
+    border: 1px solid #2c2c2c;
+    border-radius: 1.8cqw;
+  }
+
+  .sev {
+    display: flex;
+    align-items: center;
+    gap: 1.6cqw;
+    margin-bottom: 1.2cqw;
+    font-weight: 600;
+  }
+
+  .pill {
+    padding: 0.4cqw 1.8cqw;
+    border-radius: 99px;
+    background: #ff6a3d;
+    color: #0b0b0b;
+    font: 700 2.2cqw var(--f-mono);
+  }
+
+  .foot {
+    margin-top: 1.6cqw;
+    font: 500 2.2cqw var(--f-mono);
+    color: #8b8b8b;
+  }
+</style>

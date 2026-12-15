@@ -2,8 +2,8 @@ import path from 'node:path';
 import { defineConfig } from 'vitest/config';
 
 /**
- * Vitest covers pure logic only (`src/lib/**`) — the scramble algorithm and the
- * dot-matrix font. Visual and motion behaviour is verified in the browser via
+ * Vitest covers pure logic only (`src/lib/**`) — the IST status schedule and the
+ * sticker drop maths. Visual and motion behaviour is verified in the browser via
  * `npm run shot`, not asserted against snapshots.
  */
 export default defineConfig({

@@ -1,15 +1,13 @@
 import type { APIRoute } from 'astro';
+import { projects } from '../data/projects';
 import { site } from '../data/site';
 
 /**
- * Hand-written rather than `@astrojs/sitemap`. Two indexable routes do not
- * justify an integration, and this way the exclusions are explicit and visible.
- *
- * `/og` and `/404` are deliberately absent — `/og` is a screenshot source and
- * both are marked noindex. Anything listed here should be a page a person is
- * meant to land on.
+ * Hand-written rather than `@astrojs/sitemap`: a handful of routes does not
+ * justify an integration, and this way the exclusions are explicit.
+ * `/og` and `/404` are deliberately absent — both are noindex.
  */
-const ROUTES = ['/', '/resume'];
+const ROUTES = ['/', '/work', ...projects.map((p) => `/work/${p.slug}`), '/about', '/contact', '/resume'];
 
 export const GET: APIRoute = ({ site: configured }) => {
   const origin = configured ?? new URL(site.url);
@@ -17,8 +15,7 @@ export const GET: APIRoute = ({ site: configured }) => {
 
   const urls = ROUTES.map((route) => {
     const loc = new URL(route, origin).href;
-    // The resume wrapper is noindex; it is listed for discovery, not ranking.
-    const priority = route === '/' ? '1.0' : '0.5';
+    const priority = route === '/' ? '1.0' : route === '/resume' ? '0.5' : '0.8';
     return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <priority>${priority}</priority>\n  </url>`;
   }).join('\n');
 

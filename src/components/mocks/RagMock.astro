@@ -1,0 +1,137 @@
+---
+/* Illustrative UI, built in code: a romanized-Hindi question, its native-script
+   transliteration, and an answer with the cited passage beside it. Sizes are
+   in cqw so the mock scales with whatever box it is placed in. */
+---
+
+<div class="mk mk-rag" aria-hidden="true">
+  <div class="win">
+    <div class="bar"><i></i><i></i><i></i><span class="url">rag.local/ask</span></div>
+    <div class="body">
+      <p class="q">kya refund 30 din mein milta hai?</p>
+      <p class="tr"><span class="tag">transliterated</span> क्या रिफंड 30 दिन में मिलता है?</p>
+      <div class="a">
+        <p>Yes. Returns are accepted within 30 days of delivery <b class="cite">1</b></p>
+      </div>
+      <div class="src">
+        <span class="src__h"><b class="cite">1</b> refund-policy.pdf · page 2</span>
+        <p>…items may be <mark>returned within 30 days of delivery</mark> for a full refund, provided…</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .mk {
+    container-type: inline-size;
+    width: 100%;
+  }
+
+  .win {
+    background: #fff;
+    color: #111;
+    border-radius: 2.4cqw;
+    overflow: hidden;
+    box-shadow: 0 3cqw 8cqw rgba(0, 0, 0, 0.18);
+    font: 400 3.1cqw/1.45 var(--f-body);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 1.2cqw;
+    padding: 2.2cqw 3cqw;
+    background: #f1f1f1;
+    border-bottom: 1px solid #e3e3e3;
+  }
+
+  .bar i {
+    width: 2cqw;
+    height: 2cqw;
+    border-radius: 50%;
+    background: #d4d4d4;
+  }
+
+  .url {
+    margin-left: 2cqw;
+    padding: 0.6cqw 3cqw;
+    background: #fff;
+    border-radius: 99px;
+    font: 500 2.4cqw var(--f-mono);
+    color: #6b6b6b;
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 2.2cqw;
+    padding: 4cqw;
+  }
+
+  .q {
+    align-self: flex-end;
+    max-width: 78%;
+    padding: 2cqw 3cqw;
+    background: #111;
+    color: #fff;
+    border-radius: 3cqw 3cqw 0.8cqw 3cqw;
+  }
+
+  .tr {
+    align-self: flex-end;
+    font-size: 2.6cqw;
+    color: #555;
+  }
+
+  .tag {
+    margin-right: 1cqw;
+    padding: 0.3cqw 1.4cqw;
+    border-radius: 99px;
+    background: #e8edff;
+    color: #3451c7;
+    font: 600 2.1cqw var(--f-mono);
+  }
+
+  .a {
+    max-width: 86%;
+    padding: 2.4cqw 3cqw;
+    background: #f3f3f3;
+    border-radius: 3cqw 3cqw 3cqw 0.8cqw;
+  }
+
+  .cite {
+    display: inline-grid;
+    place-items: center;
+    width: 3.4cqw;
+    height: 3.4cqw;
+    border-radius: 50%;
+    background: #8ea8ff;
+    color: #0b0b0b;
+    font: 700 2.1cqw var(--f-mono);
+    vertical-align: 0.2em;
+  }
+
+  .src {
+    padding: 2.4cqw 3cqw;
+    border: 1px solid #e2e2e2;
+    border-left: 0.8cqw solid #8ea8ff;
+    border-radius: 1.6cqw;
+    font-size: 2.6cqw;
+    color: #444;
+  }
+
+  .src__h {
+    display: flex;
+    align-items: center;
+    gap: 1.4cqw;
+    margin-bottom: 1cqw;
+    font: 600 2.3cqw var(--f-mono);
+    color: #111;
+  }
+
+  mark {
+    background: #e6ff80;
+    color: #111;
+    padding: 0 0.4cqw;
+  }
+</style>

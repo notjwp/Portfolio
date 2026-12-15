@@ -1,0 +1,444 @@
+---
+import { copy } from '../data/copy';
+import { profileUrls, site } from '../data/site';
+import Site from '../layouts/Site.astro';
+
+const github = profileUrls.find((u) => u.includes('github'));
+const linkedin = profileUrls.find((u) => u.includes('linkedin'));
+const links = [
+  ...(github ? [{ label: 'GitHub', href: github, note: 'Code, including everything on this site' }] : []),
+  ...(linkedin ? [{ label: 'LinkedIn', href: linkedin, note: 'The formal version' }] : []),
+  { label: 'Resume', href: site.resume.href, note: 'One page, PDF' },
+];
+
+// With a Web3Forms key the form sends on its own; without one it drafts the
+// email in the visitor's app. See `contactFormKey` in src/data/site.ts.
+const formKey = site.contactFormKey.trim();
+const direct = formKey.length > 0;
+const mode = direct ? 'direct' : 'mail';
+const hover = direct ? copy.contact.direct.hover : copy.contact.mail.hover;
+---
+
+<Site title={`Contact — ${site.name}`} description={`Get in touch with ${site.name}, ${site.role}.`}>
+  <section class="ct wrap">
+    <p class="kicker mono">Contact</p>
+    <h1 class="display ct-title reveal-words">{copy.contact.title}</h1>
+    <p class="ct-sub">{copy.contact.sub}</p>
+
+    <div class="ct-mail">
+      <a class="display ct-mail__link" href={`mailto:${site.email}`} data-cursor-label="Write to me">{site.email}</a>
+      <button class="btn" type="button" data-copy={site.email} data-copied={copy.contact.copied}>
+        <span class="btn__track">
+          <span class="btn__label" data-copy-label>{copy.contact.copy}</span>
+          <span class="btn__label" aria-hidden="true">{copy.contact.copy}</span>
+        </span>
+      </button>
+    </div>
+
+    <form
+      class:list={['ct-form mono', { 'is-direct': direct }]}
+      data-contact={mode}
+      data-key={formKey}
+      data-to={site.email}
+      data-sending={copy.contact.sending}
+      data-sent={direct ? copy.contact.direct.sent : copy.contact.mail.sent}
+      data-failed={copy.contact.direct.failed}
+      data-status-avoid
+    >
+      <label>
+        <span>Your name</span>
+        <input
+          name="name"
+          autocomplete="name"
+          enterkeyhint="next"
+          required
+          placeholder={copy.contact.placeholders.name}
+        />
+      </label>
+      {
+        direct && (
+          <label>
+            <span>Your email</span>
+            <input
+              name="email"
+              type="email"
+              autocomplete="email"
+              inputmode="email"
+              enterkeyhint="next"
+              required
+              placeholder={copy.contact.placeholders.email}
+            />
+          </label>
+        )
+      }
+      <label class:list={{ 'ct-form__wide': direct }}>
+        <span>What are you building?</span>
+        <input name="subject" enterkeyhint="next" placeholder={copy.contact.placeholders.subject} />
+      </label>
+      <label class="ct-form__wide">
+        <span>Message</span>
+        <textarea name="message" rows="5" required placeholder={copy.contact.placeholders.message}></textarea>
+      </label>
+      {/* Spam trap: people never see it, bots fill it in. */}
+      <input class="ct-form__trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <div class="ct-form__foot">
+        <button class="btn ct-form__send" type="submit">
+          <span class="btn__track">
+            <span class="btn__label" data-send-label>{copy.contact.send}</span>
+            <span class="btn__label" aria-hidden="true" data-send-label>{hover}</span>
+          </span>
+        </button>
+        <p class="ct-form__note">{direct ? copy.contact.direct.note : copy.contact.mail.note}</p>
+      </div>
+      <p class="ct-form__sent" role="status" data-contact-status></p>
+    </form>
+
+    <ul class="ct-links mono">
+      {
+        links.map((l) => (
+          <li>
+            <a href={l.href} target="_blank" rel="noopener">
+              <span class="ct-links__l">
+                <i aria-hidden="true" />
+                {l.label}
+              </span>
+              <span class="ct-links__n">{l.note}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Site>
+
+<style>
+  .ct {
+    padding-top: calc(var(--header-h) + 12vh);
+    padding-bottom: 16vh;
+  }
+
+  .kicker {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--fg-2);
+  }
+
+  .ct-title {
+    margin-top: 8px;
+    font-size: clamp(56px, 12vw, 200px);
+    line-height: 1.32;
+  }
+
+  .ct-sub {
+    max-width: 40ch;
+    margin-top: 16px;
+    font-size: clamp(17px, 1.5vw, 21px);
+    color: var(--fg-2);
+  }
+
+  .ct-mail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 32px;
+    margin-top: 10vh;
+    padding-block: 24px;
+    border-block: 1px dashed var(--rule);
+  }
+
+  .ct-mail__link {
+    font-size: clamp(20px, 3vw, 48px);
+    line-height: 1.4;
+    text-transform: none;
+    word-break: break-all;
+  }
+
+  .ct-mail__link:hover {
+    color: var(--lime);
+  }
+
+  :global([data-theme='light']) .ct-mail__link:hover {
+    color: var(--magenta);
+  }
+
+  .ct-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 10vh;
+  }
+
+  .ct-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .ct-form__wide {
+    grid-column: 1 / -1;
+  }
+
+  /* Real boxes, not bare underlines: on a black page an underline alone
+     reads as empty space, and the button below it goes unnoticed.
+     18px text also stops iOS from zooming the page when a field is tapped. */
+  .ct-form input,
+  .ct-form textarea {
+    width: 100%;
+    padding: 14px 16px;
+    background: color-mix(in srgb, var(--fg) 5%, transparent);
+    border: 1px solid color-mix(in srgb, var(--fg) 26%, transparent);
+    border-radius: 8px;
+    color: var(--fg);
+    font: 500 18px/1.5 var(--f-body);
+    text-transform: none;
+    transition:
+      border-color 0.2s,
+      background-color 0.2s,
+      box-shadow 0.2s;
+  }
+
+  .ct-form textarea {
+    min-height: 168px;
+    resize: vertical;
+  }
+
+  .ct-form ::placeholder {
+    color: var(--fg-2);
+    opacity: 1;
+  }
+
+  .ct-form input:hover,
+  .ct-form textarea:hover {
+    border-color: color-mix(in srgb, var(--fg) 45%, transparent);
+  }
+
+  .ct-form input:focus-visible,
+  .ct-form textarea:focus-visible {
+    outline: none;
+    border-color: var(--fg);
+    box-shadow: 0 0 0 1px var(--fg);
+    background: color-mix(in srgb, var(--fg) 8%, transparent);
+  }
+
+  /* Only after the visitor has interacted, never on first paint. */
+  .ct-form input:user-invalid,
+  .ct-form textarea:user-invalid {
+    border-color: var(--pink);
+    box-shadow: 0 0 0 1px var(--pink);
+  }
+
+  .ct-form__foot {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+  }
+
+  .ct-form__note {
+    max-width: 44ch;
+    font-size: 12px;
+    color: var(--fg-2);
+  }
+
+  .ct-form__sent {
+    grid-column: 1 / -1;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .ct-form__sent:empty {
+    display: none;
+  }
+
+  .ct-form__trap {
+    display: none;
+  }
+
+  .ct-form__send[aria-busy='true'] {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .ct-form__sent.is-error {
+    color: var(--pink);
+  }
+
+  /* Pink is too pale on the light page; magenta carries the same meaning. */
+  :global([data-theme='light']) .ct-form input:user-invalid,
+  :global([data-theme='light']) .ct-form textarea:user-invalid {
+    border-color: var(--magenta);
+    box-shadow: 0 0 0 1px var(--magenta);
+  }
+
+  :global([data-theme='light']) .ct-form__sent.is-error {
+    color: var(--magenta);
+  }
+
+  .ct-form__sent :global(a) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .ct-links {
+    margin-top: 12vh;
+  }
+
+  .ct-links li {
+    border-top: 1px dashed var(--rule);
+  }
+
+  .ct-links li:last-child {
+    border-bottom: 1px dashed var(--rule);
+  }
+
+  .ct-links a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 20px 0;
+  }
+
+  .ct-links__l {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: clamp(15px, 1.25vw, 19px);
+    font-weight: 700;
+  }
+
+  .ct-links__l i {
+    width: 7px;
+    height: 7px;
+    background: currentColor;
+  }
+
+  .ct-links__n {
+    font-size: 12px;
+    color: var(--fg-2);
+    text-align: right;
+  }
+
+  .ct-links a:hover .ct-links__l {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  @media (max-width: 720px) {
+    .ct-form {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    /* A full-width button is the easy thumb target. */
+    .ct-form__send {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-copy]');
+  btn?.addEventListener('click', async () => {
+    const label = btn.querySelector<HTMLElement>('[data-copy-label]')!;
+    const original = label.textContent;
+    try {
+      await navigator.clipboard.writeText(btn.dataset.copy ?? '');
+      label.textContent = btn.dataset.copied ?? 'Copied';
+    } catch {
+      label.textContent = btn.dataset.copy ?? '';
+    }
+    window.setTimeout(() => (label.textContent = original), 2000);
+  });
+
+  // Two modes, chosen at build time by whether a Web3Forms key is set:
+  // `direct` posts the message to Web3Forms, which emails it on;
+  // `mail` drafts it in the visitor's own email app instead.
+  const form = document.querySelector<HTMLFormElement>('[data-contact]');
+  const status = form?.querySelector<HTMLElement>('[data-contact-status]');
+  const send = form?.querySelector<HTMLButtonElement>('.ct-form__send');
+
+  const say = (text: string, withAddress: boolean, error = false) => {
+    if (!form || !status) return;
+    status.classList.toggle('is-error', error);
+    if (!withAddress) {
+      status.textContent = text;
+      return;
+    }
+    const to = form.dataset.to ?? '';
+    const link = document.createElement('a');
+    link.href = `mailto:${to}`;
+    link.textContent = to;
+    status.replaceChildren(`${text} `, link, '.');
+  };
+
+  const busy = (on: boolean) => {
+    if (!send) return;
+    send.setAttribute('aria-busy', String(on));
+    send.disabled = on;
+    send.querySelectorAll<HTMLElement>('[data-send-label]').forEach((label) => {
+      if (on) {
+        label.dataset.idle = label.textContent ?? '';
+        label.textContent = form?.dataset.sending ?? '';
+      } else if (label.dataset.idle !== undefined) {
+        label.textContent = label.dataset.idle;
+      }
+    });
+  };
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const field = (name: string) => String(data.get(name) ?? '').trim();
+    const name = field('name');
+    const subject = field('subject') || `Hello from ${name}`;
+    const message = field('message');
+
+    if (form.dataset.contact !== 'direct') {
+      const body = `${message}\n\n— ${name}`;
+      const to = form.dataset.to ?? '';
+      window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      say(form.dataset.sent ?? '', true);
+      return;
+    }
+
+    // A bot ticked the hidden box: act as if it worked and send nothing.
+    if (data.get('botcheck')) {
+      form.reset();
+      say(form.dataset.sent ?? '', false);
+      return;
+    }
+
+    busy(true);
+    say('', false);
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: form.dataset.key,
+          subject: `Portfolio: ${subject}`,
+          from_name: `${name} via the portfolio`,
+          name,
+          email: field('email'),
+          building: field('subject'),
+          message,
+        }),
+      });
+      const json = (await res.json().catch(() => ({}))) as { success?: boolean };
+      if (!res.ok || !json.success) throw new Error(`Web3Forms ${res.status}`);
+      form.reset();
+      say(form.dataset.sent ?? '', false);
+    } catch {
+      say(form.dataset.failed ?? '', true, true);
+    } finally {
+      busy(false);
+    }
+  });
+</script>

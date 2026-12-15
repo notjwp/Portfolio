@@ -1,0 +1,148 @@
+---
+/* Illustrative UI, built in code: a scanning keyboard with one row lit, one
+   key mid-dwell, and on-device predictions above it. */
+const rows = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
+---
+
+<div class="mk mk-kb" aria-hidden="true">
+  <div class="win">
+    <div class="field"><span>hel</span><i class="caret"></i></div>
+    <div class="pred">
+      <span class="chip on">hello</span>
+      <span class="chip">help</span>
+      <span class="chip">here</span>
+      <span class="local">on-device</span>
+    </div>
+    <div class="keys">
+      {
+        rows.map((r, i) => (
+          <div class:list={['row', i === 1 && 'scan']}>
+            {[...r].map((k) => (
+              <span class:list={['key', k === 'L' && 'dwell']}>{k}</span>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+    <p class="meta"><span>Scanning</span><span>Dwell to select</span></p>
+  </div>
+</div>
+
+<style>
+  .mk {
+    container-type: inline-size;
+    width: 100%;
+  }
+
+  .win {
+    padding: 4cqw;
+    background: #f7f5ff;
+    color: #17122b;
+    border-radius: 2.4cqw;
+    box-shadow: 0 3cqw 8cqw rgba(23, 18, 43, 0.22);
+    font: 500 3cqw/1.4 var(--f-body);
+  }
+
+  .field {
+    display: flex;
+    align-items: center;
+    height: 9cqw;
+    padding: 0 3cqw;
+    background: #fff;
+    border: 1px solid #e3ddf7;
+    border-radius: 1.8cqw;
+    font-size: 4cqw;
+  }
+
+  .caret {
+    width: 0.4cqw;
+    height: 4.6cqw;
+    margin-left: 0.4cqw;
+    background: #6b4fd8;
+    animation: blink 1s steps(1) infinite;
+  }
+
+  .pred {
+    display: flex;
+    align-items: center;
+    gap: 1.6cqw;
+    margin: 2.4cqw 0 3cqw;
+  }
+
+  .chip {
+    padding: 1cqw 2.6cqw;
+    border-radius: 99px;
+    background: #ebe6ff;
+    font-size: 2.8cqw;
+  }
+
+  .chip.on {
+    background: #17122b;
+    color: #fff;
+  }
+
+  .local {
+    margin-left: auto;
+    font: 600 2.1cqw var(--f-mono);
+    color: #6b4fd8;
+  }
+
+  .keys {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4cqw;
+  }
+
+  .row {
+    display: flex;
+    justify-content: center;
+    gap: 1.2cqw;
+    padding: 1cqw;
+    border-radius: 1.6cqw;
+  }
+
+  .row.scan {
+    background: #cdb8ff;
+  }
+
+  .key {
+    display: grid;
+    place-items: center;
+    width: 7.6cqw;
+    height: 8.4cqw;
+    background: #fff;
+    border-radius: 1.2cqw;
+    box-shadow: 0 0.5cqw 0 #ddd5f6;
+    font: 700 2.8cqw var(--f-mono);
+  }
+
+  .key.dwell {
+    background: conic-gradient(#17122b 0 68%, #fff 68% 100%);
+    color: #fff;
+    position: relative;
+  }
+
+  .key.dwell::after {
+    content: 'L';
+    position: absolute;
+    inset: 0.7cqw;
+    display: grid;
+    place-items: center;
+    background: #6b4fd8;
+    border-radius: 0.8cqw;
+  }
+
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 3cqw;
+    font: 600 2.2cqw var(--f-mono);
+    color: #6b4fd8;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+</style>

@@ -1,80 +1,54 @@
 ---
-import '@fontsource-variable/archivo';
-import '../styles/globals.css';
-import Decode from '../components/primitives/Decode.astro';
-import MagneticLink from '../components/primitives/MagneticLink.astro';
+import { copy } from '../data/copy';
 import { site } from '../data/site';
-
-/**
- * Its own minimal shell, like /resume — not `Base.astro`.
- *
- * Someone who has hit a dead link should not be made to sit through a 1.9s
- * loading sequence before they can leave. No loader, no HUD, no grain: just the
- * design language and a way out.
- */
+import Site from '../layouts/Site.astro';
 ---
 
-<!doctype html>
-<html lang="en" data-theme="ink">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>404 — {site.name}</title>
-    <meta name="robots" content="noindex" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link
-      rel="preload"
-      href="/fonts/DepartureMono-Regular.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-  </head>
-
-  <body>
-    <main class="page" id="main">
-      <p class="kicker micro">Error / 404</p>
-
-      <h1 class="code display">404</h1>
-
-      <p class="msg label">
-        <Decode text="Page not found" immediate delay={200} />
-      </p>
-
-      <p class="home label">
-        <MagneticLink href="/" cursorLabel="Home">← Back to {site.name}</MagneticLink>
-      </p>
-    </main>
-  </body>
-</html>
+{/* No loader: someone who followed a dead link should be able to leave at once. */}
+<Site title={`404 — ${site.name}`} description={copy.notFound.sub} loader={false}>
+  <section class="nf wrap">
+    <p class="nf__code display" aria-hidden="true">404</p>
+    <h1 class="display nf__title">{copy.notFound.title}</h1>
+    <p class="nf__sub">{copy.notFound.sub}</p>
+    <a class="btn" href="/">
+      <span class="btn__track">
+        <span class="btn__label">{copy.notFound.button}</span>
+        <span class="btn__label" aria-hidden="true">{copy.notFound.button} →</span>
+      </span>
+    </a>
+  </section>
+</Site>
 
 <style>
-  .page {
-    min-height: 100dvh;
+  .nf {
     display: flex;
     flex-direction: column;
+    align-items: center;
     justify-content: center;
-    gap: var(--s-5);
-    background: var(--bg);
-    color: var(--fg);
-    padding: var(--section-y) var(--inset);
+    gap: 20px;
+    min-height: 100svh;
+    padding-top: var(--header-h);
+    padding-bottom: 10vh;
+    text-align: center;
   }
 
-  .kicker {
+  .nf__code {
+    font-size: clamp(120px, 26vw, 400px);
+    line-height: 1.3;
+    color: var(--lime);
+  }
+
+  :global([data-theme='light']) .nf__code {
+    color: var(--magenta);
+  }
+
+  .nf__title {
+    max-width: 18ch;
+    font-size: var(--d-md);
+    line-height: 1.4;
+  }
+
+  .nf__sub {
     color: var(--fg-2);
-  }
-
-  .code {
-    font-size: var(--fs-display-xl);
-    /* Optical: aligns the 4's stem to the page inset. */
-    margin-left: -0.04em;
-  }
-
-  .msg {
-    color: var(--fg-2);
-  }
-
-  .home {
-    margin-top: var(--s-7);
   }
 </style>

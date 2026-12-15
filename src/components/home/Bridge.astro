@@ -1,0 +1,30 @@
+---
+import { copy } from '../../data/copy';
+---
+
+<section class="br" aria-label="What I build">
+  <h2 class="br__head display d-xl reveal-words">
+    {copy.bridge.before} <span class="br__arrow">→</span>
+    {copy.bridge.after}
+  </h2>
+</section>
+
+<style>
+  .br {
+    display: grid;
+    place-items: center;
+    min-height: 100svh;
+    padding: 20vh var(--pad);
+  }
+
+  .br__head {
+    max-width: 17ch;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .br__arrow {
+    font-family: var(--f-body);
+    font-weight: 300;
+  }
+</style>

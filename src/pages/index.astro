@@ -1,31 +1,20 @@
 ---
-import Base from '../layouts/Base.astro';
-import Capabilities from '../components/sections/Capabilities.astro';
-import Contact from '../components/sections/Contact.astro';
-import Hero from '../components/sections/Hero.astro';
-import Manifesto from '../components/sections/Manifesto.astro';
-import ProjectCase from '../components/sections/ProjectCase.astro';
-import ProjectIndex from '../components/sections/ProjectIndex.astro';
-import { projects } from '../data/projects';
-
-/**
- * Theme rhythm — no two adjacent sections share a ground, so every boundary is
- * a hard cut:
- *   Hero paper · Manifesto ink · Index paper · 01 ink · 02 paper · 03 ink
- *   · 04 ink · Capabilities paper · Contact ink · Footer paper
- *
- * 04 is the one soft boundary: a fourth spread cannot alternate against both
- * 03 and Capabilities, and ink keeps the hard cut into Capabilities.
- */
+import Bridge from '../components/home/Bridge.astro';
+import Hero from '../components/home/Hero.astro';
+import PlotTwist from '../components/home/PlotTwist.astro';
+import Showcase from '../components/home/Showcase.astro';
+import Steps from '../components/home/Steps.astro';
+import Stickers from '../components/home/Stickers.astro';
+import WorkStrip from '../components/home/WorkStrip.astro';
+import Site from '../layouts/Site.astro';
 ---
 
-<Base>
-  <main id="main">
-    <Hero />
-    <Manifesto />
-    <ProjectIndex />
-    {projects.map((project) => <ProjectCase project={project} />)}
-    <Capabilities />
-    <Contact />
-  </main>
-</Base>
+<Site>
+  <Hero />
+  <Showcase />
+  <PlotTwist />
+  <Bridge />
+  <Stickers />
+  <WorkStrip />
+  <Steps />
+</Site>

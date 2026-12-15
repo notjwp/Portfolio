@@ -1,0 +1,189 @@
+---
+import { projects } from '../../data/projects';
+import ProjectMock from '../mocks/ProjectMock.astro';
+---
+
+{/* A pinned stage. Each project arrives as a stack of three layers (white,
+    its accent, white) with its code-built mock on top and one huge word
+    behind. Without JS, or with reduced motion, the stages simply stack. */}
+<section class="sc" data-showcase aria-label="Selected work">
+  <div class="sc__pin" data-showcase-pin>
+    <div class="sc__panel" data-showcase-panel>
+      {
+        projects.map((p) => (
+          <article class="st" data-stage style={`--accent:${p.accent}`} aria-label={p.title}>
+            <div class="st__l st__l1" data-layer />
+            <p class="st__word display" data-word aria-hidden="true">
+              {p.word}
+            </p>
+            <div class="st__l st__l2" data-layer />
+            <div class="st__l st__l3" data-layer />
+            <a
+              class="st__mock"
+              href={`/work/${p.slug}`}
+              data-layer
+              data-cursor-label="Click to inspect"
+              aria-label={`${p.title} case study`}
+            >
+              <ProjectMock slug={p.slug} />
+            </a>
+            <p class="st__cap mono" data-layer>
+              <span>{p.index}</span>
+              <span class="st__title">{p.title}</span>
+              <span class="st__kick">{p.kicker}</span>
+            </p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .sc {
+    position: relative;
+  }
+
+  .sc__pin {
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .sc__panel {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: #e9e9e7;
+    overflow: hidden;
+  }
+
+  .st {
+    position: absolute;
+    inset: 0;
+  }
+
+  .st__l {
+    position: absolute;
+    border-radius: 0;
+  }
+
+  .st__l1 {
+    inset: 7% 5% -2% 5%;
+    background: #fff;
+  }
+
+  .st__l2 {
+    inset: 14% 11% -2% 9%;
+    background: var(--accent);
+  }
+
+  .st__l3 {
+    inset: 22% 15% -2% 17%;
+    background: #fff;
+  }
+
+  .st__word {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 6%;
+    font-size: 24vw;
+    line-height: 1.3;
+    text-align: center;
+    color: rgba(0, 0, 0, 0.07);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .st__mock {
+    position: absolute;
+    left: 50%;
+    top: 30%;
+    width: min(46vw, 640px);
+    translate: -50% 0;
+    display: block;
+    transition: rotate 0.5s var(--ease);
+  }
+
+  .st__mock:hover {
+    rotate: -1.5deg;
+  }
+
+  .st__cap {
+    position: absolute;
+    left: 5%;
+    right: 5%;
+    bottom: 3%;
+    z-index: 2;
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+    padding: 10px 14px;
+    width: fit-content;
+    max-width: 90%;
+    background: #000;
+    color: #fff;
+    font-size: 13px;
+  }
+
+  .st__title {
+    font-weight: 700;
+  }
+
+  .st__kick {
+    color: #9a9a9a;
+  }
+
+  /* Without the scroll timeline the stages sit one after another. */
+  :global(html:not(.js)) .sc__pin,
+  :global(html.reduced) .sc__pin {
+    height: auto;
+  }
+
+  :global(html:not(.js)) .sc__panel,
+  :global(html.reduced) .sc__panel {
+    height: auto;
+  }
+
+  :global(html:not(.js)) .st,
+  :global(html.reduced) .st {
+    position: relative;
+    height: 100svh;
+  }
+
+  @media (max-width: 720px) {
+    .st__l1 {
+      inset: 12% 4% -2% 4%;
+    }
+
+    .st__l2 {
+      inset: 17% 8% -2% 7%;
+    }
+
+    .st__l3 {
+      inset: 22% 11% -2% 12%;
+    }
+
+    .st__word {
+      top: 14%;
+      font-size: 26vw;
+    }
+
+    .st__mock {
+      top: 30%;
+      width: 84vw;
+    }
+
+    .st__cap {
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      bottom: 4%;
+    }
+  }
+</style>
+
+<script>
+  import { initShowcase } from '../../lib/home/sections';
+  initShowcase();
+</script>

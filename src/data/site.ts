@@ -29,6 +29,12 @@ export interface Site {
   /** Short zone label shown beside the clock. */
   timezoneLabel: string;
   available: boolean;
+  /**
+   * Web3Forms access key for the contact form (web3forms.com). Public by
+   * design, it only lets the form email you, so it is safe in client code.
+   * Empty: the form falls back to drafting the email in the visitor's app.
+   */
+  contactFormKey: string;
   /** Absolute origin. Drives metadataBase, canonical URLs and OG image paths. */
   url: string;
   socials: SocialLink[];
@@ -52,6 +58,9 @@ export const site: Site = {
   timezoneLabel: 'IST',
 
   available: true,
+
+  // Paste the key Web3Forms emails you; empty keeps the email-app fallback.
+  contactFormKey: '',
 
   // Keep in sync with `site` in astro.config.mjs.
   url: 'https://notjxvn.com',

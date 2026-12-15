@@ -1,0 +1,64 @@
+---
+import { copy } from '../../data/copy';
+---
+
+{/* Shown once per browser session. The inline script in Site.astro adds
+    `skip-loader` to <html> before first paint on every later page view, so
+    the loader never flashes. Clicking Enter is the user gesture that will
+    later be allowed to start background audio (see lib/site/enter.ts). */}
+<div class="ldr" data-loader role="dialog" aria-modal="true" aria-label="Loading">
+  <p class="ldr__count display" aria-hidden="true"><span data-loader-count>0</span></p>
+  <button class="btn btn--dark ldr__enter" type="button" data-loader-enter disabled>
+    <span class="btn__track">
+      <span class="btn__label">{copy.loader.enter}</span>
+      <span class="btn__label" aria-hidden="true">{copy.loader.enter}</span>
+    </span>
+  </button>
+</div>
+
+<style>
+  .ldr {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    background: #fff;
+    color: #000;
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 0.9s var(--ease-in-out);
+  }
+
+  :global(html.skip-loader) .ldr {
+    display: none;
+  }
+
+  .ldr.is-out {
+    clip-path: inset(0 0 100% 0);
+    pointer-events: none;
+  }
+
+  .ldr__count {
+    font-size: clamp(56px, 5.6vw, 80px);
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
+    min-width: 3ch;
+    text-align: center;
+  }
+
+  .ldr__enter {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 0.5s var(--ease),
+      transform 0.5s var(--ease);
+  }
+
+  .ldr__enter:not([disabled]) {
+    opacity: 1;
+    transform: none;
+  }
+</style>

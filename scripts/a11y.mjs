@@ -1,11 +1,11 @@
 /**
- * Accessibility audit: axe-core plus the invariants this site specifically
- * depends on, which no generic tool knows to check.
+ * Accessibility audit: axe-core on every route, plus the behaviours this
+ * site depends on that no generic tool knows to check.
  *
  *   npx astro dev --background
  *   npm run a11y
  *
- * Exits non-zero on any axe violation or failed invariant.
+ * Exits non-zero on any axe violation or failed check.
  */
 import { chromium, devices } from 'playwright';
 import { createRequire } from 'node:module';
@@ -14,7 +14,7 @@ const require = createRequire(import.meta.url);
 const axePath = require.resolve('axe-core');
 
 const base = process.env.BASE_URL ?? 'http://localhost:4321';
-const ROUTES = ['/', '/resume', '/nope'];
+const ROUTES = ['/', '/work', '/work/noesis', '/about', '/contact', '/resume', '/nope'];
 
 let failures = 0;
 const fail = (msg) => {
@@ -22,294 +22,392 @@ const fail = (msg) => {
   console.log(`   ✗ ${msg}`);
 };
 const pass = (msg) => console.log(`   ✓ ${msg}`);
+const check = (ok, good, bad) => (ok ? pass(good) : fail(bad));
 
 const browser = await chromium.launch();
 
-for (const route of ROUTES) {
-  const label = route === '/nope' ? '/404 (via unmatched route)' : route;
-  console.log(`\n─── ${label} ───`);
+/**
+ * A visitor who has pressed Enter once this session never sees the loader
+ * again, so the pages are audited in that state. The loader itself gets its
+ * own section below.
+ */
+async function context(opts = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...opts });
+  await ctx.addInitScript(() => sessionStorage.setItem('entered', '1'));
+  return ctx;
+}
 
-  const page = await browser.newPage({
-    viewport: { width: 1440, height: 900 },
-    reducedMotion: 'no-preference',
-  });
-  await page.goto(base + route, { waitUntil: 'networkidle' });
-  await page
-    .waitForFunction(() => document.documentElement.hasAttribute('data-loaded'), null, {
-      timeout: 6000,
-    })
-    .catch(() => {});
+/**
+ * Scroll-linked headlines dim words that have not been reached yet. That is
+ * a transient state of real text, so axe sees every word as a reader does
+ * once it has scrolled into place. The unlit hero lines are the one dimmed
+ * text that stays dim by design; they are aria-hidden (the h1 carries a
+ * clean copy) and go full strength under prefers-contrast, checked below.
+ */
+const settle = async (page) => {
+  await page.evaluate(() => document.querySelectorAll('.reveal-words .w').forEach((w) => w.classList.add('on')));
+  await page.waitForTimeout(500); // the colour transition, so axe reads the end state
+};
 
-  /**
-   * Wait for entrance animations to finish, not just for the loader to clear.
-   *
-   * At 600ms this intermittently flagged `.scroll` for colour contrast — it
-   * sits inside a `Reveal kind="fade"` with a 620ms delay and an 800ms
-   * transition, so axe was sampling it mid-fade at a lower effective opacity.
-   * That is the harness measuring a transient state, not a real defect.
-   */
-  await page.waitForTimeout(2200);
-
-  // ---- axe -----------------------------------------------------------------
+/**
+ * Two passes. Every rule runs on the whole page except colour contrast,
+ * which skips what WCAG 1.4.3 exempts: aria-hidden decoration (the watermark
+ * words, empty sticker slots, the unlit hero lines) and the product mocks,
+ * which are pictures drawn in HTML (aria-hidden; the link around each one
+ * carries the name) and shrink to thumbnails in the work strip.
+ */
+const axe = async (page) => {
   await page.addScriptTag({ path: axePath });
-  const results = await page.evaluate(async () =>
-    // @ts-ignore — injected global
-    await window.axe.run(document, {
-      runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'],
-    }),
-  );
+  return page.evaluate(async () => {
+    const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
+    // @ts-ignore injected global
+    const all = await window.axe.run(document, {
+      runOnly: tags,
+      rules: { 'color-contrast': { enabled: false } },
+    });
+    // @ts-ignore injected global
+    const contrast = await window.axe.run(
+      { exclude: [['[aria-hidden="true"]']] },
+      { runOnly: ['color-contrast'] },
+    );
+    return {
+      violations: [...all.violations, ...contrast.violations],
+      passes: [...all.passes, ...contrast.passes],
+    };
+  });
+};
 
-  if (results.violations.length === 0) {
-    pass(`axe: 0 violations (${results.passes.length} checks passed)`);
-  } else {
+// ─── Every route ────────────────────────────────────────────────────────────
+{
+  const ctx = await context();
+  for (const route of ROUTES) {
+    console.log(`\n─── ${route === '/nope' ? '/404 (via unmatched route)' : route} ───`);
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(base + route, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(1500);
+    await settle(page);
+
+    const results = await axe(page);
+    if (results.violations.length === 0) pass(`axe: 0 violations (${results.passes.length} checks passed)`);
     for (const v of results.violations) {
       fail(`axe [${v.impact}] ${v.id}: ${v.help} (${v.nodes.length} node(s))`);
       console.log(`      ${v.nodes[0]?.target?.join(' ')}`);
     }
-  }
 
-  // ---- site-specific invariants --------------------------------------------
-  const inv = await page.evaluate(() => {
-    const out = {};
-    const h1s = document.querySelectorAll('h1');
-    out.h1Count = h1s.length;
-
-    const levels = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].map((h) =>
-      Number(h.tagName[1]),
+    const inv = await page.evaluate(() => {
+      const levels = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')]
+        .filter((h) => !h.closest('[aria-hidden="true"]'))
+        .map((h) => Number(h.tagName[1]));
+      let skipped = null;
+      for (let i = 1; i < levels.length; i++) {
+        if (levels[i] > levels[i - 1] + 1) skipped = `h${levels[i - 1]} → h${levels[i]}`;
+      }
+      const canvases = [...document.querySelectorAll('canvas')];
+      const focusables = [
+        ...document.querySelectorAll(
+          'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        ),
+      ].filter((el) => !el.closest('[inert]'));
+      return {
+        h1: document.querySelectorAll('h1').length,
+        skipped,
+        canvasLoose: canvases.filter((c) => c.getAttribute('aria-hidden') !== 'true').length,
+        canvasTotal: canvases.length,
+        firstIsSkip: focusables[0]?.classList.contains('skip-link') ?? false,
+      };
+    });
+    check(inv.h1 === 1, 'exactly one <h1>', `${inv.h1} <h1> elements (want 1)`);
+    check(!inv.skipped, 'no skipped heading levels', `skipped heading level: ${inv.skipped}`);
+    check(
+      inv.canvasLoose === 0,
+      `all ${inv.canvasTotal} canvas element(s) aria-hidden`,
+      `${inv.canvasLoose} canvas element(s) not aria-hidden`,
     );
-    let skipped = null;
-    for (let i = 1; i < levels.length; i++) {
-      if (levels[i] > levels[i - 1] + 1) skipped = `h${levels[i - 1]} → h${levels[i]}`;
-    }
-    out.skippedHeading = skipped;
-
-    const canvases = [...document.querySelectorAll('canvas')];
-    out.canvasTotal = canvases.length;
-    out.canvasHidden = canvases.filter((c) => c.getAttribute('aria-hidden') === 'true').length;
-
-    // Every Decode must expose its real string to assistive tech.
-    out.decodes = [...document.querySelectorAll('[data-decode]')].map((d) => ({
-      text: d.dataset.decodeText,
-      exposed: d.querySelector('[data-decode-glyphs]')?.getAttribute('aria-hidden') === 'true',
-    }));
-
-    // --fg-ghost is below text-contrast minimums by design, so it may only ever
-    // appear on decorative elements.
-    const ghostFg = getComputedStyle(document.documentElement)
-      .getPropertyValue('--fg-ghost')
-      .trim();
-    out.ghostOnVisible = [...document.querySelectorAll('*')].filter((el) => {
-      if (el.closest('[aria-hidden="true"]')) return false;
-      const c = getComputedStyle(el).color;
-      return c === ghostFg && (el.textContent ?? '').trim().length > 0;
-    }).length;
-
-    return out;
-  });
-
-  if (route === '/nope' || route === '/' || route === '/resume') {
-    inv.h1Count === 1 ? pass(`exactly one <h1>`) : fail(`${inv.h1Count} <h1> elements (want 1)`);
+    check(inv.firstIsSkip, 'skip link is the first tab stop', 'skip link is not the first tab stop');
+    check(errors.length === 0, 'no script errors', `script errors: ${errors.join(' | ')}`);
+    await page.close();
   }
-  inv.skippedHeading ? fail(`skipped heading level: ${inv.skippedHeading}`) : pass('no skipped heading levels');
-  inv.canvasTotal === inv.canvasHidden
-    ? pass(`all ${inv.canvasTotal} canvas element(s) aria-hidden`)
-    : fail(`${inv.canvasTotal - inv.canvasHidden} canvas element(s) not aria-hidden`);
+  await ctx.close();
+}
 
-  const badDecode = inv.decodes.filter((d) => !d.exposed);
-  badDecode.length === 0
-    ? pass(`all ${inv.decodes.length} Decode(s) expose true text`)
-    : fail(`${badDecode.length} Decode(s) do not hide their glyph layer`);
+// ─── Keyboard: the interactive pieces ──────────────────────────────────────
+console.log('\n─── keyboard ───');
+{
+  const ctx = await context();
+  const page = await ctx.newPage();
+  await page.goto(base + '/', { waitUntil: 'networkidle' });
+  await page.waitForTimeout(1200);
 
-  inv.ghostOnVisible === 0
-    ? pass('--fg-ghost used only on decorative elements')
-    : fail(`--fg-ghost on ${inv.ghostOnVisible} visible text element(s)`);
+  // Menu: opens, takes focus, hides from the tab order when closed, Escape
+  // closes it and hands focus back to the toggle.
+  const menuHidden = () =>
+    page.evaluate(() => {
+      const links = [...document.querySelectorAll('[data-menu] a')];
+      return links.length > 0 && links.every((a) => !a.checkVisibility({ visibilityProperty: true }));
+    });
+  check(await menuHidden(), 'closed menu is out of the tab order', 'closed menu links are still reachable');
+  await page.focus('[data-menu-toggle]');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(900);
+  const open = await page.evaluate(() => ({
+    expanded: document.querySelector('[data-menu-toggle]').getAttribute('aria-expanded'),
+    focusInside: !!document.activeElement?.closest('[data-menu], [data-menu-toggle]'),
+  }));
+  check(open.expanded === 'true', 'menu toggle reports aria-expanded=true', 'menu toggle did not update aria-expanded');
+  check(open.focusInside, 'focus stays with the open menu', 'focus left the open menu');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(900);
+  const closed = await page.evaluate(() => ({
+    expanded: document.querySelector('[data-menu-toggle]').getAttribute('aria-expanded'),
+    onToggle: document.activeElement?.matches('[data-menu-toggle]'),
+  }));
+  check(closed.expanded === 'false' && (await menuHidden()), 'Escape closes the menu', 'Escape did not close the menu');
+  check(closed.onToggle, 'focus returns to the menu toggle', 'focus was not returned to the menu toggle');
 
-  // ---- keyboard ------------------------------------------------------------
-  const kb = await page.evaluate(() => {
-    const focusables = [
-      ...document.querySelectorAll(
-        'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])',
-      ),
-    ];
-    return { count: focusables.length, firstIsSkip: focusables[0]?.classList.contains('skip-link') };
-  });
-  pass(`${kb.count} focusable element(s)`);
-  if (route === '/') {
-    kb.firstIsSkip ? pass('skip-link is the first tab stop') : fail('skip-link is not first tab stop');
-  }
+  // Hero sticker is a real toggle button.
+  await page.focus('[data-hero-sticker]');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(600);
+  check(
+    (await page.getAttribute('[data-hero-sticker]', 'aria-pressed')) === 'true',
+    'hero sticker toggles with Enter (aria-pressed)',
+    'hero sticker did not toggle from the keyboard',
+  );
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(1600);
 
+  // Stickers: drag is the pointer path; Enter must place a sticker too.
+  const first = page.locator('[data-sticker]').first();
+  await first.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(600);
+  await first.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(1500);
+  check(
+    (await page.locator('.cell.is-done').count()) === 1,
+    'Enter places a sticker on its target',
+    'a sticker cannot be placed from the keyboard',
+  );
+
+  // Status card cycles from the keyboard.
+  const top = () =>
+    page.evaluate(() => document.querySelector('[data-status-card]').style.getPropertyValue('--pos'));
+  const before = await top();
+  await page.focus('[data-status]');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(600);
+  check((await top()) !== before, 'status card cycles with Enter', 'status card ignores the keyboard');
+
+  await ctx.close();
+}
+
+// ─── Loader ─────────────────────────────────────────────────────────────────
+console.log('\n─── loader (first visit) ───');
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => document.querySelector('main')?.inert !== undefined);
+  await page.waitForTimeout(150);
+  const inert = await page.evaluate(() =>
+    [...document.body.children].filter((c) => !c.matches('[data-loader]')).every((c) => c.inert),
+  );
+  check(inert, 'page behind the loader is inert', 'page behind the loader is reachable');
+  await page.waitForSelector('[data-loader-enter]:not([disabled])', { timeout: 8000 });
+  check(
+    await page.evaluate(() => document.activeElement?.matches('[data-loader-enter]')),
+    'Enter button takes focus when ready',
+    'Enter button is not focused when ready',
+  );
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(1200);
+  const after = await page.evaluate(() => ({
+    out: document.querySelector('[data-loader]').classList.contains('is-out'),
+    live: [...document.body.children].every((c) => !c.inert),
+  }));
+  check(
+    after.out && after.live,
+    'keyboard Enter dismisses the loader and frees the page',
+    'loader did not dismiss cleanly',
+  );
   await page.close();
 }
 
-// ---- reduced motion ---------------------------------------------------------
+// ─── Reduced motion ─────────────────────────────────────────────────────────
 console.log('\n─── reduced motion ───');
 {
-  const page = await browser.newPage({
-    viewport: { width: 1440, height: 900 },
-    reducedMotion: 'reduce',
-  });
-  const requested = [];
-  page.on('request', (r) => requested.push(r.url()));
-  await page.goto(base, { waitUntil: 'networkidle' });
+  const ctx = await context({ reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  await page.goto(base + '/', { waitUntil: 'networkidle' });
   await page.waitForTimeout(900);
-
-  const state = await page.evaluate(() => ({
-    loaderGone: !document.querySelector('[data-loader]'),
-    ready: document.documentElement.hasAttribute('data-loaded'),
-    marqueePlay: getComputedStyle(document.querySelector('[class*="track"]')).animationName,
+  const s = await page.evaluate(() => ({
+    reducedClass: document.documentElement.classList.contains('reduced'),
+    smooth: document.documentElement.classList.contains('lenis'),
+    dimWords: document.querySelectorAll('.reveal-words .w:not(.on)').length,
+    ring: parseFloat(getComputedStyle(document.querySelector('.stk__ring')).animationDuration) * 1000,
   }));
-
-  state.loaderGone ? pass('loader never renders') : fail('loader still present');
-  state.ready ? pass('ready flag set (page revealed)') : fail('page never revealed');
-  requested.some((u) => u.includes('lenis'))
-    ? fail('lenis was fetched under reduced motion')
-    : pass('lenis never fetched');
-  state.marqueePlay === 'none'
-    ? pass('marquee animation disabled')
-    : fail(`marquee still animating (${state.marqueePlay})`);
-
-  await page.close();
+  check(s.reducedClass, 'html.reduced is set', 'html.reduced missing');
+  check(!s.smooth, 'smooth scrolling is off (native scroll)', 'Lenis smooth scroll still running');
+  check(s.dimWords === 0, 'every scroll-revealed word is lit', `${s.dimWords} word(s) still waiting on scroll`);
+  check(s.ring < 1, 'sticker ring does not spin', `sticker ring still animating (${s.ring}ms)`);
+  await ctx.close();
 }
 
-// ---- mobile -----------------------------------------------------------------
+// ─── Nothing sits on top of a control ───────────────────────────────────────
 /**
- * A real mobile context, not a narrow desktop window. `npm run shot -- 390`
- * passed this whole time while the site was genuinely broken on a phone,
- * because it only ever checked for horizontal document overflow — and there
- * never was any. These are the four things that were actually wrong.
- *
- * 320px deliberately: it is the narrowest phone still in use and the width at
- * which the table columns collapsed worst.
+ * Display type is set far larger than its line height, and Boldonse's glyph
+ * area overflows the line box; the browser hit-tests that overflow. At wide
+ * desktop sizes the footer name once covered the whole footer link row and
+ * swallowed every click, while every phone check passed. So: on wide
+ * screens, the centre and both sides of every link and button must belong
+ * to it.
  */
-console.log('\n─── mobile (iPhone, 320 + 390) ───');
+console.log('\n─── clickable (desktop) ───');
+for (const width of [1440, 1920]) {
+  const ctx = await context({ viewport: { width, height: 960 } });
+  for (const route of ROUTES.filter((r) => r !== '/resume')) {
+    const page = await ctx.newPage();
+    await page.goto(base + route, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(900);
+    const covered = await page.evaluate(async () => {
+      const out = [];
+      const name = (e) => (e ? `${e.tagName.toLowerCase()}.${String(e.className?.baseVal ?? e.className).split(' ')[0]}` : 'nothing');
+      for (const el of document.querySelectorAll('a[href], button')) {
+        if (el.closest('[inert], [data-menu], .pin-spacer, [data-toast], [data-status]') || el.matches('.skip-link')) continue;
+        el.scrollIntoView({ block: 'center' });
+        await new Promise((r) => setTimeout(r, 30));
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height || r.left >= innerWidth || r.right <= 0) continue;
+        for (const fx of [0.5, 0.2, 0.8]) {
+          const x = r.left + r.width * fx;
+          if (x < 0 || x >= innerWidth) continue;
+          const hit = document.elementFromPoint(x, r.top + r.height / 2);
+          if (!(hit === el || el.contains(hit) || hit?.closest('a,button') === el)) {
+            out.push(`${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 20)} (under ${name(hit)})`);
+            break;
+          }
+        }
+      }
+      return out;
+    });
+    check(
+      covered.length === 0,
+      `${route} @ ${width}px: every link and button takes its own clicks`,
+      `${route} @ ${width}px: ${covered.length} covered: ${covered.join(', ')}`,
+    );
+    await page.close();
+  }
+  await ctx.close();
+}
+
+// ─── More contrast ──────────────────────────────────────────────────────────
+console.log('\n─── prefers-contrast: more ───');
+{
+  const ctx = await context({ contrast: 'more' });
+  const page = await ctx.newPage();
+  await page.goto(base + '/', { waitUntil: 'networkidle' });
+  await page.waitForTimeout(900);
+  const c = await page.evaluate(() => {
+    const fg = getComputedStyle(document.querySelector('.hero')).color;
+    const lines = [...document.querySelectorAll('.hero__line')].filter((l) => getComputedStyle(l).color !== fg);
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--dim)';
+    document.body.append(probe);
+    const dim = getComputedStyle(probe).color;
+    probe.remove();
+    const words = [...document.querySelectorAll('.reveal-words .w:not(.on)')].filter(
+      (w) => getComputedStyle(w).color === dim,
+    );
+    return { lines: lines.length, words: words.length };
+  });
+  check(c.lines === 0, 'every hero line at full contrast', `${c.lines} hero line(s) still dimmed`);
+  check(c.words === 0, 'no dimmed headline words', `${c.words} headline word(s) still dimmed`);
+  await ctx.close();
+}
+
+// ─── Mobile ─────────────────────────────────────────────────────────────────
+/**
+ * A real phone context, not a narrow desktop window. 320px because it is the
+ * narrowest phone still in use; the display type is sized against it.
+ * Targets use WCAG 2.2 AA (2.5.8): at least 24px, probed with
+ * elementFromPoint so padding-based hit areas count. Links inside running
+ * text are exempt under the same criterion.
+ */
+console.log('\n─── mobile (320 + 390) ───');
 for (const [width, route] of [
   [320, '/'],
   [390, '/'],
-  // /resume and /404 have their own shells rather than Base.astro, which is
-  // exactly why their links were missed by the first tap-target pass.
+  [320, '/about'],
+  [320, '/contact'],
+  [320, '/work'],
+  [390, '/work/the-sentinel'],
   [390, '/resume'],
-  [390, '/nope'],
+  [320, '/nope'],
 ]) {
-  const onHome = route === '/';
-  const context = await browser.newContext({
+  const ctx = await browser.newContext({
     ...devices['iPhone 13'],
     viewport: { width, height: 664 },
     screen: { width, height: 664 },
-    reducedMotion: 'no-preference',
   });
-  const page = await context.newPage();
+  await ctx.addInitScript(() => sessionStorage.setItem('entered', '1'));
+  const page = await ctx.newPage();
   await page.goto(base + route, { waitUntil: 'networkidle' });
-  await page
-    .waitForFunction(() => document.documentElement.hasAttribute('data-loaded'), null, {
-      timeout: 20000,
-    })
-    .catch(() => {});
-  // Fire the reveal observers so nothing is measured in its hidden state.
-  await page.evaluate(async () => {
-    for (let y = 0; y < document.body.scrollHeight; y += 300) {
-      window.scrollTo({ top: y, behavior: 'instant' });
-      await new Promise((r) => setTimeout(r, 25));
-    }
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  });
   await page.waitForTimeout(900);
 
-  const m = await page.evaluate(() => {
-    const lineCount = (el) =>
-      Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
-    const bar = (sel) => {
-      const el = document.querySelector(sel);
-      if (!el) return { blend: 'n/a', bg: 'n/a' };
-      const cs = getComputedStyle(el);
-      return { blend: cs.mixBlendMode, bg: cs.backgroundColor };
-    };
-    /**
-     * The defect was never "text wraps" — a long stack list has to wrap
-     * somewhere. It was text wrapping inside a *narrow column*: at 320px the
-     * project index gave the stack a 137px cell and five right-aligned lines,
-     * each starting at a different x.
-     *
-     * So the invariant is about the width the wrap happens in. Any cell that
-     * wraps must have essentially the whole content width to do it in.
-     */
-    const cramped = [];
-    let worstWrap = 0;
-    const tableW = (el) => el.closest('table').getBoundingClientRect().width;
-    for (const cell of document.querySelectorAll('table .cell')) {
-      const lines = lineCount(cell);
-      worstWrap = Math.max(worstWrap, lines);
-      if (lines < 2) continue;
-      const td = cell.closest('td');
-      const share = td.getBoundingClientRect().width / tableW(td);
-      if (share < 0.8) {
-        cramped.push(
-          `"${cell.textContent.trim().slice(0, 22)}" ${lines} lines in ${Math.round(share * 100)}% of the width`,
-        );
-      }
+  const m = await page.evaluate(() => ({
+    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    bodyPx: parseFloat(getComputedStyle(document.body).fontSize),
+  }));
+  // The status card is fixed and slides away near the footer, so the sweep
+  // below skips it; its visible strip at the screen edge is measured here,
+  // at rest.
+  const statusPeek = await page.evaluate(() => {
+    const el = document.querySelector('[data-status]');
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    const y = r.top + r.height / 2;
+    let w = 0;
+    for (let x = 0; x < 80; x++) {
+      const hit = document.elementFromPoint(x, y);
+      if (hit && el.contains(hit)) w++;
     }
-    return {
-      cramped,
-      overflow: Math.max(
-        document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        document.body.scrollWidth - document.documentElement.clientWidth,
-      ),
-      worstWrap,
-      hud: bar('.hud'),
-      footerBar: bar('.bar'),
-      bodyPx: parseFloat(getComputedStyle(document.body).fontSize),
-    };
+    return w;
   });
-
-  // Effective hit area, probed with elementFromPoint — a bounding-rect check
-  // cannot see the ::before hit-area expansion the links use, and would report
-  // a false failure on every one of them.
-  const smallTargets = await page.evaluate(async () => {
+  const small = await page.evaluate(async () => {
     const bad = [];
     for (const el of document.querySelectorAll('a, button')) {
+      // Pinned sections move on their own timeline, so a target's position
+      // does not follow scrollIntoView; the toast is incidental (the probe's
+      // own fast scrolling can summon it). Both are checked by hand.
+      if (el.closest('[inert], [data-menu], .pin-spacer, [data-toast], [data-status]') || el.matches('.skip-link')) continue;
+      const para = el.closest('p');
+      if (para && para.textContent.trim().length > el.textContent.trim().length + 20) continue;
       el.scrollIntoView({ block: 'center' });
       await new Promise((r) => setTimeout(r, 10));
       const r = el.getBoundingClientRect();
-      if (!r.width || !r.height) continue;
-      // The skip-link is positioned off-screen until focused.
-      if (el.className && String(el.className).includes('skip')) continue;
-      const cx = r.left + r.width / 2;
+      if (!r.width || !r.height || r.left > innerWidth || r.right < 0) continue;
+      const cx = Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2));
       const cy = r.top + r.height / 2;
       const owns = (y) => {
         const hit = document.elementFromPoint(cx, y);
         return hit === el || el.contains(hit) || hit?.closest('a,button') === el;
       };
       let h = 1;
-      while (h < 44 && owns(cy - h / 2) && owns(cy + h / 2)) h += 2;
-      if (h < 36) bad.push(`${(el.textContent || '').trim().slice(0, 18)} (${h}px)`);
+      while (h < 30 && owns(cy - h / 2) && owns(cy + h / 2)) h += 2;
+      if (h < 24) bad.push(`${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 18)} (${h}px)`);
     }
     return bad;
   });
 
   console.log(`  ${route} @ ${width}px`);
-  m.overflow <= 0
-    ? pass(`no horizontal overflow`)
-    : fail(`${m.overflow}px horizontal overflow at ${width}px`);
-  if (onHome) {
-    m.cramped.length === 0
-      ? pass(`no table cell wraps inside a narrow column (worst wrap ${m.worstWrap} lines)`)
-      : fail(`cramped table cell(s) at ${width}px: ${m.cramped.join('; ')}`);
-    for (const [name, b] of [
-      ['HUD', m.hud],
-      ['footer bar', m.footerBar],
-    ]) {
-      b.blend === 'normal' && !/rgba\(0, 0, 0, 0\)|transparent/.test(b.bg)
-        ? pass(`${name} is opaque (page text cannot show through it)`)
-        : fail(`${name} is see-through on mobile: blend=${b.blend} bg=${b.bg}`);
-    }
+  check(m.overflow <= 0, 'no horizontal overflow', `${m.overflow}px horizontal overflow`);
+  check(m.bodyPx >= 15, `body copy is ${m.bodyPx}px`, `body copy is only ${m.bodyPx}px`);
+  check(small.length === 0, 'every target is at least 24px', `${small.length} target(s) under 24px: ${small.join(', ')}`);
+  if (statusPeek !== null) {
+    check(statusPeek >= 24, `status card tab is ${statusPeek}px wide`, `status card tab is only ${statusPeek}px wide`);
   }
-  m.bodyPx >= 15
-    ? pass(`body copy is ${m.bodyPx}px`)
-    : fail(`body copy is only ${m.bodyPx}px — too small to read on a phone`);
-  smallTargets.length === 0
-    ? pass('every link has a ≥36px effective hit area')
-    : fail(`${smallTargets.length} tap target(s) under 36px: ${smallTargets.join(', ')}`);
-
-  await context.close();
+  await ctx.close();
 }
 
 await browser.close();

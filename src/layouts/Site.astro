@@ -1,0 +1,107 @@
+---
+import '@fontsource/boldonse/400.css';
+import '@fontsource/geist-mono/400.css';
+import '@fontsource/geist-mono/500.css';
+import '@fontsource/geist-mono/700.css';
+import '@fontsource-variable/inter';
+import '../styles/site.css';
+import { profileUrls, site } from '../data/site';
+import Cursor from '../components/site/Cursor.astro';
+import Footer from '../components/site/Footer.astro';
+import Header from '../components/site/Header.astro';
+import Loader from '../components/site/Loader.astro';
+import StatusCard from '../components/site/StatusCard.astro';
+import Toasts from '../components/site/Toasts.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** The white 0→100 screen with the Enter button, once per session. */
+  loader?: boolean;
+}
+
+const {
+  title = `${site.name} — ${site.role}`,
+  description = `${site.tagline} ${site.bio}`,
+  loader = true,
+} = Astro.props;
+
+const origin = Astro.site ?? new URL(site.url);
+const canonical = new URL(Astro.url.pathname, origin).href;
+const ogImage = new URL('/og.png', origin).href;
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: site.role,
+  description: site.bio,
+  email: `mailto:${site.email}`,
+  url: origin.href,
+  sameAs: profileUrls,
+};
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark" data-has-loader={loader ? '' : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#000000" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.name} — ${site.role}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(personSchema)} />
+
+    {/* Runs before first paint: theme, footer tone, and whether the loader
+        has already been seen this session. */}
+    <script is:inline>
+      (() => {
+        const d = document.documentElement;
+        d.classList.add('js');
+        try {
+          const t = localStorage.getItem('theme');
+          if (t === 'light' || t === 'dark') d.dataset.theme = t;
+          if (!d.hasAttribute('data-has-loader') || sessionStorage.getItem('entered')) {
+            d.classList.add('skip-loader');
+          }
+        } catch {
+          d.classList.add('skip-loader');
+        }
+        d.dataset.tone = Math.random() < 0.5 ? 'lime' : 'pink';
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('reduced');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+
+    <StatusCard />
+    <Toasts />
+    {loader && <Loader />}
+    <Cursor />
+
+    <script>
+      import '../lib/site/boot';
+    </script>
+  </body>
+</html>

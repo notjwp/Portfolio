@@ -1,0 +1,321 @@
+/* ─── Tokens ──────────────────────────────────────────────────────────────── */
+
+:root {
+  --f-display: 'Boldonse', 'Arial Black', Impact, sans-serif;
+  --f-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --f-body: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
+
+  --lime: #e6ff80;
+  --pink: #ffa9da;
+  --magenta: #8a0049;
+  --blue: #8ea8ff;
+  --orange: #ff6a3d;
+  --lilac: #cdb8ff;
+
+  --pad: clamp(16px, 3.9vw, 56px);
+  --header-h: 112px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Display type. Boldonse's capitals stand ~1.25em tall, so headings need
+     generous line-height or the lines collide. */
+  --d-xl: clamp(44px, 5.6vw, 96px);
+  --d-lg: clamp(34px, 4.5vw, 72px);
+  --d-md: clamp(26px, 3.2vw, 48px);
+}
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #000;
+  --fg: #fff;
+  --fg-2: #9a9a9a;
+  --dim: #3b3b3b;
+  --rule: rgba(255, 255, 255, 0.16);
+  --card: #fff;
+  --card-fg: #000;
+  --cell: #111;
+  --cell-ink: #2a2a2a;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f2f2ef;
+  --fg: #0b0b0b;
+  --fg-2: #666;
+  --dim: #c8c8c4;
+  --rule: rgba(0, 0, 0, 0.18);
+  --card: #0b0b0b;
+  --card-fg: #fff;
+  --cell: #e4e4e0;
+  --cell-ink: #c2c2bd;
+}
+
+/* ─── Reset ───────────────────────────────────────────────────────────────── */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  transition:
+    background-color 0.4s var(--ease),
+    color 0.4s var(--ease);
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  background: var(--lime);
+  color: #000;
+}
+
+:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+
+/* ─── Type ────────────────────────────────────────────────────────────────── */
+
+.display {
+  font-family: var(--f-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 1.5;
+  letter-spacing: 0;
+  /* Last resort only: a word that cannot fit breaks instead of widening
+     the page, which on phones zooms the whole layout out. */
+  overflow-wrap: break-word;
+}
+
+.d-xl {
+  font-size: var(--d-xl);
+}
+
+.d-lg {
+  font-size: var(--d-lg);
+}
+
+.d-md {
+  font-size: var(--d-md);
+}
+
+.mono {
+  font-family: var(--f-mono);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 1000;
+  padding: 12px 16px;
+  background: var(--card);
+  color: var(--card-fg);
+  font: 700 14px/1 var(--f-mono);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* ─── Buttons ─────────────────────────────────────────────────────────────── */
+
+/* The site's one button: a flat mono label on a solid block. Two stacked
+   labels slide on hover, so the button says one thing and means another. */
+.btn {
+  --btn-bg: var(--card);
+  --btn-fg: var(--card-fg);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font: 700 13px/24px var(--f-mono);
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: transform 0.2s var(--ease);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn--dark {
+  --btn-bg: #000;
+  --btn-fg: #fff;
+}
+
+.btn__track {
+  display: block;
+  height: 24px;
+  overflow: hidden;
+}
+
+.btn__label {
+  display: block;
+  transition:
+    transform 0.45s var(--ease),
+    opacity 0.45s var(--ease);
+}
+
+.btn__label + .btn__label {
+  opacity: 0;
+}
+
+.btn:hover .btn__label,
+.btn:focus-visible .btn__label {
+  transform: translateY(-24px);
+}
+
+.btn:hover .btn__label:first-child,
+.btn:focus-visible .btn__label:first-child {
+  opacity: 0;
+}
+
+.btn:hover .btn__label + .btn__label,
+.btn:focus-visible .btn__label + .btn__label {
+  opacity: 1;
+}
+
+/* ─── Word reveal ─────────────────────────────────────────────────────────── */
+
+/* Words start as --dim and light up one by one as the heading scrolls
+   through the viewport. Without JS they are simply lit. */
+.reveal-words .w {
+  display: inline-block;
+  white-space: pre;
+}
+
+html.js .reveal-words .w {
+  color: var(--dim);
+  transition: color 0.25s linear;
+}
+
+html.js .reveal-words .w.on {
+  color: var(--fg);
+}
+
+/* The dimming is a scroll effect, not information. Anyone who has asked the
+   system for more contrast gets every word at full strength from the start. */
+@media (prefers-contrast: more) {
+  html.js .reveal-words .w {
+    color: var(--fg);
+  }
+}
+
+/* ─── Layout helpers ──────────────────────────────────────────────────────── */
+
+.wrap {
+  padding-inline: var(--pad);
+}
+
+main {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 720px) {
+  :root {
+    --header-h: 80px;
+    /* Sized so the longest single word in any headline ("HALLUCINATIONS.")
+       still fits a 360px phone. */
+    --d-xl: 8.4vw;
+    --d-lg: 7.6vw;
+    --d-md: 6.6vw;
+  }
+
+  .display {
+    line-height: 1.45;
+  }
+}

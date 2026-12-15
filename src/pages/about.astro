@@ -1,0 +1,209 @@
+---
+import Steps from '../components/home/Steps.astro';
+import Receipt from '../components/site/Receipt.astro';
+import { capabilities } from '../data/capabilities';
+import { copy } from '../data/copy';
+import { site } from '../data/site';
+import Site from '../layouts/Site.astro';
+
+const fullName = site.name.toUpperCase();
+---
+
+<Site title={`About — ${site.name}`} description={`${site.name}, ${site.role}. ${site.bio}`}>
+  <section class="ab-hero wrap">
+    <div class="ab-hero__text">
+      <p class="kicker mono">About</p>
+      <h1 class="display ab-title reveal-words">{copy.about.title.replace('{name}', fullName)}</h1>
+      <p class="ab-lede">{site.tagline}</p>
+    </div>
+    <div class="ab-receipt">
+      <Receipt button={false} />
+    </div>
+  </section>
+
+  <section class="mf wrap" aria-labelledby="mf-title">
+    <h2 id="mf-title" class="display d-xl reveal-words">{site.manifesto.title}</h2>
+    <div class="mf__cols">
+      {
+        site.manifesto.columns.map((col, i) => (
+          <article class="mf__col">
+            <p class="mf__n mono">0{i + 1}</p>
+            <h3 class="display mf__h">{col.heading}</h3>
+            {col.body.map((para) => (
+              <p class="mf__p">{para}</p>
+            ))}
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="cap wrap" aria-labelledby="cap-title">
+    <h2 id="cap-title" class="display d-xl reveal-words">{copy.about.toolbox}</h2>
+    <ul class="cap__list mono">
+      {
+        capabilities.map((g) => (
+          <li class="cap__row">
+            <span class="cap__label">
+              <i aria-hidden="true" />
+              {g.title}
+            </span>
+            <span class="cap__items">
+              {g.items.map((it) => (
+                <span>{it}</span>
+              ))}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <Steps />
+</Site>
+
+<style>
+  .ab-hero {
+    overflow-x: clip; /* the tilted receipt's corner, on narrow phones */
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    align-items: center;
+    gap: 48px;
+    min-height: 100svh;
+    padding-top: calc(var(--header-h) + 6vh);
+    padding-bottom: 10vh;
+  }
+
+  .kicker {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--fg-2);
+  }
+
+  /* Boldonse caps stand 1.19em and its comma hangs ~0.3em below the
+     baseline, so under ~1.52 the comma in "HI," lands on the line beneath. */
+  .ab-title {
+    margin-top: 8px;
+    font-size: clamp(40px, 5.6vw, 96px);
+    line-height: 1.52;
+  }
+
+  .ab-lede {
+    max-width: 34ch;
+    margin-top: 24px;
+    font-size: clamp(17px, 1.5vw, 21px);
+    color: var(--fg-2);
+  }
+
+  .ab-receipt {
+    justify-self: center;
+    width: min(420px, 100%);
+    rotate: 4deg;
+    filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.45));
+  }
+
+  .mf {
+    padding-block: 16vh;
+  }
+
+  .mf__cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 64px;
+  }
+
+  .mf__col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 20px;
+    border-top: 1px dashed var(--rule);
+  }
+
+  .mf__n {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--fg-2);
+  }
+
+  .mf__h {
+    font-size: var(--d-md);
+    line-height: 1.35;
+  }
+
+  .mf__p {
+    font-size: 16px;
+    line-height: 1.6;
+    color: color-mix(in srgb, var(--fg) 82%, var(--bg));
+  }
+
+  .cap {
+    padding-block: 8vh 4vh;
+  }
+
+  .cap__list {
+    margin-top: 56px;
+  }
+
+  .cap__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 18px 0;
+    border-top: 1px dashed var(--rule);
+  }
+
+  .cap__row:last-child {
+    border-bottom: 1px dashed var(--rule);
+  }
+
+  .cap__label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: none;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .cap__label i {
+    width: 7px;
+    height: 7px;
+    background: currentColor;
+  }
+
+  .cap__items {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px 20px;
+    font-size: clamp(15px, 1.25vw, 19px);
+    font-weight: 700;
+    text-align: right;
+  }
+
+  @media (max-width: 900px) {
+    .ab-hero {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+
+    .mf__cols {
+      grid-template-columns: 1fr;
+      gap: 48px;
+    }
+
+    .cap__row {
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cap__items {
+      justify-content: flex-start;
+    }
+  }
+</style>

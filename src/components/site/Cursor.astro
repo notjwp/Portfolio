@@ -1,0 +1,123 @@
+---
+/* A disc that inverts whatever it covers, small everywhere and larger
+   over anything clickable, plus a tag over anything with
+   `data-cursor-label`. Only mounted for fine pointers; the native cursor
+   comes back whenever JS is off or the device is touch.
+
+   The disc has no colour of its own: it is white with mix-blend-mode:
+   difference, so it reads as the opposite of whatever is under it on
+   black, white, lime and pink alike. */
+---
+
+{/* Its own top-level layer: a blend mode only mixes with the backdrop of
+    the stacking context it sits in, and .cur is one (fixed + z-index), so
+    inside it the disc would have nothing to invert. */}
+<div class="cur-inv" data-cursor-inv aria-hidden="true">
+  <span class="cur-inv__disc"></span>
+</div>
+
+<div class="cur" data-cursor-root aria-hidden="true">
+  <span class="cur__tag mono" data-cursor-tag></span>
+</div>
+
+<style>
+  .cur {
+    --ink: #0b0b0b;
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 300;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    will-change: transform;
+  }
+
+  :global(html.has-cursor) .cur,
+  :global(html.has-cursor) .cur-inv {
+    opacity: 1;
+  }
+
+  .cur-inv {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 299;
+    pointer-events: none;
+    mix-blend-mode: difference;
+    opacity: 0;
+    transition: opacity 0.3s;
+    will-change: transform;
+  }
+
+  .cur-inv__disc {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 56px;
+    height: 56px;
+    margin: -28px 0 0 -28px;
+    border-radius: 50%;
+    background: #fff;
+    transform: scale(0.36); /* ~20px at rest */
+    transition: transform 0.35s var(--ease);
+  }
+
+  .cur-inv.is-down .cur-inv__disc {
+    transform: scale(0.28);
+  }
+
+  .cur-inv.is-hover .cur-inv__disc {
+    transform: scale(1);
+  }
+
+  .cur-inv.is-hover.is-down .cur-inv__disc {
+    transform: scale(0.86);
+  }
+
+  /* The tag is the cursor over labelled things; the hero sticker is the
+     cursor in the hero. */
+  .cur-inv.is-tag .cur-inv__disc,
+  .cur-inv.is-hidden .cur-inv__disc {
+    transform: scale(0);
+  }
+
+  :global(html.has-cursor),
+  :global(html.has-cursor) a,
+  :global(html.has-cursor) button,
+  :global(html.has-cursor) [role='button'] {
+    cursor: none;
+  }
+
+  :global(html.has-cursor) input,
+  :global(html.has-cursor) textarea {
+    cursor: text;
+  }
+
+  .cur__tag {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 7px 11px;
+    background: var(--lime);
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    transform: translate(-50%, -50%) rotate(-8deg) scale(0.4);
+    opacity: 0;
+    transition:
+      transform 0.35s var(--ease),
+      opacity 0.2s;
+  }
+
+  .cur.is-tag .cur__tag {
+    transform: translate(-50%, -50%) rotate(-8deg) scale(1);
+    opacity: 1;
+  }
+</style>

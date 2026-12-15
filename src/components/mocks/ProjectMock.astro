@@ -1,0 +1,17 @@
+---
+import KeyboardMock from './KeyboardMock.astro';
+import NoesisMock from './NoesisMock.astro';
+import RagMock from './RagMock.astro';
+import SentinelMock from './SentinelMock.astro';
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+---
+
+{slug === 'multilingual-rag' && <RagMock />}
+{slug === 'the-sentinel' && <SentinelMock />}
+{slug === 'accessibility-keyboard' && <KeyboardMock />}
+{slug === 'noesis' && <NoesisMock />}
