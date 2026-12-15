@@ -9,15 +9,12 @@ interface Props {
 }
 
 const { button = true } = Astro.props;
-const practice = site.manifesto.columns.find((c) => c.heading === 'Practice');
 ---
 
 <div class="rc__paper mono">
   <p class="rc__title">{copy.plotTwist.receiptTitle}</p>
-  <p>
-    I'm {site.name}, an {site.role.toLowerCase()} based in {site.location}. {site.bio}
-  </p>
-  {practice && <p>{practice.body[1]}</p>}
+  <p>{copy.plotTwist.receiptIntro.replace('{name}', site.name).replace('{location}', site.location)}</p>
+  <p>{copy.plotTwist.receiptFact}</p>
   <hr />
   <ul class="rc__items">
     {

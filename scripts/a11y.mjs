@@ -178,19 +178,6 @@ console.log('\n─── keyboard ───');
   await page.keyboard.press('Enter');
   await page.waitForTimeout(1600);
 
-  // Stickers: drag is the pointer path; Enter must place a sticker too.
-  const first = page.locator('[data-sticker]').first();
-  await first.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(600);
-  await first.focus();
-  await page.keyboard.press('Enter');
-  await page.waitForTimeout(1500);
-  check(
-    (await page.locator('.cell.is-done').count()) === 1,
-    'Enter places a sticker on its target',
-    'a sticker cannot be placed from the keyboard',
-  );
-
   // Status card cycles from the keyboard.
   const top = () =>
     page.evaluate(() => document.querySelector('[data-status-card]').style.getPropertyValue('--pos'));

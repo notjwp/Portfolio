@@ -10,11 +10,6 @@ export interface SocialLink {
   newTab: boolean;
 }
 
-export interface ManifestoColumn {
-  heading: string;
-  body: string[];
-}
-
 export interface Site {
   name: string;
   /** Wordmark used in the HUD and the dot-matrix footer. */
@@ -39,8 +34,6 @@ export interface Site {
   url: string;
   socials: SocialLink[];
   resume: SocialLink;
-  /** The site's only piece of argument-writing. See the note on the value. */
-  manifesto: { title: string; columns: ManifestoColumn[] };
 }
 
 export const site: Site = {
@@ -78,33 +71,6 @@ export const site: Site = {
   // Kept out of `socials` deliberately: it is an internal route, and the
   // JSON-LD `sameAs` must only contain third-party profile URLs.
   resume: { label: 'Resume', href: '/resume', newTab: true },
-
-  manifesto: {
-    title: 'Intelligence, Engineered',
-    columns: [
-      {
-        heading: 'Practice',
-        body: [
-          'I build things end to end, because that is how I learn what actually breaks. Ingestion, retrieval, the API, the page someone finally reads the answer on — doing all of it means I find the seams myself.',
-          'What surprised me most is how rarely the model is the interesting part. How documents get split, what gets ranked first, what the system says when it does not know — those decide whether it works, and no bigger model rescues them.',
-        ],
-      },
-      {
-        heading: 'Method',
-        body: [
-          'Measure before building. Writing down what a wrong answer looks like, on real examples, is the part I used to skip — and every time I skipped it I optimised the wrong thing. Now it comes first.',
-          'Then reach for the cheapest thing that clears the bar: a rule before a model, retrieval before fine-tuning, a small model before a large one. I would rather be talked into complexity by a failing test than reach for it up front.',
-        ],
-      },
-      {
-        heading: 'Belief',
-        body: [
-          'Models are material, not magic. They have grain, tolerances and failure modes like any other material, and the engineering is in knowing them well enough to build something that holds.',
-          'The interesting frontier is not capability, it is reliability. Anything can be made to work in a screenshot. Making it hold under real input, for real people, is the whole job.',
-        ],
-      },
-    ],
-  },
 };
 
 /** Third-party profile URLs only — the shape schema.org `sameAs` expects. */

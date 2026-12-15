@@ -1,7 +1,7 @@
 /**
  * Every joke, headline and label on the site lives here, so changing the
  * voice never means opening a component. Facts about Jeevan (name, links,
- * bio, manifesto) stay in site.ts; facts about the work stay in projects.ts.
+ * bio) stay in site.ts; facts about the work stay in projects.ts.
  */
 
 export const copy = {
@@ -11,8 +11,15 @@ export const copy = {
 
   hero: {
     /** Four lines. `active` is the one lit when nothing is hovered. */
-    lines: ['MODELS ARE MATERIAL.', 'AI ENGINEER, END TO END.', 'RELIABILITY IS THE JOB.', 'JEEVAN W PRAKASH'],
-    active: 1,
+    lines: [
+      'AI ENGINEER, BASICALLY.',
+      'POWERED BY CAFFEINE,',
+      'CURIOSITY, AND THE',
+      'OCCASIONAL HALLUCINATION',
+      '(MOSTLY FROM THE LLMS)',
+      'JEEVAN W PRAKASH',
+    ],
+    active: 0,
     sticker: {
       ring: 'Gravity is a feature · Gravity is a feature · ',
       idle: 'Click me',
@@ -21,8 +28,13 @@ export const copy = {
   },
 
   plotTwist: {
-    headline: 'THE MODEL IS RARELY THE INTERESTING PART.',
-    receiptTitle: 'ABOUT ME',
+    headline: 'PLOT TWIST: THE MODEL IS THE EASY PART.',
+    receiptTitle: 'SSH INTO LINUX... THEN BUILD YOUR OWN SOLUTION',
+    /** `{name}` and `{location}` come from site.ts. */
+    receiptIntro:
+      "Hey, I'm {name}, an AI engineer from {location}. I work with generative AI, machine learning and LLMs, and turn them into apps real people can actually use.",
+    receiptFact:
+      "Fun fact: the model is rarely the problem. My multilingual search had a sad 0.29 recall on Hindi typed in English letters. The fix wasn't a bigger model. It was rewriting the question in Devanagari before searching, and recall jumped to 0.77. The boring stuff wins, every time.",
     button: 'Read the full log',
   },
 
@@ -32,13 +44,8 @@ export const copy = {
     after: 'FOR REAL PEOPLE.',
   },
 
-  stickers: {
-    hint: 'Drag and drop',
-    target: 'Drop it here',
-  },
-
   work: {
-    marquee: 'MY TRAINING DATA',
+    marquee: 'PROOF OF WORK',
     cursor: 'Click to inspect',
     button: 'View all work',
   },
@@ -61,7 +68,7 @@ export const copy = {
 
   about: {
     /** `{name}` is replaced with Jeevan's full name. */
-    title: "HI, I'M {name}. I MAKE MODELS BEHAVE.",
+    title: "HI, I'M {name}. I HAVE 99 IDEAS AND A VERY QUESTIONABLE SLEEP SCHEDULE.",
     toolbox: 'THE TOOLBOX',
   },
 
