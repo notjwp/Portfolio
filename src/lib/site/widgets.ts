@@ -61,10 +61,11 @@ export function initCursor(): void {
   const tag = el.querySelector<HTMLElement>('[data-cursor-tag]')!;
   const layers = [el, inv];
   const toggle = (cls: string, on: boolean) => layers.forEach((l) => l.classList.toggle(cls, on));
-  // Tight follow: this is the only pointer on screen, so any lag makes small
-  // targets hard to hit. Both layers move together.
-  const x = gsap.quickTo(layers, 'x', { duration: 0.1, ease: 'power3' });
-  const y = gsap.quickTo(layers, 'y', { duration: 0.1, ease: 'power3' });
+  // No easing at all: the real pointer is hidden, so this disc IS the pointer.
+  // Any follow time (it used to glide for 0.1 s) is felt as input lag, however
+  // high the frame rate. Both layers move together.
+  const x = gsap.quickSetter(layers, 'x', 'px') as (v: number) => void;
+  const y = gsap.quickSetter(layers, 'y', 'px') as (v: number) => void;
   let shown = false;
 
   window.addEventListener(
@@ -87,7 +88,10 @@ export function initCursor(): void {
     const labelled = t.closest<HTMLElement>('[data-cursor-label]');
     const hide = t.closest('[data-cursor="hide"]');
     const interactive = t.closest('a, button, [role="button"], [data-draggable]');
-    if (labelled) tag.textContent = labelled.dataset.cursorLabel ?? '';
+    // This runs for every element crossed; rewriting the same text would lay
+    // out and repaint the tag each time.
+    const label = labelled?.dataset.cursorLabel ?? '';
+    if (labelled && tag.textContent !== label) tag.textContent = label;
     toggle('is-tag', Boolean(labelled));
     toggle('is-hidden', Boolean(hide) && !labelled);
     toggle('is-hover', Boolean(interactive) && !hide && !labelled);

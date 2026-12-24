@@ -48,13 +48,17 @@ export function mountObjects(canvas: HTMLCanvasElement, host: HTMLElement) {
   renderer.toneMappingExposure = 1;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  // Performance: the error check reads each shader's log right after linking,
+  // which makes the browser wait for the driver to finish compiling. On
+  // Windows (ANGLE/D3D11) that was ~2.5 s of frozen scrolling for 21 shaders.
+  // Shaders are compiled in the background instead (compileAsync below).
+  renderer.debug.checkShaderErrors = false;
   const aniso = renderer.capabilities.getMaxAnisotropy();
 
   const scene = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.02).texture;
+  // The environment lighting is generated in build() below, off the
+  // critical path.
   scene.environmentIntensity = 0.85;
-  pmrem.dispose();
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
   camera.position.set(0, 0, 16);
@@ -666,8 +670,10 @@ export function mountObjects(canvas: HTMLCanvasElement, host: HTMLElement) {
     new THREE.Euler(0.62, -0.45, 0.1),
   ];
 
-  const things: Thing[] = makers.map((make, i) => {
-    const group = make();
+  // Filled one model per task by build() below, so no single task blocks.
+  const things: Thing[] = [];
+  const addThing = (i: number) => {
+    const group = makers[i]();
     group.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return;
       o.receiveShadow = true;
@@ -675,8 +681,8 @@ export function mountObjects(canvas: HTMLCanvasElement, host: HTMLElement) {
       o.castShadow = !(o.material as THREE.Material).transparent;
     });
     scene.add(group);
-    return { group, base: bases[i], target: new THREE.Vector3(), scale: 1, dir: i % 2 ? -1 : 1 };
-  });
+    things.push({ group, base: bases[i], target: new THREE.Vector3(), scale: 1, dir: i % 2 ? -1 : 1 });
+  };
 
   /* ─── Layout per aspect ─── */
 
@@ -730,7 +736,135 @@ export function mountObjects(canvas: HTMLCanvasElement, host: HTMLElement) {
     cam.ty = -((e.clientY - r.top) / r.height - 0.5) * 0.8;
   });
 
+  /* ─── Drag to spin ───
+     Grab an object and drag sideways to spin it; let go and it coasts, then
+     eases back to its modelled front. The canvas never takes pointer events
+     (the receipt and headline sit over it), so the host listens and a ray
+     decides which object, if any, is under the pointer. */
+
+  const ray = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  const spin = makers.map(() => 0);
+  const fling = makers.map(() => 0);
+  let grab: { i: number; x: number; id: number } | null = null;
+  let hoverAt: { x: number; y: number } | null = null;
+
+  const pick = (x: number, y: number) => {
+    const r = canvas.getBoundingClientRect();
+    ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hit = ray.intersectObjects(things.map((t) => t.group), true)[0];
+    if (!hit) return -1;
+    return things.findIndex((t) => {
+      for (let o: THREE.Object3D | null = hit.object; o; o = o.parent) if (o === t.group) return true;
+      return false;
+    });
+  };
+  // The receipt, its button and other controls keep their own behaviour.
+  const ignore = (e: PointerEvent) => (e.target as HTMLElement).closest('a, button, .rc__paper');
+
+  // Sideways drags reach the script on touch screens; vertical ones still
+  // scroll the page.
+  host.style.touchAction = 'pan-y pinch-zoom';
+
+  host.addEventListener('pointerdown', (e) => {
+    if (ignore(e)) return;
+    const i = pick(e.clientX, e.clientY);
+    if (i < 0) return;
+    e.preventDefault(); // no text selection while dragging over the headline
+    grab = { i, x: e.clientX, id: e.pointerId };
+    fling[i] = 0;
+    host.setPointerCapture(e.pointerId);
+    host.style.cursor = 'grabbing';
+  });
+  host.addEventListener('pointermove', (e) => {
+    if (grab && e.pointerId === grab.id) {
+      const v = (e.clientX - grab.x) * 0.012;
+      grab.x = e.clientX;
+      spin[grab.i] += v;
+      fling[grab.i] = v;
+    } else if (e.pointerType === 'mouse') {
+      hoverAt = ignore(e) ? null : { x: e.clientX, y: e.clientY };
+    }
+  });
+  const release = (e: PointerEvent) => {
+    if (!grab || e.pointerId !== grab.id) return;
+    grab = null;
+    host.style.cursor = '';
+  };
+  host.addEventListener('pointerup', release);
+  host.addEventListener('pointercancel', release);
+  host.addEventListener('pointerleave', () => {
+    hoverAt = null;
+    if (!grab) host.style.cursor = '';
+  });
+
+  /* ─── Build without blocking ───
+     Nothing is drawn until every shader has compiled in the background:
+     drawing earlier blocks the main thread until the driver finishes. */
+
+  let compiled = false;
+  let readyAt = 0;
+  const nextTask = () => new Promise<void>((r) => window.setTimeout(r, 0));
+
+  async function build() {
+    await nextTask(); // the WebGL context was just created; give the page a frame
+    // Environment lighting. PMREMGenerator compiles its shaders and draws
+    // with them at once, which waited ~0.5 s for the driver on Windows. A dry
+    // run swaps drawing for compileAsync, so it only *starts* every compile
+    // (its internal blur/GGX shaders included); the real run then reuses the
+    // finished programs and takes ~20 ms.
+    const room = new RoomEnvironment();
+    const dry = new THREE.PMREMGenerator(renderer);
+    const pending: Promise<unknown>[] = [];
+    const draw = renderer.render;
+    renderer.render = (s, c) => void pending.push(renderer.compileAsync(s, c));
+    try {
+      dry.fromScene(room, 0.02).dispose();
+    } finally {
+      renderer.render = draw;
+    }
+    await Promise.all(pending);
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(room, 0.02).texture;
+    pmrem.dispose();
+    dry.dispose(); // only now: its materials kept the compiled programs alive
+
+    for (let i = 0; i < makers.length; i++) {
+      await nextTask();
+      addThing(i);
+    }
+    layout(camera.aspect);
+
+    await renderer.compileAsync(scene, camera);
+
+    // One practice draw per object. Compiling is not the whole cost: the
+    // driver finishes its work (shadow pass and texture uploads included) at
+    // the first real draw, which froze the page as the objects flew in. Off
+    // screen only, since these frames are not meant to be seen.
+    for (const th of things) {
+      if (visible) break;
+      things.forEach((o) => (o.group.visible = o === th));
+      th.group.position.copy(th.target);
+      th.group.scale.setScalar(th.scale);
+      renderer.render(scene, camera);
+      await new Promise((r) => window.setTimeout(r, 80));
+    }
+  }
+
+  build()
+    .catch(() => undefined) // worst case it draws anyway, as it used to
+    .then(() => {
+      compiled = true;
+      readyAt = performance.now();
+      if (!running) frame();
+    });
+
   function frame() {
+    if (!compiled) {
+      if (running) requestAnimationFrame(frame);
+      return;
+    }
     const t = (performance.now() - start) / 1000;
     cam.x += (cam.tx - cam.x) * 0.05;
     cam.y += (cam.ty - cam.y) * 0.05;
@@ -738,17 +872,33 @@ export function mountObjects(canvas: HTMLCanvasElement, host: HTMLElement) {
     camera.position.y = cam.y;
     camera.lookAt(0, 0, 0);
 
+    // Ready only after the visitor got here: fly in rather than pop in, which
+    // also spreads the objects' first draws over several frames.
+    const arrive = clamp01((performance.now() - readyAt) / 900);
+
+    // At most one ray per frame for the hover cursor.
+    if (hoverAt && !grab) {
+      host.style.cursor = pick(hoverAt.x, hoverAt.y) >= 0 ? 'grab' : '';
+      hoverAt = null;
+    }
+
     things.forEach((th, i) => {
-      const local = ease(clamp01((progress - i * 0.07) / 0.62));
+      if (grab?.i !== i) {
+        spin[i] += fling[i];
+        fling[i] *= 0.92;
+        // Wrap to the short way round, then settle back to the front.
+        spin[i] = Math.atan2(Math.sin(spin[i]), Math.cos(spin[i])) * 0.97;
+      }
+      const local = ease(clamp01((progress * arrive - i * 0.07) / 0.62));
       from.copy(th.target).multiplyScalar(2.3).add(new THREE.Vector3(0, -5, 2));
       th.group.position.lerpVectors(from, th.target, local);
       th.group.position.y += Math.sin(t * 1.1 + i * 1.7) * 0.09 * local;
-      const spin = (1 - local) * Math.PI * 1.6 * th.dir;
+      const spinIn = (1 - local) * Math.PI * 1.6 * th.dir;
       th.group.rotation.set(
-        th.base.x + spin * 0.4,
+        th.base.x + spinIn * 0.4,
         // A gentle sway rather than a full spin: each object keeps its
         // modelled front (beak, legend, print, markings) towards the camera.
-        th.base.y + spin + Math.sin(t * 0.4 + i * 1.3) * 0.45 * th.dir,
+        th.base.y + spinIn + Math.sin(t * 0.4 + i * 1.3) * 0.45 * th.dir + spin[i],
         th.base.z + Math.sin(t * 0.8 + i) * 0.06,
       );
       th.group.scale.setScalar(th.scale * (0.6 + 0.4 * local));

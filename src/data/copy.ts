@@ -7,8 +7,6 @@
 export const copy = {
   cta: { idle: 'Say hello', hover: 'Prompt me →' },
 
-  loader: { enter: 'Enter' },
-
   hero: {
     /** Four lines. `active` is the one lit when nothing is hovered. */
     lines: [
@@ -20,6 +18,7 @@ export const copy = {
       'JEEVAN W PRAKASH',
     ],
     active: 0,
+    scroll: 'Scroll',
     sticker: {
       ring: 'Gravity is a feature · Gravity is a feature · ',
       idle: 'Click me',
@@ -43,6 +42,8 @@ export const copy = {
     before: 'I BUILD AI THAT HOLDS UP UNDER REAL INPUT',
     after: 'FOR REAL PEOPLE.',
   },
+
+  showcase: { go: 'View case study →' },
 
   work: {
     marquee: 'PROOF OF WORK',

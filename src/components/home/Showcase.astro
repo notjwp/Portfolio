@@ -1,6 +1,9 @@
 ---
+import { copy } from '../../data/copy';
 import { projects } from '../../data/projects';
 import ProjectMock from '../mocks/ProjectMock.astro';
+
+const total = String(projects.length).padStart(2, '0');
 ---
 
 {/* A pinned stage. Each project arrives as a stack of three layers (white,
@@ -28,14 +31,30 @@ import ProjectMock from '../mocks/ProjectMock.astro';
               <ProjectMock slug={p.slug} />
             </a>
             <p class="st__cap mono" data-layer>
-              <span>{p.index}</span>
+              <span>
+                {p.index} / {total}
+              </span>
               <span class="st__title">{p.title}</span>
               <span class="st__kick">{p.kicker}</span>
+              {/* The mock is a link too, but nothing says so on a phone. */}
+              <a class="st__go" href={`/work/${p.slug}`}>
+                {copy.showcase.go}
+              </a>
             </p>
           </article>
         ))
       }
     </div>
+    {/* How far through the pinned stages you are. */}
+    <div class="sc__bar" aria-hidden="true"><i data-showcase-bar></i></div>
+  </div>
+  <div class="sc__more wrap">
+    <a class="btn" href="/work">
+      <span class="btn__track">
+        <span class="btn__label">{copy.work.button}</span>
+        <span class="btn__label" aria-hidden="true">{copy.work.button}</span>
+      </span>
+    </a>
   </div>
 </section>
 
@@ -45,9 +64,34 @@ import ProjectMock from '../mocks/ProjectMock.astro';
   }
 
   .sc__pin {
+    position: relative;
     height: 100svh;
     padding: 0;
     overflow: hidden;
+  }
+
+  .sc__bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    height: 4px;
+    background: rgba(0, 0, 0, 0.08);
+  }
+
+  .sc__bar i {
+    display: block;
+    height: 100%;
+    background: #000;
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .sc__more {
+    display: flex;
+    justify-content: center;
+    padding-block: 56px;
   }
 
   .sc__panel {
@@ -135,6 +179,18 @@ import ProjectMock from '../mocks/ProjectMock.astro';
     color: #9a9a9a;
   }
 
+  .st__go {
+    color: #fff;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+  }
+
+  .st__go:hover {
+    color: var(--lime);
+  }
+
   /* Without the scroll timeline the stages sit one after another. */
   :global(html:not(.js)) .sc__pin,
   :global(html.reduced) .sc__pin {
@@ -150,6 +206,11 @@ import ProjectMock from '../mocks/ProjectMock.astro';
   :global(html.reduced) .st {
     position: relative;
     height: 100svh;
+  }
+
+  :global(html:not(.js)) .sc__bar,
+  :global(html.reduced) .sc__bar {
+    display: none;
   }
 
   @media (max-width: 720px) {

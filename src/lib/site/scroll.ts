@@ -11,8 +11,11 @@ export const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)
  * Smooth scrolling on wheel and trackpad only; touch keeps native momentum.
  * GSAP's ticker drives Lenis so ScrollTrigger and the scroll position update
  * in the same frame — otherwise pinned sections jitter.
+ *
+ * `lerp` is how fast the page catches up with the wheel. 0.12 took ~0.5 s to
+ * settle after a flick, which felt heavy; 0.2 stays smooth but answers sooner.
  */
-export const lenis: Lenis | null = reduced ? null : new Lenis({ autoRaf: false, lerp: 0.12 });
+export const lenis: Lenis | null = reduced ? null : new Lenis({ autoRaf: false, lerp: 0.2 });
 
 if (lenis) {
   lenis.on('scroll', ScrollTrigger.update);

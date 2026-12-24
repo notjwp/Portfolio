@@ -15,6 +15,11 @@ const ring = sticker.ring;
     </filter>
   </svg>
 
+  {/* Performance: the spray filter costs a one-off ~95 ms (the GPU compiles
+      it) the first time anything uses it. This speck uses it at load, under
+      the loader, so the first line to land in the entrance doesn't stutter. */}
+  <span class="hero__warm" aria-hidden="true"></span>
+
   <h1 class="hero__lines display" data-hero-lines style={`--n:${lines.length}`}>
     {/* One clean sentence for assistive tech; the per-letter spans below are
         visual only (some screen readers would spell them out). */}
@@ -31,7 +36,11 @@ const ring = sticker.ring;
           return { word, start };
         });
         return (
-          <span class:list={['hero__line', i === active && 'is-on']} data-line={i} aria-hidden="true">
+          <span
+            class:list={['hero__line', i === active && 'is-on', i === lines.length - 1 && 'is-name']}
+            data-line={i}
+            aria-hidden="true"
+          >
             {words.map(({ word, start }, w) => (
               <>
                 {w > 0 && ' '}
@@ -49,6 +58,11 @@ const ring = sticker.ring;
       })
     }
   </h1>
+
+  {/* Points first-time visitors down the page; fades after the first scroll. */}
+  <p class="hero__cue mono" data-hero-cue aria-hidden="true">
+    {copy.hero.scroll} <span class="hero__cue-arrow">↓</span>
+  </p>
 
   <button
     class="stk"
@@ -90,6 +104,18 @@ const ring = sticker.ring;
     position: absolute;
   }
 
+  .hero__warm {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 16px;
+    height: 16px;
+    background: var(--fg);
+    filter: url(#hero-spray);
+    opacity: 0.01;
+    pointer-events: none;
+  }
+
   .hero__lines {
     position: relative;
     z-index: 1;
@@ -104,17 +130,31 @@ const ring = sticker.ring;
     user-select: none;
   }
 
+  /* Performance: unlit lines are full-colour text faded with opacity, not
+     a dim colour. Each line is its own GPU layer, so the 0.5s fade is a
+     compositor-only opacity change; fading `color` instead re-blurred every
+     letter on every frame (~30 ms of GPU work per frame on a laptop RTX).
+     --hero-dim reproduces --dim exactly over each theme's background. */
   .hero__line {
+    --hero-dim: 0.23;
     display: block;
     white-space: nowrap;
-    color: var(--dim);
+    color: var(--fg);
+    opacity: var(--hero-dim);
     filter: url(#hero-spray);
-    transition: color 0.5s var(--ease);
+    transition: opacity 0.5s var(--ease);
+    will-change: opacity;
   }
 
+  :global([data-theme='light']) .hero__line {
+    --hero-dim: 0.185;
+  }
+
+  /* No permanent will-change on the ~125 letters: 125 GPU layers cost
+     compositing work on every frame. They get layers only while they move
+     (.is-entering, .is-fallen). */
   .hero__line .ch {
     display: inline-block;
-    will-change: transform;
   }
 
   /* Letters are atomic inline boxes, so the browser may break between any
@@ -129,29 +169,118 @@ const ring = sticker.ring;
     word-spacing: -0.05em;
   }
 
+  /* The blur ramp is a text shadow on transparent text, not `filter: blur`.
+     A shadow is baked into the glyph when it is rastered, so letters can move
+     on their own GPU layers without the GPU re-blurring 125 of them on every
+     frame (a filter on a layer is re-applied each frame). Shadow blur radius
+     is twice the filter's sigma, so the look is the same. It switches
+     instantly; the line's opacity fade carries the transition. */
   .hero__line .ch {
-    filter: blur(calc(var(--k) * 5px));
-    transition: filter 0.5s var(--ease);
+    color: transparent;
+    text-shadow: 0 0 calc(var(--k) * 10px) var(--fg);
   }
 
   .hero__line.is-on {
-    color: var(--fg);
+    opacity: 1;
     filter: none;
   }
 
   .hero__line.is-on .ch {
+    color: var(--fg);
+    text-shadow: none;
+  }
+
+  /* The name is the one line a visitor must be able to read on arrival. */
+  .hero__line.is-name {
+    opacity: 1;
     filter: none;
+  }
+
+  .hero__line.is-name .ch {
+    color: var(--fg);
+    text-shadow: none;
+  }
+
+  /* While the letters rise in: each on its own layer, so the entrance is
+     moved by the compositor instead of repainting every frame. The spray
+     filter waits until they land (a filter over moving layers is redone
+     every frame). */
+  .hero__line.is-entering {
+    filter: none;
+  }
+
+  .hero__line.is-entering .ch {
+    will-change: transform, opacity;
+  }
+
+  .hero__cue {
+    position: absolute;
+    left: 50%;
+    bottom: 28px;
+    z-index: 2;
+    translate: -50% 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-2);
+    opacity: 0;
+    animation: hero-cue-in 0.6s var(--ease) 1.4s forwards;
+    transition: opacity 0.4s var(--ease);
+    pointer-events: none;
+  }
+
+  .hero__cue-arrow {
+    display: inline-block;
+    animation: hero-cue-bob 1.6s var(--ease-in-out) infinite;
+  }
+
+  /* Scoped, so it outranks the reduced-motion rule below as well. */
+  .hero__cue.is-gone,
+  .hero__cue.is-gone .hero__cue-arrow {
+    animation: none;
+    opacity: 0;
+  }
+
+  @keyframes hero-cue-in {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes hero-cue-bob {
+    50% {
+      translate: 0 4px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__cue {
+      animation: none;
+      opacity: 1;
+    }
+
+    .hero__cue-arrow {
+      animation: none;
+    }
   }
 
   /* While the letters are loose every line is lit; blurred debris reads as
      a rendering bug rather than a joke. */
   :global(.hero.is-fallen) .hero__line {
-    color: var(--fg);
+    opacity: 1;
     filter: none;
+    /* No line layers while the letters are loose: each would have to grow to
+       cover wherever its letters fell (six near-full-screen layers). */
+    will-change: auto;
   }
 
   :global(.hero.is-fallen) .hero__line .ch {
-    filter: none;
+    color: var(--fg);
+    text-shadow: none;
+    /* Their own GPU layers only while they tumble: moving 125 letters
+       inside the line layers repainted every line on every frame. */
+    will-change: transform;
   }
 
   /* ─── Sticker ─── */
@@ -227,8 +356,10 @@ const ring = sticker.ring;
   @media (prefers-contrast: more) {
     .hero__line,
     .hero__line .ch {
-      color: var(--fg);
+      opacity: 1;
       filter: none;
+      color: var(--fg);
+      text-shadow: none;
     }
   }
 
@@ -245,6 +376,12 @@ const ring = sticker.ring;
     .hero__lines {
       font-size: 8.4vw;
       line-height: 1.3;
+    }
+
+    /* The sticker rests bottom-centre on touch screens. */
+    .hero__cue {
+      left: var(--pad);
+      translate: none;
     }
 
     .hero__line {

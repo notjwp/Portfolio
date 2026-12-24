@@ -7,18 +7,28 @@ interface Step {
   href?: string;
 }
 
+interface Props {
+  /** Hide the "About me" button where the section already sits on About. */
+  button?: boolean;
+}
+
+const { button = true } = Astro.props;
 const items: readonly Step[] = copy.steps.items;
 ---
 
 <section class="sp" aria-labelledby="sp-title">
   <div class="sp__top">
     <h2 id="sp-title" class="sp__head display d-xl reveal-words">{copy.steps.headline}</h2>
-    <a class="btn sp__btn" href="/about">
-      <span class="btn__track">
-        <span class="btn__label">{copy.steps.button}</span>
-        <span class="btn__label" aria-hidden="true">{copy.steps.button}</span>
-      </span>
-    </a>
+    {
+      button && (
+        <a class="btn sp__btn" href="/about">
+          <span class="btn__track">
+            <span class="btn__label">{copy.steps.button}</span>
+            <span class="btn__label" aria-hidden="true">{copy.steps.button}</span>
+          </span>
+        </a>
+      )
+    }
   </div>
 
   <ol class="sp__list mono">

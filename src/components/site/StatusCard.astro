@@ -132,17 +132,11 @@ const cards = [
     line-height: 1.25;
   }
 
+  /* On a phone the card sits over the text whatever we do; the same facts
+     live in the footer and on the About page, so it stays a desktop extra. */
   @media (max-width: 720px) {
     .stc {
-      --peek: 36px;
-      bottom: 24px;
-      width: 212px;
-      height: 92px;
-    }
-
-    .stc:hover,
-    .stc:focus-visible {
-      transform: translateX(12px) rotate(-8deg);
+      display: none;
     }
   }
 </style>

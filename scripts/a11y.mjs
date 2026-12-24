@@ -54,7 +54,7 @@ const settle = async (page) => {
  * which skips what WCAG 1.4.3 exempts: aria-hidden decoration (the watermark
  * words, empty sticker slots, the unlit hero lines) and the product mocks,
  * which are pictures drawn in HTML (aria-hidden; the link around each one
- * carries the name) and shrink to thumbnails in the work strip.
+ * carries the name).
  */
 const axe = async (page) => {
   await page.addScriptTag({ path: axePath });
@@ -201,23 +201,51 @@ console.log('\n─── loader (first visit) ───');
     [...document.body.children].filter((c) => !c.matches('[data-loader]')).every((c) => c.inert),
   );
   check(inert, 'page behind the loader is inert', 'page behind the loader is reachable');
-  await page.waitForSelector('[data-loader-enter]:not([disabled])', { timeout: 8000 });
-  check(
-    await page.evaluate(() => document.activeElement?.matches('[data-loader-enter]')),
-    'Enter button takes focus when ready',
-    'Enter button is not focused when ready',
-  );
-  await page.keyboard.press('Enter');
-  await page.waitForTimeout(1200);
+  // No click, no key: the loader must let the visitor in on its own.
+  const gone = await page
+    .waitForFunction(() => document.querySelector('[data-loader]')?.classList.contains('is-out'), null, { timeout: 8000 })
+    .then(() => true, () => false);
+  await page.waitForTimeout(1000);
   const after = await page.evaluate(() => ({
-    out: document.querySelector('[data-loader]').classList.contains('is-out'),
     live: [...document.body.children].every((c) => !c.inert),
+    focusFree: !document.activeElement?.closest('[data-loader]'),
   }));
   check(
-    after.out && after.live,
-    'keyboard Enter dismisses the loader and frees the page',
-    'loader did not dismiss cleanly',
+    gone && after.live && after.focusFree,
+    'loader dismisses itself and frees the page',
+    'loader did not dismiss on its own',
   );
+  // The entrance must finish with its pieces actually on screen; the sticker
+  // once ended it at zero size while every other check passed.
+  await page.waitForTimeout(1500);
+  const landed = await page.evaluate(() => {
+    const s = document.querySelector('[data-hero-sticker]');
+    const r = s.getBoundingClientRect();
+    const letters = [...document.querySelectorAll('.hero__line .ch')];
+    return {
+      sticker: Math.round(r.width),
+      shown: getComputedStyle(s).visibility === 'visible',
+      letters: letters.every((l) => Number(getComputedStyle(l).opacity) > 0.99),
+    };
+  });
+  check(
+    landed.sticker >= 100 && landed.shown && landed.letters,
+    `hero lands complete (sticker ${landed.sticker}px)`,
+    `hero entrance left something hidden: ${JSON.stringify(landed)}`,
+  );
+  await page.close();
+}
+{
+  // A key press hurries it: the page must open well before the full count.
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => document.fonts.ready);
+  const t0 = Date.now();
+  await page.keyboard.press('Space');
+  const hurried = await page
+    .waitForFunction(() => document.querySelector('[data-loader]')?.classList.contains('is-out'), null, { timeout: 1500 })
+    .then(() => true, () => false);
+  check(hurried, `a key press skips the count (${Date.now() - t0} ms)`, 'a key press does not hurry the loader');
   await page.close();
 }
 
@@ -346,12 +374,12 @@ for (const [width, route] of [
     overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     bodyPx: parseFloat(getComputedStyle(document.body).fontSize),
   }));
-  // The status card is fixed and slides away near the footer, so the sweep
-  // below skips it; its visible strip at the screen edge is measured here,
-  // at rest.
+  // The status card is a desktop extra; on these phone widths it must be
+  // hidden (it used to sit over the text).
   const statusPeek = await page.evaluate(() => {
     const el = document.querySelector('[data-status]');
-    if (!el) return null;
+    // Hidden on phones by design (it covered the text); nothing to measure.
+    if (!el || getComputedStyle(el).display === 'none') return null;
     const r = el.getBoundingClientRect();
     const y = r.top + r.height / 2;
     let w = 0;
@@ -391,9 +419,7 @@ for (const [width, route] of [
   check(m.overflow <= 0, 'no horizontal overflow', `${m.overflow}px horizontal overflow`);
   check(m.bodyPx >= 15, `body copy is ${m.bodyPx}px`, `body copy is only ${m.bodyPx}px`);
   check(small.length === 0, 'every target is at least 24px', `${small.length} target(s) under 24px: ${small.join(', ')}`);
-  if (statusPeek !== null) {
-    check(statusPeek >= 24, `status card tab is ${statusPeek}px wide`, `status card tab is only ${statusPeek}px wide`);
-  }
+  check(statusPeek === null, `status card is hidden at ${width}px`, `status card shows at ${width}px and covers text`);
   await ctx.close();
 }
 

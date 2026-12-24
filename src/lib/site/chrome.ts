@@ -1,4 +1,5 @@
 import { startScroll, stopScroll } from './scroll';
+import { warmUp } from './warm';
 
 const root = document.documentElement;
 
@@ -6,10 +7,12 @@ const root = document.documentElement;
 
 export function initLoader(): void {
   const el = document.querySelector<HTMLElement>('.ldr[data-loader]');
-  if (!el || root.classList.contains('skip-loader')) return;
+  if (!el || root.classList.contains('skip-loader')) {
+    window.setTimeout(warmUp(), 800);
+    return;
+  }
 
   const count = el.querySelector<HTMLElement>('[data-loader-count]')!;
-  const enter = el.querySelector<HTMLButtonElement>('[data-loader-enter]')!;
   stopScroll();
 
   // The page sits fully rendered behind the loader; until Enter, keyboard and
@@ -18,39 +21,51 @@ export function initLoader(): void {
     (c): c is HTMLElement => c instanceof HTMLElement && c !== el,
   );
   behind.forEach((c) => (c.inert = true));
+  const coolDown = warmUp();
 
-  const duration = 1600;
+  const duration = 1200;
   const start = performance.now();
   let fontsReady = false;
   document.fonts.ready.then(() => (fontsReady = true));
 
+  // No Enter button: a visitor should never have to click to see the site.
+  // A click or key press only hurries the count; it still waits for fonts.
+  let hurry = false;
+  const skip = () => (hurry = true);
+  window.addEventListener('pointerdown', skip);
+  window.addEventListener('keydown', skip);
+
+  let done = false;
+  const enter = () => {
+    if (done) return;
+    done = true;
+    window.removeEventListener('pointerdown', skip);
+    window.removeEventListener('keydown', skip);
+    try {
+      sessionStorage.setItem('entered', '1');
+    } catch {
+      /* private mode: the loader simply shows again next page */
+    }
+    coolDown();
+    behind.forEach((c) => (c.inert = false));
+    el.classList.add('is-out');
+    startScroll();
+    window.dispatchEvent(new CustomEvent('site:enter'));
+    window.setTimeout(() => root.classList.add('skip-loader'), 950);
+  };
+
   const tick = (now: number) => {
-    const t = Math.min(1, (now - start) / duration);
+    const t = hurry ? 1 : Math.min(1, (now - start) / duration);
     const eased = 1 - Math.pow(1 - t, 3);
     // Hold at 99 until the display face has arrived, so the page behind is
     // never revealed in a fallback font.
     const n = Math.min(fontsReady ? 100 : 99, Math.round(eased * 100));
     count.textContent = String(n);
     if (n < 100) requestAnimationFrame(tick);
-    else {
-      enter.disabled = false;
-      enter.focus({ preventScroll: true });
-    }
+    // A short beat on 100 so the number registers before the wipe.
+    else window.setTimeout(enter, hurry ? 0 : 250);
   };
   requestAnimationFrame(tick);
-
-  enter.addEventListener('click', () => {
-    try {
-      sessionStorage.setItem('entered', '1');
-    } catch {
-      /* private mode: the loader simply shows again next page */
-    }
-    behind.forEach((c) => (c.inert = false));
-    el.classList.add('is-out');
-    startScroll();
-    window.dispatchEvent(new CustomEvent('site:enter'));
-    window.setTimeout(() => root.classList.add('skip-loader'), 950);
-  });
 }
 
 /* ─── Theme ──────────────────────────────────────────────────────────────── */
