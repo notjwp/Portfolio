@@ -1,0 +1,46 @@
+/* The page around the posters. What depends on the numbers of one poster is written by stills.ts. */
+* { margin: 0; box-sizing: border-box; }
+html { --ink: #0d0c0b; --bone: #e8e4d9; --accent: #f0b93a; background: var(--ink); color: var(--bone); scrollbar-width: none; overscroll-behavior: none; }
+html::-webkit-scrollbar { display: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+#stage, .flat { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; }
+#stage { opacity: 0; transition: opacity .16s linear; }
+.live #stage { opacity: 1; }
+
+/* the stills. The one you land on is framed exactly like the first view of its scene */
+.flat { overflow: hidden; }
+.flat:not(.first) { display: none; }
+.flat img { position: absolute; left: 50%; top: 50%; height: min(100vh, 62.5vw); height: min(100lvh, 62.5vw); aspect-ratio: 12/5; transform: translate(-50%, -50%); } /* wider than nearly every window: the sides are cut off by the window */
+.live .flat.first { visibility: hidden; transition: visibility 0s .4s; }
+/* these two draw themselves: their still only comes up if that takes too long (LATE in lib/stage.js) */
+html:not(.still) :is(#about, #lost) img { opacity: 0; animation: late .4s 6s forwards; }
+@keyframes late { to { opacity: 1; } }
+
+/* ---------------------------------------------------------------- no motion, no WebGL or no code: just the posters, and on phones one page above the other */
+.still main { height: auto !important; }
+.still #stage, .still #cue { display: none; }
+.still .flat { position: relative; height: auto; min-height: 100lvh; display: grid; grid-template-columns: 100%; place-items: center; }
+.still .flat img { position: static; transform: none; flex: none; max-width: none; }
+.links { display: none; }
+.still .links { position: absolute; z-index: 2; right: 16px; bottom: 16px; display: flex; gap: 8px; font: 700 14px/1 'Geist Mono', ui-monospace, monospace; }
+.links a { padding: 13px 16px; background: var(--accent); color: #0a0907; text-decoration: none; }
+.links a:focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; }
+@media (max-aspect-ratio: 85/100) {
+  .still .flat { min-height: 0; display: flex; flex-direction: column; }
+  .still .flat img { display: none; }
+  .still .flat::before, .still .flat::after { content: ""; width: 100%; }
+  .still .links { position: static; order: 3; width: 100%; padding: 16px 18px 40px; background: var(--ink); }
+
+  /* the three with a still of their own for tall windows */
+  :is(#about, #contact, #lost) img { aspect-ratio: 1010/1200; transform: translate(-50%, -50%); }
+  .still #about { padding-bottom: 9vw; }
+  .still #about img { display: block; transform: none; order: 0; width: 100%; height: auto; aspect-ratio: 555/1200; object-fit: cover; }
+  .still #about::before { order: 2; aspect-ratio: 866/272; background-size: 332.564% 441.176%; background-position: 26.365% 94.504%; }
+  .still #about::after { order: 1; aspect-ratio: 820/250; background-size: 347.707% 475.2%; background-position: 74.124% 92.751%; }
+  .still #contact { display: block; }
+  .still #contact img { display: block; transform: none; width: 100%; height: auto; aspect-ratio: 555/1130; object-fit: cover; object-position: 50% 0; }
+  .still #lost { display: grid; align-items: center; min-height: 100lvh; }
+  .still #lost img { display: block; transform: none; width: 100%; height: min(100lvh, 216.2vw); object-fit: cover; }
+  .still :is(#contact, #lost)::before, .still :is(#contact, #lost)::after { display: none; }
+}
