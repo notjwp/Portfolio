@@ -4,6 +4,8 @@
  * Jeevan are in site.ts, facts about the work in projects.ts.
  */
 export const copy = {
+  /** For a phone that is held upright. */
+  turn: { title: 'Turn your phone', sub: 'These posters are wide.' },
   contact: {
     title: 'SAY HELLO.',
     sub: 'Building something with models in it? Tell me what a wrong answer would look like and we can start from there.',
@@ -11,6 +13,7 @@ export const copy = {
     copied: 'Copied',
     send: 'Send message',
     sending: 'Sending…',
+    back: 'Back',
     fields: {
       name: 'Your name',
       email: 'Your email',

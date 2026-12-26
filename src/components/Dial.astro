@@ -34,7 +34,7 @@ const LINKS: Record<string, string> = { GitHub: 'Code' };
   <button id="menu" type="button" aria-expanded="false" aria-controls="ways">
     <svg viewBox="-50 -50 100 100" aria-hidden="true">
       <circle r="49" /><circle class="rim" r="47" />
-      {pages.map((p, i) => <circle class="dot" data-for={p.id} r="2.6" cy="-37" transform={`rotate(${(i - (pages.length - 1) / 2) * 25})`} />)}
+      {pages.map((p, i) => <circle class="dot" data-for={p.id} r="2.6" cy="-37" style={`--turn:${(i - (pages.length - 1) / 2) * 25}deg`} />)}
     </svg>
     <span data-word>Menu</span>
   </button>
@@ -131,8 +131,9 @@ const LINKS: Record<string, string> = { GitHub: 'Code' };
   }, true);
   let from = 0;
   addEventListener('scroll', () => {
-    if (!isOpen()) from = scrollY;
-    else if (Math.abs(scrollY - from) > 60) open(false);
+    const now = scrollX + scrollY; // to the side on a phone that is held upright
+    if (!isOpen()) from = now;
+    else if (Math.abs(now - from) > 60) open(false);
   }, { passive: true });
   addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !isOpen()) return;

@@ -7,7 +7,7 @@
 #menu { left: calc(-1 * var(--R)); bottom: calc(var(--low) - var(--R)); width: calc(2 * var(--R)); height: calc(2 * var(--R)); padding: 0; appearance: none; border: 0; background: none; color: var(--bone); font: inherit; cursor: pointer; }
 #menu svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--ink); overflow: visible; }
 #menu .rim { fill: none; stroke: var(--bone); stroke-width: 1.6; }
-#menu .dot { fill: rgb(232 228 217 / .5); transition: fill .3s; }
+#menu .dot { fill: rgb(232 228 217 / .5); transition: fill .3s; transform: rotate(var(--turn)); }
 #menu .dot.on { fill: var(--accent); r: 4.4px; }
 #menu span { position: absolute; left: 0; right: 0; bottom: calc(50% + var(--R) * .19); text-align: center; }
 
@@ -72,20 +72,37 @@ html:not(.live, .still) #cue { opacity: 1; transition-delay: .7s; }
   .side { --S: 44px; }
 }
 @media (max-width: 620px) {
-  #dial { --r: min(40.5vw, 40vh, 220px); --coin: calc(var(--r) * .3); --up: calc(var(--r) * .27); --step: 29.5deg; }
-  .disc .inner { display: none; }
-  .name { font-size: max(14px, calc(var(--r) * .095)); top: calc(100% + 3px); }
-  .where { bottom: calc(var(--R) + var(--low) + 10px); }
-  .where b { font-size: calc(var(--r) * .17); }
-  .where small { font-size: max(13px, calc(var(--r) * .08)); }
-  .live:not(.waiting) #cue { opacity: 0 !important; transition: none; }
+  html:not(.turned) #dial { --r: min(40.5vw, 40vh, 220px); --coin: calc(var(--r) * .3); --up: calc(var(--r) * .27); --step: 29.5deg; }
+  html:not(.turned) .disc .inner { display: none; }
+  html:not(.turned) .name { font-size: max(14px, calc(var(--r) * .095)); top: calc(100% + 3px); }
+  html:not(.turned) .where { bottom: calc(var(--R) + var(--low) + 10px); }
+  html:not(.turned) .where b { font-size: calc(var(--r) * .17); }
+  html:not(.turned) .where small { font-size: max(13px, calc(var(--r) * .08)); }
+  .live:not(.waiting, .turned) #cue { opacity: 0 !important; transition: none; }
 }
 
 /* a tall window has these on the sheets, see Leaf.astro */
-@media (max-aspect-ratio: 85/100) { #dial .side { display: none !important; } }
-@media (max-width: 359px) { .where { display: none; } }
+@media (max-aspect-ratio: 85/100) { html:not(.turned) #dial .side { display: none !important; } }
+@media (max-width: 359px) { html:not(.turned) .where { display: none; } }
 /* a phone on its side */
 @media (max-height: 480px) and (min-width: 621px) { #dial { --R: 42px; --r: 48vh; --coin: calc(var(--r) * .27); --up: calc(var(--r) * .2); } .name { font-size: 14px; top: calc(100% + 2px); } .where { bottom: calc(var(--R) + 8px); } }
+
+/* A phone shows the posters wide, whichever way it is held (class "turned", see Posters.astro). Then there is paper to spare at the right and none at the bottom, so the coins
+   wait on the right edge, clear of what is printed. To open the ring the menu rolls down to its middle */
+.phone:not(.still) #dial { --edge: env(safe-area-inset-right, 0px); --R: clamp(34px, calc((var(--wide) - 1.6 * var(--high)) / 2 + .013 * var(--wide) - 2px), 42px); --r: calc(.48 * var(--high)); --coin: calc(var(--r) * .27); --up: calc(var(--r) * .2); --right: calc(var(--wide) / 2 - var(--edge)); --mid: calc(var(--low) - var(--high) / 2); }
+.phone.turned:not(.still) #dial { --edge: 0px; --low: 0px; }
+.phone:not(.still) .name { font-size: 14px; top: calc(100% + 2px); }
+.phone:not(.still) .where { bottom: calc(var(--R) + var(--low) + 8px); }
+.phone:not(.still) #menu { transition: transform .42s cubic-bezier(.3, .7, .2, 1); }
+.phone:not(.still) #menu svg { transition: transform .42s cubic-bezier(.3, .7, .2, 1); }
+.phone:not(.still) #dial:not(.open) #menu { transform: translate(var(--right), var(--mid)); }
+.phone:not(.still) #dial:not(.open) #menu svg { transform: rotate(-90deg); }
+.phone:not(.still) #dial:not(.open) .dot { cy: -41.5px; transform: rotate(calc(var(--turn) * -1)); }
+.phone:not(.still) #dial .side { --S: var(--R); --y: calc(var(--mid) + 2 * var(--R) + 6px); left: calc(-1 * var(--S)); right: auto; transform: translate(var(--right), var(--y)); }
+.phone:not(.still) #dial .side.left { --y: calc(var(--mid) - 2 * var(--R) - 6px); }
+.phone:not(.still) #dial.open .side { transform: translate(calc(var(--right) + 2.1 * var(--S)), var(--y)); }
+.phone:not(.still) #dial:not(.open) :is(#menu, .side) > span { left: 0; right: calc(50% + 4px); bottom: 50%; transform: translateY(50%); text-align: right; font-size: calc(var(--R) * .275); }
+.phone:not(.still) #cue { left: calc(var(--right) - 16px); bottom: calc(var(--low) + 24px); transform: translateX(-100%); }
 
 .still #dial :is(.disc, .where, li, .coin, a, button) { transition: none !important; animation: none !important; }
 /* no code: a plain row of links on top of the page */

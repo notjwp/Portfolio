@@ -29,7 +29,7 @@ async function open(path, options = {}, before) {
   const page = await context.newPage();
   if (before) await page.addInitScript(before);
   await page.goto(base + path);
-  await page.waitForSelector('html.live, html.still, header', { state: 'attached', timeout: 60_000 });
+  await page.waitForSelector(path === '/resume' ? 'header' : 'html.live, html.still', { state: 'attached', timeout: 60_000 });
   await page.waitForTimeout(1500);
   return page;
 }
@@ -46,8 +46,10 @@ for (const [path, name, options] of [
   ['/', 'home', {}],
   ['/', 'home without motion', { reducedMotion: 'reduce' }],
   ['/', 'home on a phone', PHONE],
+  ['/', 'home on a phone on its side', { ...PHONE, viewport: { width: 844, height: 390 } }],
   ['/', 'home on a phone without motion', { ...PHONE, reducedMotion: 'reduce' }],
   ['/nope', '404', {}],
+  ['/nope', '404 on a phone', PHONE],
   ['/resume', 'resume', {}],
 ]) {
   const page = await open(path, options);
@@ -80,10 +82,49 @@ console.log('phone menu');
   check((await page.getAttribute('#menu', 'aria-expanded')) === 'true', 'opens');
   await page.waitForTimeout(900);
   await axe(page, 'open menu');
-  const small = await page.$$eval('#ways a, #menu, .side, .leaf a', (all) => all.filter((n) => n.offsetParent && n.getBoundingClientRect().height < 44).length);
-  check(!small, 'every target is at least 44 px high', `(${small} are not)`);
+  const small = await page.$$eval('#ways a, #menu, .side', (all) => all.filter((n) => n.offsetWidth && Math.min(n.offsetWidth, n.offsetHeight) < 44).length);
+  check(!small, 'every target is at least 44 px', `(${small} are not)`);
   await page.keyboard.press('Escape');
   check((await page.getAttribute('#menu', 'aria-expanded')) === 'false', 'Escape closes it');
+  await page.context().close();
+}
+
+console.log('phone held upright: the page lies on its side');
+{
+  const page = await open('/', PHONE);
+  const look = () => page.evaluate(() => {
+    const stage = document.getElementById('stage');
+    return { wide: stage.clientWidth > stage.clientHeight, turned: document.documentElement.classList.contains('turned'), sheets: [...document.querySelectorAll('.leaf')].filter((n) => n.offsetHeight > 1).length, at: document.documentElement.dataset.at, over: getComputedStyle(document.getElementById('turn')).visibility };
+  });
+  await page.waitForTimeout(600);
+  const start = await look();
+  check(start.turned && start.wide && !start.sheets, 'the posters are wide, without sheets', JSON.stringify(start));
+  check(start.over === 'hidden', '"Turn your phone" goes by itself');
+  await page.tap('#menu');
+  await page.waitForTimeout(900);
+  await page.tap('#ways a[href="#sentinel"]');
+  await page.waitForTimeout(3000);
+  check((await look()).at === 'sentinel' && (await page.evaluate(() => scrollX > 0 && scrollY === 0)), 'the way through goes along the phone');
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.waitForTimeout(1500);
+  const side = await look();
+  check(!side.turned && side.wide && side.at === 'sentinel', 'turning it keeps your place', JSON.stringify(side));
+  await page.setViewportSize(PHONE.viewport);
+  await page.waitForTimeout(1500);
+  check((await look()).at === 'sentinel', 'and so does turning it back');
+  await page.tap('#menu');
+  await page.waitForTimeout(900);
+  await page.tap('#ways a[href="#contact"]');
+  await page.waitForTimeout(3500);
+  const box = await page.locator('#desk textarea').boundingBox();
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForTimeout(500);
+  const field = await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return { form: !!document.activeElement.form, upright: r.width > r.height, size: parseFloat(getComputedStyle(document.activeElement).fontSize) }; });
+  check(field.form && field.upright && field.size >= 16, 'the form gets up for the keyboard', JSON.stringify(field));
+  await axe(page, 'the form while writing');
+  await page.tap('#desk .back');
+  await page.waitForTimeout(400);
+  check(!(await page.evaluate(() => document.documentElement.classList.contains('writing'))), 'and lies down again');
   await page.context().close();
 }
 

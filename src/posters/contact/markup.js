@@ -17,5 +17,5 @@ export const markup = `<h2 class="sr">${esc(T.title)}</h2><p class="sr">${esc(T.
     ${field('name', T.fields.name, P.name, 'autocomplete="name" enterkeyhint="next" required')}${direct ? field('email', T.fields.email, P.email, 'type="email" autocomplete="email" inputmode="email" enterkeyhint="next" required') : ''}${field('su', T.fields.subject, P.subject, 'enterkeyhint="next"')}
     <label class="wide"><span>${esc(T.fields.message)}</span><textarea name="body" required placeholder="${esc(P.message)}"></textarea></label>
     <input class="trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <div class="foot">${button('button', 'gold', T.send, 'type="submit"')}<p role="status">${esc(how.note)}</p></div></form>
+    <div class="foot">${button('button', 'gold', T.send, 'type="submit"')}${button('button', 'back', T.back, 'type="button"')}<p role="status">${esc(how.note)}</p></div></form>
   ${[['Email', gmail(), T.email], ...T.links].map(([n, u, s]) => `<a class="sign" href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(n)}</b><small>${esc(s)}</small></a>`).join('')}`;

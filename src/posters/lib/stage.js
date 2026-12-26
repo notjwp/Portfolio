@@ -7,7 +7,7 @@ import {
 import { buildTours } from './tour.js';
 import { file } from './art.js';
 
-const FOV = 30, LATE = 6000;   // LATE: when the still comes up if the scene is not there yet, see posters.css
+const FOV = 30, LATE = 6000, READ = 2900;   // LATE: when the still comes up if the scene is not there yet, see posters.css   READ: how long "Turn your phone" stands there at least
 export const TAN = Math.tan((FOV * Math.PI) / 360), RAD = Math.PI / 180;
 export const ease = (dt, rate) => 1 - Math.exp(-dt * rate);
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -71,7 +71,7 @@ const load = async (url, how) => { for (let go = 0; ; go++) try { return await o
 export function stage(posters) {
   const root = document.documentElement; root.classList.add('js', 'started'); try { sessionStorage.removeItem('again'); } catch { /* not allowed: nothing to forget */ }   // see Posters.astro
   // no motion, or no WebGL: the posters themselves, and on phones one page above the other
-  const still = () => { root.classList.add('still'); for (const p of posters) p.still?.(); };
+  const still = () => { root.classList.add('still'); root.classList.remove('turned'); root.style.width = ''; for (const p of posters) p.still?.(); };
   if (root.classList.contains('still')) return still();
   // it can also go wrong later: a picture does not arrive, or a phone takes the graphics memory back. Then everything the engine has set is taken off again,
   // or the sheets would stay where its long ride had put them, thousands of pixels below their pictures. You stay at the poster, or the line, you were at
@@ -84,6 +84,17 @@ export function stage(posters) {
   };
   run(posters, root, life, fall).catch(fall);
 }
+
+// "Turn your phone" (Turn.astro), for a phone that is held upright. It stands there while the first poster is loading, and long enough to be read; a tap takes it away.
+// Someone who goes on swiping up and down an upright phone gets it once more: the page lies on its side, so that way it does not move
+const sign = async (root) => {
+  const n = document.getElementById('turn'); if (!n) return; const seen = (on) => root.classList.toggle('seen', on); let from = null, again;
+  n.addEventListener('click', (e) => { e.stopPropagation(); clearTimeout(again); seen(true); });
+  addEventListener('touchstart', (e) => { from = e.touches.length === 1 && !root.classList.contains('writing') ? e.touches[0] : null; }, { passive: true });
+  addEventListener('touchend', (e) => { const t = e.changedTouches[0]; if (from && root.classList.contains('turned') && Math.abs(t.clientY - from.clientY) > 70 && Math.abs(t.clientY - from.clientY) > 2.5 * Math.abs(t.clientX - from.clientX)) { seen(false); clearTimeout(again); again = setTimeout(seen, 2600, true); } from = null; }, { passive: true });
+  while (root.classList.contains('turned') && !root.classList.contains('seen') && performance.now() < READ) await wait(60);
+  seen(true);
+};
 
 async function run(posters, root, life, fall) {
   const canvas = document.getElementById('stage'), main = document.querySelector('main');
@@ -103,7 +114,8 @@ async function run(posters, root, life, fall) {
   const runsOn = (i) => chain && !!posters[i].next && i < posters.length - 1 && (!tall || posters[i].phone.at(-1) !== 'leaf');
   const measure = () => {
     path = null; cover = []; start = []; tops = []; total = 0;
-    if (!tall || !chain) { units = posters.map((p) => p.length / 100 - 1); ends = posters.map((p, i) => (runsOn(i) ? p.next.door?.at ?? p.next.at : 1)); units.forEach((u, i) => { start.push(total); total += u * ends[i]; }); main.style.height = `${(total + 1) * 100}vh`; return; }
+    if (!tall || !chain) { units = posters.map((p) => p.length / 100 - 1); ends = posters.map((p, i) => (runsOn(i) ? p.next.door?.at ?? p.next.at : 1)); units.forEach((u, i) => { start.push(total); total += u * ends[i]; }); main.style.height = `${(total + 1) * 100}vh`; root.style.width = lying ? `${Math.round(total * H + innerWidth)}px` : ''; return; }
+    root.style.width = '';
     path = []; units = []; ends = []; let y = 0, shut = false;   // shut: a sheet still covers the window when this poster begins
     posters.forEach((p, i) => {
       const steps = p.phone.filter((v) => v !== 'leaf'); ends[i] = steps.at(-1)[1]; units[i] = steps.at(-1)[0] / ends[i]; start[i] = total; tops[i] = y + (shut ? H : 0); let from = y, last = 0, gone = 0;
@@ -115,8 +127,10 @@ async function run(posters, root, life, fall) {
     });
     main.style.height = `${Math.round(y + H)}px`;
   };
-  const unit = () => main.offsetHeight / (total + 1);
-  const wanted = () => { if (!path) return clamp(scrollY / unit(), 0, total); const y = scrollY; let i = 0; while (i < path.length - 2 && y > path[i + 1][0]) i++; const [a, u] = path[i], [b, v] = path[i + 1]; return b > a ? mix(u, v, clamp((y - a) / (b - a))) : v; };
+  // the page lies on its side on a phone that is held upright (class "turned", see Posters.astro and posters.css): then the way through it goes from left to right
+  let lying = false; const here = () => (lying ? scrollX : scrollY), to = (y) => (lying ? scrollTo(y, 0) : scrollTo(0, y));
+  const unit = () => (lying ? H : main.offsetHeight / (total + 1));
+  const wanted = () => { if (!path) return clamp(here() / unit(), 0, total); const y = scrollY; let i = 0; while (i < path.length - 2 && y > path[i + 1][0]) i++; const [a, u] = path[i], [b, v] = path[i + 1]; return b > a ? mix(u, v, clamp((y - a) / (b - a))) : v; };
   // where to scroll to for this point of that story
   const yOf = (i, p) => { const want = start[i] + clamp(p, 0, ends[i]) * units[i]; if (!path) return want * unit(); if (p < 0.01) return tops[i]; const k = path.findIndex(([, v], n) => n && v >= want && v > path[n - 1][1]); if (k < 1) return topOf(i); const [a, u] = path[k - 1], [b, v] = path[k]; return mix(a, b, (want - u) / (v - u)); };
   // a tablet sees more to the sides than a phone: the picture must not reach into the text half (poster.right), which would be cut off there
@@ -293,13 +307,15 @@ async function run(posters, root, life, fall) {
   // ---- size
   const resize = (force) => {
     if (!life.on) return;
-    const w = innerWidth, h = canvas.clientHeight || innerHeight;
-    if (!force && w === W && Math.abs(h - H) < 2) return;
-    const was = tall, turned = W && chain && was !== w / h < 0.85, on = Math.max(shown, 0), stay = turned && [on, (pos - start[on]) / units[on]]; W = w; H = h; tall = W / H < 0.85; foot = tall ? Math.max(0, H - lowest.offsetHeight) + MENU : 0; if (was !== tall) for (const it of list) { it.flat?.t.dispose(); it.flat = null; } renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
+    const lay = lying, now = root.classList.contains('turned'), w = now ? canvas.clientWidth : innerWidth, h = canvas.clientHeight || innerHeight;
+    if (!force && now === lay && w === W && Math.abs(h - H) < 2) return;
+    const was = tall, turned = W && chain && (was !== w / h < 0.85 || now !== lay), on = Math.max(shown, 0), stay = turned && [on, (pos - start[on]) / units[on]]; lying = now; W = w; H = h; tall = W / H < 0.85; foot = tall ? Math.max(0, H - lowest.offsetHeight) + MENU : 0; if (was !== tall) for (const it of list) { it.flat?.t.dispose(); it.flat = null; } renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
     measure();
-    const side = tall ? 'tall' : 'wide', tours = buildTours(list.map(({ poster }, i) => { const next = runsOn(i) && poster.next; return { unit: units[i], door: next?.door, stops: held(next ? [...poster[side].filter((v) => v.at < next.from), ...next[side]] : poster[side], poster) }; }), W / H, TAN);
+    // on a short phone the page steps back a little, so that its text (up to 935 from the middle) ends before the coins on the right edge begin: 34 px and a gap, see dial.css. The same in contact/desk.css
+    const room = !tall && document.querySelector('.phone #dial') ? Math.min(W, (W / 2 - 39) * (1920 / 935)) : W;
+    const side = tall ? 'tall' : 'wide', tours = buildTours(list.map(({ poster }, i) => { const next = runsOn(i) && poster.next; return { unit: units[i], door: next?.door, stops: held(next ? [...poster[side].filter((v) => v.at < next.from), ...next[side]] : poster[side], poster) }; }), room / H, TAN);
     list.forEach((it, i) => { it.tour = tours[i]; it.over = runsOn(i) ? it.poster.next.at : undefined; it.home = tours[i].home; it.fit(); });
-    if (turned) requestAnimationFrame(() => { scrollTo(0, Math.ceil(yOf(stay[0], stay[1]))); pos = wanted(); });   // a phone that is turned stays where it was
+    if (turned) { const back = () => { to(Math.ceil(yOf(stay[0], stay[1]))); pos = wanted(); }; back(); requestAnimationFrame(back); }   // a phone that is turned stays where it was
   };
   addEventListener('resize', () => resize());
   // the sheets grow when their letters arrive, or when someone wants them larger
@@ -308,16 +324,17 @@ async function run(posters, root, life, fall) {
   // ---- pointer and keys
   let at = 0, diving = false, moved = -1e9, pos = 0;
   const point = (x, y) => { ptr.tx = (x / W) * 2 - 1; ptr.ty = 1 - (y / H) * 2; ptr.at = performance.now(); ptr.on = true; };
-  addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') point(e.clientX, e.clientY); }, { passive: true });
+  const touch = (e) => (lying ? point(W - e.clientY, e.clientX) : point(e.clientX, e.clientY));
+  addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') touch(e); }, { passive: true });
   if (!small) for (const n of ['touchstart', 'touchmove']) addEventListener(n, (e) => { const t = e.touches[0]; if (t) point(t.clientX, t.clientY); }, { passive: true });
   addEventListener('touchend', () => { ptr.on = false; }, { passive: true });
   document.addEventListener('mouseleave', () => { ptr.on = false; });
-  addEventListener('click', (e) => { if (e.target.closest?.('.leaf')) return; point(e.clientX, e.clientY); const it = list[at]; if (it.state === 'ready') { it.point(); it.show.click?.(performance.now()); } });
+  addEventListener('click', (e) => { if (e.target.closest?.('.leaf')) return; touch(e); const it = list[at]; if (it.state === 'ready') { it.point(); it.show.click?.(performance.now()); } });
   addEventListener('keydown', (e) => { const it = list[at]; if (it.state === 'ready') it.show.key?.(e); });
 
   // ---- jumping to another poster is a cut, not a ride through everything in between
   let cut = 0;
-  const jump = (i) => { if (cut || !life.on) return; cut = performance.now() + 170; canvas.style.opacity = 0; scrollTo(0, Math.ceil(topOf(i))); };
+  const jump = (i) => { if (cut || !life.on) return; cut = performance.now() + 170; canvas.style.opacity = 0; to(Math.ceil(topOf(i))); };
   const go = (id) => { const i = posters.findIndex((p) => p.id === id); if (i < 0 || !chain || !life.on) return false; jump(i); history.replaceState(null, '', '#' + id); return true; }, hand = (on) => { if (chain && hand.on !== on) { hand.on = on; canvas.style.cursor = on ? 'pointer' : ''; } };
   addEventListener('hashchange', () => { const i = posters.findIndex((p) => '#' + p.id === location.hash); if (i >= 0) jump(i); });
   document.addEventListener('click', (e) => { const a = e.target.closest?.('a[href^="#"]'); if (a && go(a.hash.slice(1))) { e.preventDefault(); e.stopPropagation(); } }, true);
@@ -387,7 +404,7 @@ async function run(posters, root, life, fall) {
 
   // ---- go. The first poster on screen is loaded straight away, the rest wait their turn
   resize(true);
-  const first = posters.findIndex((p) => '#' + p.id === location.hash); if (first > 0 && scrollY < 2) scrollTo(0, Math.ceil(topOf(first)));
+  const first = posters.findIndex((p) => '#' + p.id === location.hash); if (first > 0 && here() < 2) to(Math.ceil(topOf(first)));
   pos = wanted(); at = section(pos);
   document.querySelectorAll('.flat').forEach((el) => el.classList.toggle('first', el.id === posters[at].id));
   if (query.has('test')) window.poster = {
@@ -395,7 +412,7 @@ async function run(posters, root, life, fall) {
     view: { get p() { return story(at, pos); }, set p(v) { pos = start[at] + v * units[at]; }, get pos() { return pos; }, set pos(v) { pos = v; } },
     get at() { return at; }, get show() { return list[at].show; }, get V() { return list[at].V; }, get U() { return list[at].U; }, get scene() { return list[at].scene; }, get diving() { return diving; },
   };
-  busy = true; await prepare(list[at], true); busy = false; if (!life.on) return;
+  busy = true; await prepare(list[at], true); busy = false; await sign(root); if (!life.on) return;
   if (chain) { flat.u.tMap.value = new Texture(); renderer.setScissor(0, 0, 1, 1); renderer.render(door.s, list[at].camera); renderer.render(flat.s, list[at].camera); }
   if (performance.now() > LATE && 'drawn' in list[at].show) list[at].show.drawn = 1;   // it took so long that the still is already there: carry on from that
   last = performance.now(); liveSince = last; pos = wanted(); frame(last, 0.001); word('scroll');

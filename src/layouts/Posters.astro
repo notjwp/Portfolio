@@ -13,6 +13,7 @@ import '../posters/posters.css';
 import { projects } from '../data/projects';
 import { profileUrls, site } from '../data/site';
 import Leaf from '../components/Leaf.astro';
+import Turn from '../components/Turn.astro';
 import type { Page } from '../posters/pages';
 import { css, stills } from '../posters/stills';
 
@@ -43,10 +44,10 @@ const personSchema = {
 ---
 
 <!doctype html>
-<html lang="en" class="still">
+<html lang="en" class="still" style={`--long:${pages.reduce((sum, p) => sum + p.length, 0) / 100 - 1}`}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
@@ -72,6 +73,20 @@ const personSchema = {
     <script is:inline>
       document.documentElement.classList.add('js');
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.remove('still');
+      // The posters are wide, and on a phone they are only shown wide. A website may not turn a phone, and many
+      // people have locked theirs: so while it is held upright the page itself lies on its side (class "turned").
+      (() => {
+        const root = document.documentElement;
+        const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+        root.classList.toggle('phone', phone);
+        const turn = () => {
+          // in some browsers the keyboard makes the window low: that is not a phone that was turned
+          const typing = root.classList.contains('turned') && document.activeElement?.matches('input, textarea') && !screen.orientation?.type.startsWith('landscape');
+          root.classList.toggle('turned', phone && !root.classList.contains('still') && (innerHeight > innerWidth || typing));
+        };
+        addEventListener('resize', turn);
+        turn();
+      })();
       // The code that moves the posters can get lost on the way: then the page would stand on its first
       // picture for ever. Try once more, and after that be the page that needs no code at all.
       (() => {
@@ -80,7 +95,7 @@ const personSchema = {
         const give = (retry) => {
           if (root.classList.contains('started')) return;
           if (retry && store('1') !== '1') return location.reload();
-          root.classList.remove('js');
+          root.classList.remove('js', 'turned');
           root.classList.add('still');
         };
         addEventListener('error', (e) => { if (e.target.tagName === 'SCRIPT' && e.target.type === 'module') setTimeout(give, 500, true); }, true);
@@ -125,5 +140,6 @@ const personSchema = {
       <slot />
     </main>
     <slot name="after" />
+    <Turn page={pages[0]} />
   </body>
 </html>

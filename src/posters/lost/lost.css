@@ -1,12 +1,11 @@
-#way{--u:calc(min(100vw,160vh)/1920)}
-@supports (height:1lvh){#way{--u:calc(min(100vw,160lvh)/1920)}}
+#way{--u:calc(min(var(--wide),1.6*var(--high))/1920)}
 #way .sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
-#way a{position:fixed;left:calc(50vw + (735 - 960)*var(--u));top:calc(50vh + (1062 - 600)*var(--u));width:calc(450*var(--u));height:calc(66*var(--u));transform-origin:0 0;display:grid;place-items:center;background:#f0b93a;color:#0a0907;font:700 calc(21*var(--u))/1 'Geist Mono',ui-monospace,monospace;text-transform:uppercase;text-decoration:none;white-space:nowrap;transition:background .15s}
-@supports (height:1lvh){#way a{top:calc(50lvh + (1062 - 600)*var(--u))}}
+#way a{position:fixed;left:calc(var(--wide)/2 + (735 - 960)*var(--u));top:calc(var(--high)/2 + (1062 - 600)*var(--u));width:calc(450*var(--u));height:calc(66*var(--u));transform-origin:0 0;display:grid;place-items:center;background:#f0b93a;color:#0a0907;font:700 calc(21*var(--u))/1 'Geist Mono',ui-monospace,monospace;text-transform:uppercase;text-decoration:none;white-space:nowrap;transition:background .15s}
+/* more room for a finger than the button itself has on a phone */
+.phone #way a::after{content:'';position:absolute;inset:-13px}
 #way a:hover{background:#e8e4d9}
 #way a:active{background:#fff}
 #way a:focus-visible{outline:2px solid #e8e4d9;outline-offset:4px}
 @media (max-aspect-ratio:85/100){
-  #way{--u:min(calc(100vh/1200),calc(100vw/555))}
-  #way a{left:calc(50vw + (710 - 960)*var(--u));top:calc(50vh + (962 - 600)*var(--u));width:calc(500*var(--u));height:calc(82*var(--u));font-size:calc(25*var(--u))}
-}
+  html:not(.turned) #way{--u:min(calc(100vh/1200),calc(100vw/555))}
+  html:not(.turned) #way a{left:calc(50vw + (710 - 960)*var(--u));top:calc(50vh + (962 - 600)*var(--u));width:calc(500*var(--u));height:calc(82*var(--u));font-size:calc(25*var(--u))}}

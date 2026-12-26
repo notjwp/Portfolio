@@ -1,16 +1,16 @@
-/* one unit of the poster in pixels. The two boxes are laid out in it, so they are part of the page at any size */
-#desk{--u:calc(min(100vw,160vh)/1920);--bone:#e8e4d9;--gold:#f0b93a;--plate:#131210;color:var(--bone);font:500 calc(21*var(--u))/1.2 Grenze,Georgia,serif;font-variant-numeric:lining-nums}
-@supports (height:1lvh){#desk{--u:calc(min(100vw,160lvh)/1920)}}
+/* one unit of the poster in pixels (--wide and --high: the window, see posters.css). The two boxes are laid out in it, so they are part of the page at any size */
+#desk{--u:calc(min(var(--wide),1.6*var(--high))/1920);--bone:#e8e4d9;--gold:#f0b93a;--plate:#131210;color:var(--bone);font:500 calc(21*var(--u))/1.2 Grenze,Georgia,serif;font-variant-numeric:lining-nums}
+/* on a phone the page keeps clear of the coins, see resize in lib/stage.js */
+.phone:not(.still) #desk{--u:calc(min(var(--wide),1.6*var(--high),(var(--wide)/2 - 39px)*1920/935)/1920)}
 #desk *{box-sizing:border-box;margin:0;padding:0}
 #desk .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#desk .box{will-change:transform,opacity;position:fixed;left:calc(50vw + (var(--x) - 960)*var(--u));top:calc(50vh + (var(--y) - 600)*var(--u));width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));transform-origin:0 0;background:var(--plate);border:max(1px,calc(2*var(--u))) solid var(--bone);box-shadow:0 calc(10*var(--u)) calc(26*var(--u)) rgba(0,0,0,.55)}
-@supports (height:1lvh){#desk .box{top:calc(50lvh + (var(--y) - 600)*var(--u))}}
+#desk .box{will-change:transform,opacity;position:fixed;left:calc(var(--wide)/2 + (var(--x) - 960)*var(--u));top:calc(var(--high)/2 + (var(--y) - 600)*var(--u));width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));transform-origin:0 0;background:var(--plate);border:max(1px,calc(2*var(--u))) solid var(--bone);box-shadow:0 calc(10*var(--u)) calc(26*var(--u)) rgba(0,0,0,.55)}
 html:not(.live):not(.still) #desk .box{opacity:0}
 .still #desk .box{position:absolute}
 @media (min-aspect-ratio:85/100){.still #desk{position:absolute;inset:0}}
 /* with the other pages before it: nothing of this is there until the page is */
 @media (min-aspect-ratio:85/100){.chain:not([data-at=contact]) #desk .box{visibility:hidden!important}}
-.chain:not([data-at=contact]) #desk .sign{visibility:hidden!important}
+.turned.chain:not([data-at=contact]) #desk .box,.chain:not([data-at=contact]) #desk .sign{visibility:hidden!important}
 #desk a{color:inherit;text-decoration:none}
 #desk :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 #desk .btn:focus-visible{outline-color:var(--bone);outline-offset:9px}
@@ -51,21 +51,34 @@ html:not(.live):not(.still) #desk .box{opacity:0}
 .still #desk .sign{display:none}
 /* a phone: the picture first, and the boxes on a sheet of their own that comes up over it. Everything at a size for reading and for fingers */
 @media (max-aspect-ratio:85/100){
-  #desk{--u:1px;position:relative;z-index:2;display:flex;flex-direction:column;gap:22px;padding:26px 18px calc(74px + env(safe-area-inset-bottom));background:#0d0c0b;border-top:2px solid var(--bone);font-size:18px}
-  #desk .box,.still #desk .box{position:static;width:auto;height:auto;box-shadow:none;opacity:1!important;visibility:visible!important;transform:none!important}
-  #desk .write{order:-1;grid-template-columns:1fr!important;gap:20px;padding:20px 18px 18px}
-  #desk .write textarea{min-height:132px;flex:none}
-  #desk input:not([type=checkbox]),#desk textarea{font-size:19px;padding:8px 0 9px}
-  #desk label span{font-size:14px}
-  #desk .foot{flex-direction:column;align-items:stretch;gap:12px}
-  #desk .foot p{font-size:17px;flex:none}
-  #desk .btn{--b:1.05px;width:100%}
-  #desk .reach header{flex-direction:column;align-items:stretch;gap:14px;padding:18px}
-  #desk .mail{font-size:clamp(24px,7.2vw,38px)}
-  #desk li a{flex-wrap:wrap;gap:4px 12px;padding:14px 18px;font-size:16px}
-  #desk li i{display:none}#desk li small{width:100%;font-size:13px}
-  #desk .sign{--v:min(100vw/555,100vh/1200);width:calc(520*var(--v));height:calc(68*var(--v));z-index:-1}
-  @supports (height:1lvh){#desk .sign{--v:min(100vw/555,100lvh/1200)}}
-  #desk .sign b{font-size:calc(52*var(--v))}#desk .sign small{font-size:calc(18.5*var(--v));max-width:calc(270*var(--v))}
-  #desk.past .sign{opacity:0!important;pointer-events:none!important}
-}
+  html:not(.turned) #desk{--u:1px;position:relative;z-index:2;display:flex;flex-direction:column;gap:22px;padding:26px 18px calc(74px + env(safe-area-inset-bottom));background:#0d0c0b;border-top:2px solid var(--bone);font-size:18px}
+  html:not(.turned) #desk .box{position:static;width:auto;height:auto;box-shadow:none;opacity:1!important;visibility:visible!important;transform:none!important}
+  html:not(.turned) #desk .write{order:-1;grid-template-columns:1fr!important;gap:20px;padding:20px 18px 18px}
+  html:not(.turned) #desk .write textarea{min-height:132px;flex:none}
+  html:not(.turned) #desk input:not([type=checkbox]), html:not(.turned) #desk textarea{font-size:19px;padding:8px 0 9px}
+  html:not(.turned) #desk label span{font-size:14px}
+  html:not(.turned) #desk .foot{flex-direction:column;align-items:stretch;gap:12px}
+  html:not(.turned) #desk .foot p{font-size:17px;flex:none}
+  html:not(.turned) #desk .btn{--b:1.05px;width:100%}
+  html:not(.turned) #desk .reach header{flex-direction:column;align-items:stretch;gap:14px;padding:18px}
+  html:not(.turned) #desk .mail{font-size:clamp(24px,7.2vw,38px)}
+  html:not(.turned) #desk li a{flex-wrap:wrap;gap:4px 12px;padding:14px 18px;font-size:16px}
+  html:not(.turned) #desk li i{display:none}html:not(.turned) #desk li small{width:100%;font-size:13px}
+  html:not(.turned) #desk .sign{--v:min(var(--wide)/555,var(--high)/1200);width:calc(520*var(--v));height:calc(68*var(--v));z-index:-1}
+  html:not(.turned) #desk .sign b{font-size:calc(52*var(--v))}html:not(.turned) #desk .sign small{font-size:calc(18.5*var(--v));max-width:calc(270*var(--v))}
+  html:not(.turned) #desk.past .sign{opacity:0!important;pointer-events:none!important}}
+/* Writing on a phone. The keyboard always stands upright, whichever way the page lies, so the form gets up for it and fills what the keyboard leaves free (--seen, see desk.js). Before that one tap anywhere on it opens it */
+.phone:not(.writing,.still) #desk .write>*{pointer-events:none}
+#desk .back{display:none}
+html.writing{overflow:hidden!important}
+.writing #dial{visibility:hidden}
+html.phone.writing #desk .write{--u:1px;position:fixed;z-index:9;left:0;top:0;width:100vw;height:var(--seen,100%);transform:none!important;opacity:1!important;visibility:visible!important;overflow-y:auto;overscroll-behavior:contain;grid-template-columns:1fr;grid-template-rows:none;align-content:start;gap:18px;padding:22px max(20px,(100vw - 620px)/2) 24px;background:var(--plate);box-shadow:none;font-size:18px}
+html.phone.turned.writing #desk .write{transform:translateX(var(--wide)) rotate(90deg)!important}
+.phone.writing #desk .write>*{grid-column:1}
+.phone.writing #desk .write :is(input:not([type=checkbox]),textarea){font-size:19px;padding:8px 0 9px}
+.phone.writing #desk .write textarea{min-height:104px;flex:none}
+.phone.writing #desk .write label span{font-size:14px}
+.phone.writing #desk .foot{display:grid;grid-template-columns:1fr auto;gap:12px}
+.phone.writing #desk .foot p{grid-column:1/-1;font-size:17px}
+.phone.writing #desk .write .btn{--b:1.05px}
+.phone.writing #desk .back{display:inline-grid}

@@ -2,6 +2,20 @@
 * { margin: 0; box-sizing: border-box; }
 html { --ink: #0d0c0b; --bone: #e8e4d9; --accent: #f0b93a; background: var(--ink); color: var(--bone); scrollbar-width: none; overscroll-behavior: none; }
 html::-webkit-scrollbar { display: none; }
+
+/* the window the posters are laid out in */
+html { --wide: 100vw; --high: 100vh; }
+@supports (height: 1lvh) { html { --high: 100lvh; } }
+/* A phone held upright: everything lies on its side, its top at the left edge of the glass, and the long way through the page goes to the right (see resize in lib/stage.js).
+   To a thumb on a phone that is held sideways this is the usual swipe upwards. The bars of the browser stay where they are, so the window is as long as what you see of it. */
+html.turned { --wide: 100vh; --high: 100vw; width: calc(100vw + var(--long) * var(--high)); height: 100%; overflow-x: auto; overflow-y: hidden; }
+@supports (height: 1dvh) { html.turned { --wide: 100dvh; } }
+.turned body { position: fixed; left: 0; top: 0; width: var(--wide); height: var(--high); overflow: hidden; overflow: clip; transform-origin: 0 0; transform: translateY(var(--wide)) rotate(-90deg); }
+.turned main { height: 0 !important; }
+.turned :is(#stage, .flat) { height: 100%; }
+.turned .leaf { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.turned .on-phone { display: none; }
+.turned .flat img { width: auto !important; height: min(var(--high), .625 * var(--wide)) !important; aspect-ratio: 12/5 !important; top: 50% !important; transform: translate(-50%, -50%) !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 #stage, .flat { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; }
