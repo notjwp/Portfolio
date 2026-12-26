@@ -79,10 +79,14 @@ const personSchema = {
         const root = document.documentElement;
         const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
         root.classList.toggle('phone', phone);
+        let before;
+        try { before = localStorage.turn; } catch { /* not allowed: then it is always the first time */ }
         const turn = () => {
           // in some browsers the keyboard makes the window low: that is not a phone that was turned
           const typing = root.classList.contains('turned') && document.activeElement?.matches('input, textarea') && !screen.orientation?.type.startsWith('landscape');
           root.classList.toggle('turned', phone && !root.classList.contains('still') && (innerHeight > innerWidth || typing));
+          // "Turn your phone" is only for the very first time, see Turn.astro
+          if (before || !root.classList.contains('turned')) root.classList.add('seen');
         };
         addEventListener('resize', turn);
         turn();

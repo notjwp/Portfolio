@@ -1,9 +1,10 @@
 ---
 /**
- * "Turn your phone": what a phone that is held upright shows first. The page
- * lies on its side there (class "turned", see Posters.astro), so this stands
- * upright on it, and the phone in the drawing turns the way yours should. It
- * goes by itself: see sign() in src/posters/lib/stage.js.
+ * "Turn your phone": what a phone that is held upright shows the very first
+ * time, for two and a half seconds, and never again. The page lies on its side
+ * there (class "turned", see Posters.astro), so this stands upright on it, and
+ * the phone in the drawing turns the way yours should. Class "seen": it is
+ * over, or was never needed.
  */
 import { copy } from '../data/copy';
 import type { Page } from '../posters/pages';
@@ -17,6 +18,18 @@ const pictures = import.meta.glob<string>('../posters/*/textures/small/wide.avif
   <svg viewBox="-100 -100 200 200"><circle r="98" /><circle class="bold" r="93" /><circle class="ticks" r="87" pathLength="360" /></svg>
   <p><b>{copy.turn.title}</b>{copy.turn.sub}</p>
 </div>
+
+<script is:inline>
+  if (!document.documentElement.classList.contains('seen')) {
+    const over = () => document.documentElement.classList.add('seen');
+    // counted from the moment it is on the screen
+    requestAnimationFrame(() => {
+      try { localStorage.turn = 'seen'; } catch { /* not allowed */ }
+      setTimeout(over, 2400);
+    });
+    document.getElementById('turn').addEventListener('click', (e) => { e.stopPropagation(); over(); });
+  }
+</script>
 
 <style is:global>
   #turn { display: none; }

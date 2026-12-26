@@ -7,7 +7,7 @@ import {
 import { buildTours } from './tour.js';
 import { file } from './art.js';
 
-const FOV = 30, LATE = 6000, READ = 2900;   // LATE: when the still comes up if the scene is not there yet, see posters.css   READ: how long "Turn your phone" stands there at least
+const FOV = 30, LATE = 6000;   // LATE: when the still comes up if the scene is not there yet, see posters.css
 export const TAN = Math.tan((FOV * Math.PI) / 360), RAD = Math.PI / 180;
 export const ease = (dt, rate) => 1 - Math.exp(-dt * rate);
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -84,17 +84,6 @@ export function stage(posters) {
   };
   run(posters, root, life, fall).catch(fall);
 }
-
-// "Turn your phone" (Turn.astro), for a phone that is held upright. It stands there while the first poster is loading, and long enough to be read; a tap takes it away.
-// Someone who goes on swiping up and down an upright phone gets it once more: the page lies on its side, so that way it does not move
-const sign = async (root) => {
-  const n = document.getElementById('turn'); if (!n) return; const seen = (on) => root.classList.toggle('seen', on); let from = null, again;
-  n.addEventListener('click', (e) => { e.stopPropagation(); clearTimeout(again); seen(true); });
-  addEventListener('touchstart', (e) => { from = e.touches.length === 1 && !root.classList.contains('writing') ? e.touches[0] : null; }, { passive: true });
-  addEventListener('touchend', (e) => { const t = e.changedTouches[0]; if (from && root.classList.contains('turned') && Math.abs(t.clientY - from.clientY) > 70 && Math.abs(t.clientY - from.clientY) > 2.5 * Math.abs(t.clientX - from.clientX)) { seen(false); clearTimeout(again); again = setTimeout(seen, 2600, true); } from = null; }, { passive: true });
-  while (root.classList.contains('turned') && !root.classList.contains('seen') && performance.now() < READ) await wait(60);
-  seen(true);
-};
 
 async function run(posters, root, life, fall) {
   const canvas = document.getElementById('stage'), main = document.querySelector('main');
@@ -412,7 +401,7 @@ async function run(posters, root, life, fall) {
     view: { get p() { return story(at, pos); }, set p(v) { pos = start[at] + v * units[at]; }, get pos() { return pos; }, set pos(v) { pos = v; } },
     get at() { return at; }, get show() { return list[at].show; }, get V() { return list[at].V; }, get U() { return list[at].U; }, get scene() { return list[at].scene; }, get diving() { return diving; },
   };
-  busy = true; await prepare(list[at], true); busy = false; await sign(root); if (!life.on) return;
+  busy = true; await prepare(list[at], true); busy = false; while (root.classList.contains('turned') && !root.classList.contains('seen')) await wait(60); if (!life.on) return;   // the first poster begins when "Turn your phone" is gone, see Turn.astro
   if (chain) { flat.u.tMap.value = new Texture(); renderer.setScissor(0, 0, 1, 1); renderer.render(door.s, list[at].camera); renderer.render(flat.s, list[at].camera); }
   if (performance.now() > LATE && 'drawn' in list[at].show) list[at].show.drawn = 1;   // it took so long that the still is already there: carry on from that
   last = performance.now(); liveSince = last; pos = wanted(); frame(last, 0.001); word('scroll');

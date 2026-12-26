@@ -30,7 +30,7 @@ public/            icons, og.jpg, resume.pdf
 
 **Changing words.** The words printed on the posters are part of the pictures and are not in this repo as text. The text for search engines and screen readers, the form and the links come from `src/data/`.
 
-**Phones.** They only get the wide posters. While a phone is held upright the page lies on its side (class `turned`: `layouts/Posters.astro`, `posters/posters.css`, `resize` in `posters/lib/stage.js`), after a short "Turn your phone" (`components/Turn.astro`). The coins of the menu wait on the right edge there, and the contact form gets up for the keyboard.
+**Phones.** They only get the wide posters. While a phone is held upright the page lies on its side (class `turned`: `layouts/Posters.astro`, `posters/posters.css`, `resize` in `posters/lib/stage.js`), after a short "Turn your phone" the very first time (`components/Turn.astro`). The coins of the menu wait on the right edge there, and the contact form gets up for the keyboard.
 
 **Tall windows** (tablets, narrow windows, and phones without motion or 3D). A tall window shows only the figure of a poster, and its text comes up over it as a sheet of paper (`components/Leaf.astro`, words in `posters/leaf/text.ts`). `PHONE` in each `story.js` says how long each part takes to scroll.
 
