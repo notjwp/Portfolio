@@ -14,7 +14,7 @@ export const site = {
   contactFormKey: '',
 
   /** Keep in sync with `site` in astro.config.mjs. */
-  url: 'https://notjxvn.com',
+  url: 'https://notjxvn.vercel.app',
 
   resume: { label: 'Resume', href: '/resume' },
 };

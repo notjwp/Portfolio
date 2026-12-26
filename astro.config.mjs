@@ -4,7 +4,7 @@ import { defineConfig } from 'astro/config';
 // https://astro.build/config
 export default defineConfig({
   // Used for the canonical address and the link picture. Keep in sync with src/data/site.ts.
-  site: 'https://notjxvn.com',
+  site: 'https://notjxvn.vercel.app',
 
   // The floating toolbar overlays the composition and lands in every design
   // screenshot. Astro still reports build and runtime errors without it.

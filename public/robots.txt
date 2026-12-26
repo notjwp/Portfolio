@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://notjxvn.com/sitemap.xml
+Sitemap: https://notjxvn.vercel.app/sitemap.xml
