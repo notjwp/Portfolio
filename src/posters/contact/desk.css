@@ -73,7 +73,7 @@ html:not(.live):not(.still) #desk .box{opacity:0}
 html.writing{overflow:hidden!important}
 .writing #dial{visibility:hidden}
 html.phone.writing #desk .write{--u:1px;position:fixed;z-index:9;left:0;top:0;width:100vw;height:var(--seen,100%);transform:none!important;opacity:1!important;visibility:visible!important;overflow-y:auto;overscroll-behavior:contain;grid-template-columns:1fr;grid-template-rows:none;align-content:start;gap:18px;padding:22px max(20px,(100vw - 620px)/2) 24px;background:var(--plate);box-shadow:none;font-size:18px}
-html.phone.turned.writing #desk .write{transform:translateX(var(--wide)) rotate(90deg)!important}
+html.phone.turned.writing #desk .write{transform:translateY(var(--high)) rotate(-90deg)!important}
 .phone.writing #desk .write>*{grid-column:1}
 .phone.writing #desk .write :is(input:not([type=checkbox]),textarea){font-size:19px;padding:8px 0 9px}
 .phone.writing #desk .write textarea{min-height:104px;flex:none}

@@ -90,7 +90,7 @@ html:not(.live, .still) #cue { opacity: 1; transition-delay: .7s; }
 /* A phone shows the posters wide, whichever way it is held (class "turned", see Posters.astro). Then there is paper to spare at the right and none at the bottom, so the coins
    wait on the right edge, clear of what is printed. To open the ring the menu rolls down to its middle */
 .phone:not(.still) #dial { --edge: env(safe-area-inset-right, 0px); --R: clamp(34px, calc((var(--wide) - 1.6 * var(--high)) / 2 + .013 * var(--wide) - 2px), 42px); --r: calc(.48 * var(--high)); --coin: calc(var(--r) * .27); --up: calc(var(--r) * .2); --right: calc(var(--wide) / 2 - var(--edge)); --mid: calc(var(--low) - var(--high) / 2); }
-.phone.turned:not(.still) #dial { --edge: 0px; --low: 0px; }
+.phone.turned:not(.still) #dial { --edge: env(safe-area-inset-bottom, 0px); --low: 0px; }
 .phone:not(.still) .name { font-size: 14px; top: calc(100% + 2px); }
 .phone:not(.still) .where { bottom: calc(var(--R) + var(--low) + 8px); }
 .phone:not(.still) #menu { transition: transform .42s cubic-bezier(.3, .7, .2, 1); }

@@ -6,11 +6,13 @@ html::-webkit-scrollbar { display: none; }
 /* the window the posters are laid out in */
 html { --wide: 100vw; --high: 100vh; }
 @supports (height: 1lvh) { html { --high: 100lvh; } }
-/* A phone held upright: everything lies on its side, its top at the left edge of the glass, and the long way through the page goes to the right (see resize in lib/stage.js).
-   To a thumb on a phone that is held sideways this is the usual swipe upwards. The bars of the browser stay where they are, so the window is as long as what you see of it. */
-html.turned { --wide: 100vh; --high: 100vw; width: calc(100vw + var(--long) * var(--high)); height: 100%; overflow-x: auto; overflow-y: hidden; }
+/* A phone held upright: everything lies on its side, so that you turn the phone to the left. Its top is at the right edge of the glass, and the long way through the page goes to the left:
+   the page scrolls like one in Hebrew, from 0 downwards (see resize in lib/stage.js). To a thumb on a phone that is held sideways this is the usual swipe upwards. The bars of the
+   browser stay where they are, so the window is as long as what you see of it. */
+html.turned { --wide: 100vh; --high: 100vw; width: calc(100vw + var(--long) * var(--high)); height: 100%; direction: rtl; overflow-x: auto; overflow-y: hidden; }
 @supports (height: 1dvh) { html.turned { --wide: 100dvh; } }
-.turned body { position: fixed; left: 0; top: 0; width: var(--wide); height: var(--high); overflow: hidden; overflow: clip; transform-origin: 0 0; transform: translateY(var(--wide)) rotate(-90deg); }
+.turned body { position: fixed; left: 0; top: 0; width: var(--wide); height: var(--high); overflow: hidden; overflow: clip; transform-origin: 0 0; transform: translateX(var(--high)) rotate(90deg); direction: rtl; } /* the browser takes the direction of the scroll from here */
+.turned body > * { direction: ltr; }
 .turned main { height: 0 !important; }
 .turned :is(#stage, .flat) { height: 100%; }
 .turned .leaf { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }

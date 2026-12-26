@@ -127,8 +127,8 @@ async function run(posters, root, life, fall) {
     });
     main.style.height = `${Math.round(y + H)}px`;
   };
-  // the page lies on its side on a phone that is held upright (class "turned", see Posters.astro and posters.css): then the way through it goes from left to right
-  let lying = false; const here = () => (lying ? scrollX : scrollY), to = (y) => (lying ? scrollTo(y, 0) : scrollTo(0, y));
+  // the page lies on its side on a phone that is held upright (class "turned", see Posters.astro and posters.css): then the way through it goes from right to left, and scrollX counts down from 0
+  let lying = false; const here = () => (lying ? -scrollX : scrollY), to = (y) => (lying ? scrollTo(-y, 0) : scrollTo(0, y));
   const unit = () => (lying ? H : main.offsetHeight / (total + 1));
   const wanted = () => { if (!path) return clamp(here() / unit(), 0, total); const y = scrollY; let i = 0; while (i < path.length - 2 && y > path[i + 1][0]) i++; const [a, u] = path[i], [b, v] = path[i + 1]; return b > a ? mix(u, v, clamp((y - a) / (b - a))) : v; };
   // where to scroll to for this point of that story
@@ -324,7 +324,7 @@ async function run(posters, root, life, fall) {
   // ---- pointer and keys
   let at = 0, diving = false, moved = -1e9, pos = 0;
   const point = (x, y) => { ptr.tx = (x / W) * 2 - 1; ptr.ty = 1 - (y / H) * 2; ptr.at = performance.now(); ptr.on = true; };
-  const touch = (e) => (lying ? point(W - e.clientY, e.clientX) : point(e.clientX, e.clientY));
+  const touch = (e) => (lying ? point(e.clientY, H - e.clientX) : point(e.clientX, e.clientY));
   addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') touch(e); }, { passive: true });
   if (!small) for (const n of ['touchstart', 'touchmove']) addEventListener(n, (e) => { const t = e.touches[0]; if (t) point(t.clientX, t.clientY); }, { passive: true });
   addEventListener('touchend', () => { ptr.on = false; }, { passive: true });

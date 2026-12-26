@@ -104,7 +104,7 @@ console.log('phone held upright: the page lies on its side');
   await page.waitForTimeout(900);
   await page.tap('#ways a[href="#sentinel"]');
   await page.waitForTimeout(3000);
-  check((await look()).at === 'sentinel' && (await page.evaluate(() => scrollX > 0 && scrollY === 0)), 'the way through goes along the phone');
+  check((await look()).at === 'sentinel' && (await page.evaluate(() => scrollX < 0 && scrollY === 0)), 'the way through goes along the phone');
   await page.setViewportSize({ width: 844, height: 390 });
   await page.waitForTimeout(1500);
   const side = await look();
