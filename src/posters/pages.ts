@@ -40,7 +40,7 @@ const all: Page[] = [
   {
     id: 'chatbot',
     name: 'Chatbot',
-    alt: 'Poster for a multilingual document chatbot: three-faced Hermes under a halo of letters from many scripts holds a scroll with the word source in several languages and the note and many more, beside a library and a question answered with its page number.',
+    alt: 'Poster for a multilingual document chatbot: three-faced Hermes under a halo of letters from many scripts holds a scroll with the word source in several languages, beside a library and a question answered with its page number.',
     length: 940,
     paper: '#2e2c2b',
     accent: '#8ea9ff',

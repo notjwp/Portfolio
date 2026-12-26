@@ -9,7 +9,7 @@ import { DESK } from '../lib/leaf.js';
 
 const NODES = [[352.5, 151.4], [431.9, 111], [520, 97], [608.1, 111], [687.5, 151.4], [780.4, 266.1], [804.3, 362.1]];
 // the words on the scroll, top to bottom, and the script each one belongs to
-const ROWS = [617, 656, 695.1, 734.73, 775, 813, 852.5], SCRIPT = [5, 1, 6, 0, 2, 3, 4], REST = 2, MID = [1342, 492];
+const ROWS = [617, 658.5, 700.6, 742.73, 786, 826.5, 868.5], SCRIPT = [5, 1, 6, 0, 2, 3, 4], REST = 2, MID = [1342, 492];
 
 function build(ctx) {
   const { U, T, raw, sheet, layer, table, mouse, hit, small } = ctx, n0 = () => ({ value: 0 });
