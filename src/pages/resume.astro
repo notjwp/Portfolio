@@ -1,15 +1,14 @@
 ---
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import '@fontsource/geist-mono/500.css';
-import '@fontsource/geist-mono/700.css';
-import '../styles/site.css';
+import '@fontsource/geist-mono/latin-500.css';
+import '@fontsource/geist-mono/latin-700.css';
+import '@fontsource/grenze/latin-600.css';
 import { site } from '../data/site';
 
 /**
- * Deliberately does NOT use Site.astro. A PDF viewer has no business running
- * the loader, the cursor or the status card — it should open instantly and
- * get out of the way.
+ * No posters and no engine here: someone who opens the resume wants the PDF,
+ * at once.
  *
  * "The PDF is missing" and "your browser will not render a PDF inline" are
  * different problems with different copy, so the file's presence is resolved
@@ -22,154 +21,133 @@ const title = `Resume — ${site.name}`;
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={`Resume for ${site.name}, ${site.role}.`} />
     <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0d0c0b" />
     <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
-    <script is:inline>
-      try {
-        const t = localStorage.getItem('theme');
-        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
-      } catch {}
-    </script>
   </head>
 
   <body>
-    <a class="skip-link" href="#viewer">Skip to document</a>
+    <header>
+      <a class="back" href="/">{site.name}</a>
+      <h1>Resume</h1>
+      {hasPdf && <a class="get" href={PDF} download>Download PDF</a>}
+    </header>
 
-    <div class="page">
-      <header class="bar mono">
-        <h1 class="sr-only">{title}</h1>
-        <a class="back" href="/">← {site.name}</a>
-        <span class="mid" aria-hidden="true">Resume</span>
-        {
-          hasPdf ? (
-            <a class="btn" href={PDF} download>
-              <span class="btn__track">
-                <span class="btn__label">Download PDF</span>
-                <span class="btn__label" aria-hidden="true">Download PDF ↓</span>
-              </span>
-            </a>
-          ) : (
-            <span class="muted">Not available</span>
-          )
-        }
-      </header>
-
-      <main class="viewer" id="viewer">
-        {
-          hasPdf ? (
-            <object data={PDF} type="application/pdf" aria-label={title}>
-              <div class="fallback">
-                <p class="mono strong">This browser cannot display the PDF inline.</p>
-                <p class="note">Open it directly instead.</p>
-                <a class="btn" href={PDF} download>
-                  <span class="btn__track">
-                    <span class="btn__label">Download PDF</span>
-                    <span class="btn__label" aria-hidden="true">Download PDF ↓</span>
-                  </span>
-                </a>
-              </div>
-            </object>
-          ) : (
+    <main>
+      {
+        hasPdf ? (
+          <object data={PDF} type="application/pdf" aria-label={title}>
             <div class="fallback">
-              <p class="mono strong">resume.pdf not found</p>
-              <p class="note">
-                Add the file at <code>public/resume.pdf</code> and rebuild. This page picks it up
-                automatically.
-              </p>
-              <a class="btn" href="/">
-                <span class="btn__track">
-                  <span class="btn__label">Back to the site</span>
-                  <span class="btn__label" aria-hidden="true">
-                    ← Back to the site
-                  </span>
-                </span>
-              </a>
+              <p>This browser cannot display the PDF inline.</p>
+              <a class="get" href={PDF} download>Download PDF</a>
             </div>
-          )
-        }
-      </main>
-    </div>
+          </object>
+        ) : (
+          <div class="fallback">
+            <p>resume.pdf not found</p>
+            <p>
+              Add the file at <code>public/resume.pdf</code> and rebuild. This page picks it up automatically.
+            </p>
+          </div>
+        )
+      }
+    </main>
   </body>
 </html>
 
 <style>
-  .page {
+  * {
+    margin: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    --bone: #e8e4d9;
+    --gold: #f0b93a;
     display: flex;
     flex-direction: column;
     height: 100dvh;
-    padding: 16px var(--pad) var(--pad);
-    gap: 16px;
+    padding: 0 clamp(12px, 2vw, 28px) clamp(12px, 2vw, 28px);
+    background: #0d0c0b;
+    color: var(--bone);
+    font: 500 14px/1.5 'Geist Mono', ui-monospace, monospace;
   }
 
-  .bar {
+  header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
-    min-height: 48px;
-    font-size: 13px;
-    font-weight: 700;
-    text-transform: uppercase;
+    gap: 20px;
+    min-height: 72px;
+  }
+
+  h1 {
+    font: inherit;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
   }
 
   .back {
-    padding-block: 12px;
+    padding-block: 10px;
+    font: 600 26px/1 Grenze, Georgia, serif;
   }
 
   .back:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    color: var(--gold);
   }
 
-  .mid,
-  .muted {
-    color: var(--fg-2);
+  .get {
+    padding: 12px 16px;
+    background: var(--gold);
+    color: #0a0907;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
   }
 
-  .viewer {
+  .get:hover {
+    background: var(--bone);
+  }
+
+  a:focus-visible {
+    outline: 2px solid var(--bone);
+    outline-offset: 3px;
+  }
+
+  main {
     flex: 1;
     min-height: 0;
-    border: 1px dashed var(--rule);
+    border: 2px solid var(--bone);
   }
 
   object {
+    display: block;
     width: 100%;
     height: 100%;
-    display: block;
   }
 
   .fallback {
-    height: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 16px;
-    padding: 32px;
+    gap: 18px;
+    height: 100%;
+    padding: 28px;
     text-align: center;
   }
 
-  .strong {
-    font-weight: 700;
-  }
-
-  .note {
-    color: var(--fg-2);
-    max-width: 46ch;
-  }
-
-  code {
-    font-family: var(--f-mono);
-  }
-
   @media (max-width: 560px) {
-    .mid {
+    h1 {
       display: none;
     }
   }
