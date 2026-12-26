@@ -1,43 +1,39 @@
-# Astro Starter Kit: Minimal
+# Portfolio of Jeevan W Prakash
 
-```sh
-npm create astro@latest -- --template minimal
+One page of six posters that turn into each other as you scroll: About, the four projects and Contact. Plus a 404 poster and the resume. Astro builds the page, three.js draws the posters. It is a static site, there is no server.
+
+## Commands
+
+| Command | What it does |
+| :-- | :-- |
+| `npx astro dev --background` | Starts the site at `localhost:4321` (`astro dev stop`, `astro dev logs`) |
+| `npm run build` | Builds into `dist/` |
+| `npm run typecheck` / `npm test` | Checks types, and that no picture or project is missing |
+| `npm run a11y` | Accessibility audit of the running site |
+| `npm run shot -- resume 1440` | Screenshots of the running site into `.shots/` |
+| `npm run og` | Photographs the first page to `public/og.jpg`, the picture shown with a link |
+
+## Where things are
+
+```
+src/data/          facts and words: name, links, projects, form texts
+src/pages/         index (the posters), 404, resume, sitemap
+src/layouts/       the page around the posters
+src/components/    Dial.astro, the menu: a coin at the bottom edge that opens a ring
+src/posters/
+  pages.ts         the posters in order: names, colours, length of the scroll
+  posters.css      the page's styling; stills.ts writes the part that depends on pages.ts
+  lib/stage.js     the engine: scroll, loading, handing over from poster to poster
+  <poster>/        main.js (what it draws), shaders.js, story.js (what happens when), textures/
+public/            icons, og.jpg, resume.pdf
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+**Changing words.** The words printed on the posters are part of the pictures and are not in this repo as text. The text for search engines and screen readers, the form and the links come from `src/data/`.
 
-## 🚀 Project Structure
+**Pictures.** Each poster has full pictures in `textures/`, lighter ones for phones in `textures/small/` and stills for old browsers in `textures/old/`. They are made in a separate workshop folder, not here: `python -I tools/web.py <workshop> <this repo>/src/posters [poster …]`.
 
-Inside of your Astro project, you'll see the following folders and files:
+**No motion.** With reduced motion, without WebGL or without JavaScript, the page is a stack of still posters with working links and form.
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+**Contact form.** It opens Gmail with the message filled in. With a Web3Forms key in `src/data/site.ts` (`contactFormKey`) it sends by itself.
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+**Old addresses** such as `/work/noesis` lead to the right poster (`redirects` in `astro.config.mjs`).
