@@ -1,16 +1,42 @@
 ---
-import Bridge from '../components/home/Bridge.astro';
-import Hero from '../components/home/Hero.astro';
-import PlotTwist from '../components/home/PlotTwist.astro';
-import Showcase from '../components/home/Showcase.astro';
-import Steps from '../components/home/Steps.astro';
-import Site from '../layouts/Site.astro';
+import Dial from '../components/Dial.astro';
+import { projects } from '../data/projects';
+import { site } from '../data/site';
+import Posters from '../layouts/Posters.astro';
+import { markup } from '../posters/contact/markup.js';
+import { pages } from '../posters/pages';
 ---
 
-<Site>
-  <Hero />
-  <Showcase />
-  <PlotTwist />
-  <Bridge />
-  <Steps />
-</Site>
+<Posters title={site.name} description={`${site.tagline} ${site.bio}`} pages={pages}>
+  <Dial slot="before" pages={pages} />
+  <section slot="contact" id="desk" aria-label="Contact" set:html={markup} />
+
+  {/* What is printed on the posters, as text: for search engines and screen readers. */}
+  <div class="sr">
+    <h1>{site.name}</h1>
+    <p>{site.role}. {site.tagline} {site.bio}</p>
+    {
+      projects.map((p) => (
+        <section>
+          <h2>{p.title}</h2>
+          <p>{p.kicker}</p>
+          <p>{p.narrative}</p>
+          <p>Built with {p.stack.join(', ')}.</p>
+        </section>
+      ))
+    }
+  </div>
+</Posters>
+
+<script>
+  import { stage } from '../posters/lib/stage.js';
+  import about from '../posters/about/main.js';
+  import chatbot from '../posters/chatbot/main.js';
+  import sentinel from '../posters/sentinel/main.js';
+  import keyboard from '../posters/keyboard/main.js';
+  import noesis from '../posters/noesis/main.js';
+  import contact from '../posters/contact/main.js';
+
+  const posters = Object.entries({ about, chatbot, sentinel, keyboard, noesis, contact });
+  stage(posters.map(([id, it]) => ({ id, length: Number(document.getElementById(id)!.dataset.length), own: id === 'about' || id === 'contact', ...it })));
+</script>
