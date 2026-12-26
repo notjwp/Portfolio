@@ -1,0 +1,111 @@
+---
+/**
+ * The page around the posters: head, stills, canvas. It arrives in its still
+ * form, which needs no code. The small script in the head takes that off
+ * again when there may be motion, and the engine (src/posters/lib/stage.js)
+ * takes over from there.
+ */
+import '@fontsource/geist-mono/latin-500.css';
+import '@fontsource/geist-mono/latin-700.css';
+import '@fontsource/grenze/latin-500.css';
+import '@fontsource/grenze/latin-600.css';
+import '../posters/posters.css';
+import { projects } from '../data/projects';
+import { profileUrls, site } from '../data/site';
+import type { Page } from '../posters/pages';
+import { css, stills } from '../posters/stills';
+
+interface Props {
+  title: string;
+  description: string;
+  pages: Page[];
+  noindex?: boolean;
+}
+
+const { title, description, pages, noindex = false } = Astro.props;
+
+const origin = Astro.site ?? new URL(site.url);
+const canonical = new URL(Astro.url.pathname, origin).href;
+const ogImage = new URL('/og.jpg', origin).href;
+const linksOf = (page: Page) => projects.find((p) => p.slug === page.project)?.links ?? [];
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: site.role,
+  description: site.bio,
+  email: site.email,
+  url: origin.href,
+  sameAs: profileUrls,
+};
+---
+
+<!doctype html>
+<html lang="en" class="still">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <!-- Bump ?v= whenever the icon changes: browsers cache tab icons by URL
+         and almost never refetch them on their own. -->
+    <link rel="icon" href="/favicon.ico?v=2" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+    <meta name="theme-color" content="#0d0c0b" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.name} — ${site.role}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(personSchema)} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.remove('still');
+    </script>
+    <style is:inline set:html={pages.map(css).join('')} />
+  </head>
+  <body>
+    <slot name="before" />
+    <main style={`height:${pages.reduce((sum, p) => sum + p.length, 0)}vh`}>
+      {
+        pages.map((page, i) => {
+          const pic = stills(page);
+          return (
+            <div class:list={['flat', { first: i === 0 }]} id={page.id} data-length={page.length}>
+              <picture style="display:contents">
+                {pic.tall && <source media="(max-aspect-ratio:85/100)" type="image/avif" srcset={pic.tall} />}
+                {pic.tall && <source media="(max-aspect-ratio:85/100)" srcset={pic.oldTall} />}
+                <source type="image/avif" srcset={pic.wide} />
+                <img src={pic.oldWide} alt={page.alt} decoding="async" loading={i ? 'lazy' : 'eager'} fetchpriority={i ? undefined : 'low'} />
+              </picture>
+              {linksOf(page).length > 0 && (
+                <p class="links">
+                  {linksOf(page).map((l) => (
+                    <a href={l.href} target="_blank" rel="noopener">
+                      {l.label}
+                      <span class="sr"> {page.name}</span>
+                    </a>
+                  ))}
+                </p>
+              )}
+              {page.id === 'contact' && <slot name="contact" />}
+            </div>
+          );
+        })
+      }
+      <canvas id="stage" role="img" aria-label=""></canvas>
+      <slot />
+    </main>
+    <slot name="after" />
+  </body>
+</html>
