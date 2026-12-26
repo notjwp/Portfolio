@@ -1,0 +1,142 @@
+---
+/**
+ * The menu: a coin that looks over the bottom edge of the sheet, with a dot
+ * for every poster. It opens a half ring, the one from the About poster, and
+ * a coin for every place rolls along it. On a project the two smaller coins
+ * next to it lead to the code and to the running thing.
+ */
+import '@fontsource/manufacturing-consent/latin-400.css';
+import './dial.css';
+import marks from './marks.webp?url';
+import grain from '../posters/shared/textures/grain.png?url';
+import { projects } from '../data/projects';
+import { site } from '../data/site';
+import type { Page } from '../posters/pages';
+
+const { pages } = Astro.props as { pages: Page[] };
+const projectOf = (page: Page) => projects.find((p) => p.slug === page.project);
+
+/* `title` and `line` stand in the middle of the ring. The title is set in Old English, where a word in capitals cannot be read. */
+const readable = (s: string) => (s === s.toUpperCase() ? s[0] + s.slice(1).toLowerCase() : s);
+const coins = [
+  ...pages.map((p) => {
+    const project = projectOf(p);
+    const own = p.id === 'about' ? [site.name, site.role] : ['Say hello', site.email];
+    const [title, line] = project ? [project.title, project.kicker] : own;
+    return { href: `#${p.id}`, name: p.name, title: readable(title), line, out: false };
+  }),
+  { href: site.resume.href, name: site.resume.label, title: site.resume.label, line: 'One page, PDF', out: true },
+];
+const LINKS: Record<string, string> = { GitHub: 'Code' };
+---
+
+<nav id="dial" aria-label="Main" style={`--marks:url(${marks});--grain:url(${grain});--count:${coins.length}`}>
+  <button id="menu" type="button" aria-expanded="false" aria-controls="ways">
+    <svg viewBox="-50 -50 100 100" aria-hidden="true">
+      <circle r="49" /><circle class="rim" r="47" />
+      {pages.map((p, i) => <circle class="dot" data-for={p.id} r="2.6" cy="-37" transform={`rotate(${(i - (pages.length - 1) / 2) * 25})`} />)}
+    </svg>
+    <span data-word>Menu</span>
+  </button>
+  {
+    pages.map((p) => {
+      const links = projectOf(p)?.links ?? [];
+      return links.map((l, i) => (
+        <a class:list={['side', { left: i % 2 }]} data-for={p.id} href={l.href} target="_blank" rel="noopener">
+          <span>
+            {LINKS[l.label] ?? l.label}
+            <span class="sr"> of {projectOf(p)!.title}</span>
+          </span>
+        </a>
+      ));
+    })
+  }
+  <div class="disc" aria-hidden="true">
+    <svg viewBox="-100 -100 200 200">
+      <circle r="99.3" /><circle r="96.2" class="bold" /><circle class="ticks" r="90.8" pathLength="360" /><circle class="ticks long" r="89.6" pathLength="360" />
+      <circle r="51" class="inner" />
+    </svg>
+  </div>
+  <p class="where" aria-hidden="true"><b></b><small></small></p>
+  <ul id="ways">
+    {
+      coins.map((c, i) => (
+        <li style={`--i:${i}`}>
+          <a href={c.href} data-title={c.title} data-line={c.line} {...(c.out && { target: '_blank', rel: 'noopener' })}>
+            <i class="coin" />
+            <span class="name">{c.name}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <span id="cue" aria-hidden="true">loading</span>
+</nav>
+
+<script>
+  const dial = document.getElementById('dial')!;
+  const menu = document.getElementById('menu')!;
+  const ways = [...dial.querySelectorAll<HTMLAnchorElement>('#ways a')];
+  const where = dial.querySelector('.where')!;
+  let here = ways[0];
+  const isOpen = () => dial.classList.contains('open');
+  const open = (on: boolean) => {
+    if (on === isOpen()) return;
+    dial.classList.toggle('open', on);
+    menu.setAttribute('aria-expanded', String(on));
+    menu.querySelector('[data-word]')!.textContent = on ? 'Close' : 'Menu';
+    if (on) say(here);
+  };
+  // the middle of the ring names the coin you point at, otherwise the place you are at
+  const say = (a: HTMLAnchorElement) => {
+    where.firstElementChild!.textContent = a.dataset.title!;
+    where.lastElementChild!.textContent = a.dataset.line!;
+  };
+  for (const a of ways) {
+    for (const on of ['pointerenter', 'focus']) a.addEventListener(on, () => say(a));
+    for (const off of ['pointerleave', 'blur']) a.addEventListener(off, () => say(here));
+  }
+
+  // the engine says which poster is on screen
+  document.documentElement.addEventListener('poster', (e) => {
+    const id = (e as CustomEvent<string>).detail;
+    for (const a of ways) {
+      if (a.hash !== `#${id}`) a.removeAttribute('aria-current');
+      else {
+        a.setAttribute('aria-current', 'true');
+        here = a;
+      }
+    }
+    for (const dot of dial.querySelectorAll<SVGElement>('.dot')) dot.classList.toggle('on', dot.dataset.for === id);
+    say(here);
+  });
+
+  document.documentElement.addEventListener('poster', () => setTimeout(() => dial.classList.add('warm'), 2500), { once: true });
+
+  menu.addEventListener('click', () => open(!isOpen()));
+  // a click next to the open ring only closes it. Capture: the poster listens too
+  addEventListener('click', (e) => {
+    if (!isOpen() || (e.target as Element).closest?.('#dial')) return;
+    e.stopPropagation();
+    e.preventDefault();
+    open(false);
+  }, true);
+  // and a click on the ring is not a click on the poster behind it
+  dial.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('#ways a')) open(false);
+    e.stopPropagation();
+  });
+  document.addEventListener('click', (e) => {
+    if ((e.target as Element).closest?.('#ways a')) open(false);
+  }, true);
+  let from = 0;
+  addEventListener('scroll', () => {
+    if (!isOpen()) from = scrollY;
+    else if (Math.abs(scrollY - from) > 60) open(false);
+  }, { passive: true });
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !isOpen()) return;
+    open(false);
+    menu.focus();
+  });
+</script>

@@ -1,0 +1,95 @@
+/* The menu, see Dial.astro. Everything hangs on one point: the middle of the bottom edge. */
+#dial { --R: clamp(34px, 4.6vh, 64px); --r: min(33vh, 38vw, 400px); --coin: calc(var(--r) * .265); --up: calc(var(--r) * .14); --step: 26deg; --low: env(safe-area-inset-bottom, 0px); position: fixed; z-index: 4; left: 50%; bottom: 0; width: 0; height: 0; font: 500 clamp(10.5px, 1.25vh, 16px)/1 'Geist Mono', ui-monospace, monospace; -webkit-tap-highlight-color: transparent; }
+#dial a { color: var(--bone); text-decoration: none; }
+
+/* the coin on the edge, half of it below. The dots are the posters, the lit one is where you are */
+#menu, .side { position: absolute; z-index: 2; border-radius: 50%; transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
+#menu { left: calc(-1 * var(--R)); bottom: calc(var(--low) - var(--R)); width: calc(2 * var(--R)); height: calc(2 * var(--R)); padding: 0; appearance: none; border: 0; background: none; color: var(--bone); font: inherit; cursor: pointer; }
+#menu svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--ink); overflow: visible; }
+#menu .rim { fill: none; stroke: var(--bone); stroke-width: 1.6; }
+#menu .dot { fill: rgb(232 228 217 / .5); transition: fill .3s; }
+#menu .dot.on { fill: var(--accent); r: 4.4px; }
+#menu span { position: absolute; left: 0; right: 0; bottom: calc(50% + var(--R) * .19); text-align: center; }
+
+/* the project's own links */
+.side { --S: calc(var(--R) * .74); display: none; left: calc(var(--R) + 6px); bottom: calc(var(--low) - var(--S)); width: calc(2 * var(--S)); height: calc(2 * var(--S)); background: var(--accent); box-shadow: inset 0 0 0 2.5px var(--accent), inset 0 0 0 4px #0a0907; }
+.side.left { left: auto; right: calc(var(--R) + 6px); }
+#dial .side { color: #0a0907; font-weight: 700; }
+.side > span { position: absolute; left: 0; right: 0; bottom: calc(50% + var(--S) * .24); text-align: center; }
+:is(#menu, .side):focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; transform: translateY(-6px); }
+@media (hover: hover) { :is(#menu, .side):hover { transform: translateY(-6px); } }
+
+/* they make room for the ring */
+.open .side { transform: translateY(105%); }
+
+/* the ring */
+.disc { position: absolute; left: calc(var(--r) * -1.28); bottom: calc(var(--up) + var(--low) - var(--r) * 1.28); width: calc(var(--r) * 2.56); height: calc(var(--r) * 2.56); border-radius: 50%; background: linear-gradient(rgb(26 25 23 / .62), rgb(26 25 23 / .62)), var(--grain) 0 0/256px, #1c1b19; background-blend-mode: normal, soft-light; opacity: 0; visibility: hidden; transform: scale(.12); transition: transform .26s cubic-bezier(.5, 0, .8, .4), opacity .2s .06s, visibility 0s .26s; }
+.disc svg { width: 100%; height: 100%; fill: none; stroke: var(--bone); stroke-width: .28; }
+.disc .bold { stroke-width: .7; }
+.disc .ticks { stroke-width: 1.7; stroke-dasharray: .22 2.28; stroke-dashoffset: .11; opacity: .8; transform: rotate(90deg); }
+.disc .long { stroke-width: 4; stroke-dasharray: .3 14.7; stroke-dashoffset: .15; }
+.open .disc { opacity: 1; visibility: visible; transform: none; transition: transform .5s cubic-bezier(.2, .9, .2, 1), opacity .12s, visibility 0s; }
+
+/* drawn ahead of time, unseen, so that the first opening is as smooth as the next */
+.warm :is(.disc, .where, #ways li) { visibility: visible; pointer-events: none; will-change: transform, opacity; }
+.warm:not(.open) #ways a { visibility: hidden; }
+.warm:not(.open) .coin { visibility: visible; }
+.open :is(.disc, #ways li) { pointer-events: auto; }
+
+/* the coins. They come up on the left and roll along the ring to their places */
+#ways { list-style: none; padding: 0; visibility: hidden; transition: visibility 0s .2s; }
+#ways li { --a: calc((var(--i) - (var(--count) - 1) / 2) * var(--step)); position: absolute; left: calc(var(--coin) / -2); bottom: calc(var(--up) + var(--low) - var(--coin) / 2); width: var(--coin); height: var(--coin); opacity: 0; transform: rotate(-112deg) translateY(calc(-1 * var(--r))) rotate(112deg); transition: opacity .16s, transform 0s .2s; }
+.open #ways { visibility: visible; transition: visibility 0s; }
+.open #ways li { opacity: 1; transform: rotate(var(--a)) translateY(calc(-1 * var(--r))) rotate(calc(-1 * var(--a))); transition: transform .62s cubic-bezier(.22, .8, .25, 1) calc((var(--count) - 1 - var(--i)) * 34ms), opacity .12s calc((var(--count) - 1 - var(--i)) * 34ms); }
+#ways a { position: absolute; inset: 0; border-radius: 50%; }
+.coin { position: absolute; inset: 0; border-radius: 50%; background: var(--ink); color: var(--bone); border: calc(var(--coin) * .035) solid; transition: background .15s, color .15s; }
+.coin::before { content: ''; position: absolute; inset: 5%; border-radius: 50%; border: calc(var(--coin) * .028) dotted; opacity: .85; }
+.coin::after { content: ''; position: absolute; inset: 11%; background: currentColor; -webkit-mask: var(--marks) calc(var(--i) * 100% / (var(--count) - 1)) 0/calc(var(--count) * 100%) 100%; mask: var(--marks) calc(var(--i) * 100% / (var(--count) - 1)) 0/calc(var(--count) * 100%) 100%; }
+.open .coin { animation: roll .62s cubic-bezier(.22, .8, .25, 1) calc((var(--count) - 1 - var(--i)) * 34ms) backwards; }
+@keyframes roll { from { transform: rotate(-300deg); } }
+.name { position: absolute; left: 50%; top: calc(100% + var(--r) * .022); transform: translateX(-50%); font: 600 calc(var(--r) * .068)/1 Grenze, Georgia, serif; white-space: nowrap; }
+#ways [aria-current] .coin { background: var(--accent); color: #0a0907; border-color: var(--accent); }
+#ways [aria-current] .name { color: var(--accent); }
+#ways a:focus-visible { outline: 2px solid var(--bone); outline-offset: 4px; }
+@media (hover: hover) { #ways a:not([aria-current]):hover .coin { background: var(--bone); color: #0a0907; border-color: var(--bone); } }
+
+/* the middle: the full name of the coin you point at */
+.where { position: absolute; left: calc(var(--r) * -.52); width: calc(var(--r) * 1.04); bottom: calc(var(--R) + var(--low) + var(--r) * .1); display: flex; flex-direction: column; align-items: center; gap: calc(var(--r) * .03); text-align: center; opacity: 0; visibility: hidden; transition: opacity .12s, visibility 0s .12s; }
+.where b { font: 400 calc(var(--r) * .155)/.98 'Manufacturing Consent', Grenze, serif; text-wrap: balance; }
+.where small { font: 500 calc(var(--r) * .058)/1.2 Grenze, Georgia, serif; }
+.open .where { opacity: 1; visibility: visible; transition: opacity .25s .22s, visibility 0s; }
+
+/* how far the first page is; then a word for people who do not scroll */
+#cue { position: absolute; bottom: calc(var(--R) + var(--low) + 9px); transform: translateX(-50%); white-space: nowrap; opacity: 0; transition: opacity .3s; pointer-events: none; }
+html:not(.live, .still) #cue { opacity: 1; transition-delay: .7s; }
+.live[data-at=about]:not(.moved, .waiting) #cue { opacity: 1; transition-delay: 3.4s; }
+.live.waiting #cue { opacity: 1; padding: 6px 9px; background: var(--ink); transition-delay: .5s; }
+.live #dial.open #cue { opacity: 0; transition-delay: 0s; }
+
+/* a finger needs more than a mouse */
+@media (max-width: 900px), (pointer: coarse) {
+  #dial { --R: 50px; font-size: 13px; }
+  .side { --S: 44px; }
+}
+@media (max-width: 620px) {
+  #dial { --r: min(40.5vw, 40vh, 220px); --coin: calc(var(--r) * .3); --up: calc(var(--r) * .27); --step: 29.5deg; }
+  .disc .inner { display: none; }
+  .name { font-size: max(14px, calc(var(--r) * .095)); top: calc(100% + 3px); }
+  .where { bottom: calc(var(--R) + var(--low) + 10px); }
+  .where b { font-size: calc(var(--r) * .17); }
+  .where small { font-size: max(13px, calc(var(--r) * .08)); }
+  .live:not(.waiting) #cue { opacity: 0 !important; }
+}
+
+@media (max-width: 359px) { .where { display: none; } }
+/* a phone on its side */
+@media (max-height: 480px) and (min-width: 621px) { #dial { --R: 42px; --r: 48vh; --coin: calc(var(--r) * .27); --up: calc(var(--r) * .2); } .name { font-size: 14px; top: calc(100% + 2px); } .where { bottom: calc(var(--R) + 8px); } }
+
+.still #dial :is(.disc, .where, li, .coin, a, button) { transition: none !important; animation: none !important; }
+/* no code: a plain row of links on top of the page */
+html:not(.js) #dial { position: static; width: auto; height: auto; padding: 12px; background: var(--ink); }
+html:not(.js) #dial :is(#menu, .disc, .where, .coin, #cue) { display: none; }
+html:not(.js) #ways { visibility: visible; display: flex; flex-wrap: wrap; justify-content: center; }
+html:not(.js) #ways :is(li, a, .name) { position: static; width: auto; height: auto; opacity: 1; transform: none; }
+html:not(.js) #ways a { display: block; padding: 12px; }
+html:not(.js) .name { font-size: 20px; }
