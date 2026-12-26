@@ -1,13 +1,11 @@
 import type { APIRoute } from 'astro';
-import { projects } from '../data/projects';
 import { site } from '../data/site';
 
 /**
- * Hand-written rather than `@astrojs/sitemap`: a handful of routes does not
- * justify an integration, and this way the exclusions are explicit.
- * `/og` and `/404` are deliberately absent — both are noindex.
+ * Hand-written rather than `@astrojs/sitemap`: the site is one page. The
+ * resume and the 404 page are noindex, and the old addresses only lead here.
  */
-const ROUTES = ['/', '/work', ...projects.map((p) => `/work/${p.slug}`), '/about', '/contact', '/resume'];
+const ROUTES = ['/'];
 
 export const GET: APIRoute = ({ site: configured }) => {
   const origin = configured ?? new URL(site.url);
@@ -15,8 +13,7 @@ export const GET: APIRoute = ({ site: configured }) => {
 
   const urls = ROUTES.map((route) => {
     const loc = new URL(route, origin).href;
-    const priority = route === '/' ? '1.0' : route === '/resume' ? '0.5' : '0.8';
-    return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <priority>${priority}</priority>\n  </url>`;
+    return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`;
   }).join('\n');
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
