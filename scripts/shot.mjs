@@ -43,12 +43,15 @@ const scrollTo = Number(flags.find((f) => f.startsWith('--scroll='))?.split('=')
 /** --wait=700 — override the settle delay, to catch a transient state. */
 const waitFlag = flags.find((f) => f.startsWith('--wait='))?.split('=')[1];
 const waitMs = waitFlag === undefined ? undefined : Number(waitFlag);
-const base = process.env.BASE_URL ?? 'http://localhost:3000';
+const base = process.env.BASE_URL ?? 'http://localhost:4321';
 const outDir = '.shots';
 
 await mkdir(outDir, { recursive: true });
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  channel: 'chromium',
+  args: ['--enable-gpu', '--ignore-gpu-blocklist'],
+});
 let failed = false;
 
 for (const width of sizes) {
@@ -83,20 +86,16 @@ for (const width of sizes) {
 
   await page.goto(base + path, { waitUntil: 'networkidle' });
 
-  if (fullPage) {
-    // Reveal observers do not attach until the loader clears (lib/client/ready),
-    // so pre-scrolling before that scrolls past everything while nothing is
-    // listening — and the page photographs blank. Wait for the flag first.
+  // The posters are drawn by WebGL. Until that runs there is only the still.
+  if (!reduceMotion && path !== '/resume') {
     await page
-      .waitForFunction(() => document.documentElement.hasAttribute('data-loaded'), null, {
-        timeout: 8000,
-      })
-      .catch(() => console.log('   (no data-loaded flag — continuing)'));
+      .waitForSelector('html.live', { timeout: 30000 })
+      .catch(() => console.log('   (no WebGL here, this is the still)'));
+  }
 
-    // A full-page screenshot captures below-fold content WITHOUT scrolling, so
-    // IntersectionObservers never fire and every scroll-revealed element is
-    // photographed in its hidden state. Walk the page first to trigger them,
-    // then return to the top.
+  if (fullPage) {
+    // Pictures further down load when they come near, and without motion the
+    // page is a stack of them. Walk down once, then return to the top.
     await page.evaluate(async () => {
       const step = window.innerHeight * 0.8;
       for (let y = 0; y < document.body.scrollHeight; y += step) {
@@ -112,8 +111,8 @@ for (const width of sizes) {
   }
 
   // Let entrance animations settle before capturing — or override with
-  // --wait=700 to catch a transient state like the loading sequence.
-  await page.waitForTimeout(waitMs ?? (reduceMotion ? 300 : 2200));
+  // --wait=700 to catch the first page while it draws itself.
+  await page.waitForTimeout(waitMs ?? (reduceMotion ? 600 : 5000));
 
   // Both, deliberately: `overflow-x: clip` on <html> clamps
   // documentElement.scrollWidth to the viewport, so it silently reports zero
