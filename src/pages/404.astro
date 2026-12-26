@@ -1,54 +1,23 @@
 ---
 import { copy } from '../data/copy';
 import { site } from '../data/site';
-import Site from '../layouts/Site.astro';
+import Posters from '../layouts/Posters.astro';
+import { lost } from '../posters/pages';
+
+const { title, sub, button } = copy.notFound;
 ---
 
-{/* No loader, menu, footer or status card: someone who followed a dead link
-    gets the message and one way home. */}
-<Site title={`404 — ${site.name}`} description={copy.notFound.sub} loader={false} bare>
-  <section class="nf wrap">
-    <p class="nf__code display" aria-hidden="true">404</p>
-    <h1 class="display nf__title">{copy.notFound.title}</h1>
-    <p class="nf__sub">{copy.notFound.sub}</p>
-    <a class="btn" href="/">
-      <span class="btn__track">
-        <span class="btn__label">{copy.notFound.button}</span>
-        <span class="btn__label" aria-hidden="true">{copy.notFound.button} →</span>
-      </span>
-    </a>
+<Posters title={`404 — ${site.name}`} description={sub} pages={[lost]} noindex>
+  <section slot="after" id="way" aria-label={title}>
+    <h1 class="sr">{title}</h1>
+    <p class="sr">{sub}</p>
+    <a href="/">{button}</a>
   </section>
-</Site>
+</Posters>
 
-<style>
-  .nf {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 20px;
-    min-height: 100svh;
-    padding-block: 10vh; /* no header above it, so centre it truly */
-    text-align: center;
-  }
+<script>
+  import { stage } from '../posters/lib/stage.js';
+  import lost from '../posters/lost/main.js';
 
-  .nf__code {
-    font-size: clamp(120px, 26vw, 400px);
-    line-height: 1.3;
-    color: var(--lime);
-  }
-
-  :global([data-theme='light']) .nf__code {
-    color: var(--magenta);
-  }
-
-  .nf__title {
-    max-width: 18ch;
-    font-size: var(--d-md);
-    line-height: 1.4;
-  }
-
-  .nf__sub {
-    color: var(--fg-2);
-  }
-</style>
+  stage([{ id: 'lost', length: 100, own: true, ...lost }]);
+</script>
