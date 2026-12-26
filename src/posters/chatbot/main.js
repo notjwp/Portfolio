@@ -2,7 +2,7 @@
 import { InstancedBufferGeometry, InstancedBufferAttribute, InstancedInterleavedBuffer, InterleavedBufferAttribute, BufferAttribute, Vector2, Vector3, Vector4, DoubleSide } from 'three';
 import { ease, clamp, mix, smooth, ramp, rand } from '../lib/stage.js';
 import * as glsl from './shaders.js';
-import { WIDE, TALL, NEXT, BEAT, SPELL, SAY, LEAF, FIVE } from './story.js';
+import { WIDE, TALL, PHONE, NEXT, BEAT, SPELL, SAY, LEAF, FIVE } from './story.js';
 import { strip, leaf, pages, layPath, between } from './scrolls.js';
 import art from './art.json';
 import { DESK } from '../lib/leaf.js';
@@ -101,4 +101,4 @@ function build(ctx) {
   };
 }
 
-export default { art: { paper: ['paper.avif'], type: ['type.avif'], hermes: ['hermes.avif'], halo: ['halo.avif'], words: ['words.avif'], library: ['library.avif'], atlas: ['atlas.png', 'sharp'], bend: ['bend.png', 'field'], say: ['say.avif', 'sharp'], shelf: ['pages.avif', 'sharp'], found: ['leaf.avif', 'sharp'], letters: ['letters.bin', 'bytes'] }, wide: WIDE, tall: TALL, next: NEXT, background: 0x0d0c0b, build };
+export default { art: { paper: ['paper.avif'], type: ['type.avif'], hermes: ['hermes.avif'], halo: ['halo.avif'], words: ['words.avif'], library: ['library.avif'], atlas: ['atlas.png', 'sharp'], bend: ['bend.png', 'field'], say: ['say.avif', 'sharp'], shelf: ['pages.avif', 'sharp'], found: ['leaf.avif', 'sharp'], letters: ['letters.bin', 'bytes'] }, wide: WIDE, tall: TALL, phone: PHONE, right: 1080, next: NEXT, background: 0x0d0c0b, build };

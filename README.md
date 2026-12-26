@@ -30,6 +30,8 @@ public/            icons, og.jpg, resume.pdf
 
 **Changing words.** The words printed on the posters are part of the pictures and are not in this repo as text. The text for search engines and screen readers, the form and the links come from `src/data/`.
 
+**Phones.** A tall window shows only the figure of a poster, and its text comes up over it as a sheet of paper (`components/Leaf.astro`, words in `posters/leaf/text.ts`). `PHONE` in each `story.js` says how long each part takes to scroll.
+
 **Pictures.** Each poster has full pictures in `textures/`, lighter ones for phones in `textures/small/` and stills for old browsers in `textures/old/`. They are made in a separate workshop folder, not here: `python -I tools/web.py <workshop> <this repo>/src/posters [poster …]`.
 
 **No motion.** With reduced motion, without WebGL or without JavaScript, the page is a stack of still posters with working links and form.

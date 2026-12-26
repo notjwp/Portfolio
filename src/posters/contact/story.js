@@ -32,3 +32,5 @@ const tour = (home, wide, last, up = 1) => [
   { at: 1.0, box: last, turn: 3.5, rise: 13 * up, away: 1, sway: 3 },
 ];
 export const WIDE = tour([960, 600, 1920, 1200], [960, 600, 2010, 1256], [960, 600, 1900, 1188]), TALL = tour([960, 600, 555, 1200], [960, 600, 580, 1254], [960, 600, 568, 1228], 0.62);
+// a tall window, see lib/stage.js: [screens of scroll, how far the story is]
+export const PHONE = [[0, 0], [0.9, 0], [3.0, 1]];

@@ -16,7 +16,7 @@ export const BEAT = {
 // where the gold star is: [when, what it is with]
 export const STAR = [[0.116, 'gap'], [0.2, 'words'], [0.298, 'words'], [0.366, 'above'], [0.392, 'pan'], [0.452, 'pan'], [0.52, 'tip'], [0.6, 'tip'], [0.67, 'mast'], [0.752, 'mast'], [0.858, 'next']];
 
-// a phone cannot show the whole page at once: there the story waits while you read the short text and the list (READ), and only then the hands begin
+// on a phone the sheet with the text comes up between the first view and the moment the hands begin (READ)
 export const READ = 0.17, HOLD = 0.0119;
 export const clock = (p, tall) => (!tall || p >= 1 ? p * END : p < READ ? (p / READ) * HOLD : HOLD + ((p - READ) / (1 - READ)) * (END - HOLD));
 const wide = (q) => q / END, tall = (q) => READ + ((q - HOLD) / (END - HOLD)) * (1 - READ);
@@ -34,11 +34,7 @@ export const WIDE = [
 export const TALL = [
   { at: 0.0, box: [960, 600, 555, 1200], ...flat },
   { at: 0.006, box: [960, 600, 555, 1200] },
-  { at: 0.05, box: [1456, 700, 826, 1200], turn: 3, rise: -14, sway: 2 },   // the short text and the list, readable on a phone
-  { at: 0.075, box: [1456, 700, 826, 1200], turn: 1, rise: -12 },
-  { at: 0.108, box: [484, 700, 876, 1200], turn: -3, rise: -12 },
-  { at: 0.133, box: [484, 700, 876, 1200], turn: -1, rise: -10 },
-  { at: READ, box: [960, 594, 600, 1200], turn: -3, rise: -16, sway: 4 },
+  { at: READ, box: [960, 597, 575, 1200], turn: -2, rise: -7, sway: 4 },
   { at: tall(0.05), box: [960, 590, 640, 1200], turn: -7, rise: -24 },
   { at: tall(0.088), box: [960, 590, 640, 1200], turn: 5, rise: -20 },
   { at: tall(0.122), box: [960, 600, 555, 1200], turn: 2, rise: -7 },
@@ -48,3 +44,4 @@ export const TALL = [
 // the next poster lies under the sky, exactly where it will be (see stage.js, "under"). seen: from when on it has to be drawn. The depth goes, so the dots and the poster move as one
 const on = (box) => [{ at: 1.0, box, ...flat, sway: 3.4 }, { at: 1.12, box, deep: 0, sway: 3 }, { at: 1.24, box, deep: 0, sway: 3 }];
 export const NEXT = { from: 0.995, at: 1.24, under: { seen: 0.44 }, wide: on([960, 600, 1920, 1200]), tall: on([960, 600, 555, 1200]) };
+export const PHONE = [[0, 0], [0.25, 0], [1.25, READ], 'leaf', [1.7, READ], [5.5, 1], [6.4, 1.24]];

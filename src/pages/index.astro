@@ -1,6 +1,5 @@
 ---
 import Dial from '../components/Dial.astro';
-import { projects } from '../data/projects';
 import { site } from '../data/site';
 import Posters from '../layouts/Posters.astro';
 import { markup } from '../posters/contact/markup.js';
@@ -8,24 +7,11 @@ import { pages } from '../posters/pages';
 ---
 
 <Posters title={site.name} description={`${site.tagline} ${site.bio}`} pages={pages}>
+  {/* What is printed on the posters follows as text, with each of them: see Leaf.astro */}
+  <h1 class="sr">{site.name}, {site.role}</h1>
   <Dial slot="before" pages={pages} />
   <section slot="contact" id="desk" aria-label="Contact" set:html={markup} />
 
-  {/* What is printed on the posters, as text: for search engines and screen readers. */}
-  <div class="sr">
-    <h1>{site.name}</h1>
-    <p>{site.role}. {site.tagline} {site.bio}</p>
-    {
-      projects.map((p) => (
-        <section>
-          <h2>{p.title}</h2>
-          <p>{p.kicker}</p>
-          <p>{p.narrative}</p>
-          <p>Built with {p.stack.join(', ')}.</p>
-        </section>
-      ))
-    }
-  </div>
 </Posters>
 
 <script>
@@ -36,6 +22,9 @@ import { pages } from '../posters/pages';
   import keyboard from '../posters/keyboard/main.js';
   import noesis from '../posters/noesis/main.js';
   import contact from '../posters/contact/main.js';
+  import { dress } from '../posters/contact/button.js';
+
+  for (const leaf of document.querySelectorAll('.leaf')) dress(leaf, () => 1.05);
 
   const posters = Object.entries({ about, chatbot, sentinel, keyboard, noesis, contact });
   stage(posters.map(([id, it]) => ({ id, length: Number(document.getElementById(id)!.dataset.length), own: id === 'about' || id === 'contact', ...it })));

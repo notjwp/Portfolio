@@ -2,7 +2,7 @@
 import { BufferGeometry, BufferAttribute, Vector2, Vector4, DoubleSide } from 'three';
 import { ease, clamp, mix, smooth, ramp, rand, RAD } from '../lib/stage.js';
 import * as glsl from './shaders.js';
-import { WIDE, TALL, NEXT, BEAT } from './story.js';
+import { WIDE, TALL, PHONE, NEXT, BEAT } from './story.js';
 import { PATH, layPaths, skin } from './snakes.js';
 import eyes from './eyes.json';
 import { DESK } from '../lib/leaf.js';
@@ -162,4 +162,4 @@ function build({ U, T, raw, layer, table, mouse, hit, small }) {
   };
 }
 
-export default { art: { paper: ['paper.avif'], type: ['type.avif'], figure: ['figure.avif'], figureId: ['figure-id.png', 'id'], figureLid: ['figure-lid.png', 'field'], shadow: ['figure-shadow.png', 'field'], plate: ['plate.avif'], plateId: ['plate-id.png', 'id'], plateLid: ['plate-lid.png', 'field'], halo: ['halo.avif'], depth: ['figure-depth.png', 'image'] }, wide: WIDE, tall: TALL, next: NEXT, background: 0x0a0907, build };
+export default { art: { paper: ['paper.avif'], type: ['type.avif'], figure: ['figure.avif'], figureId: ['figure-id.png', 'id'], figureLid: ['figure-lid.png', 'field'], shadow: ['figure-shadow.png', 'field'], plate: ['plate.avif'], plateId: ['plate-id.png', 'id'], plateLid: ['plate-lid.png', 'field'], halo: ['halo.avif'], depth: ['figure-depth.png', 'image'] }, wide: WIDE, tall: TALL, phone: PHONE, next: NEXT, background: 0x0a0907, build };

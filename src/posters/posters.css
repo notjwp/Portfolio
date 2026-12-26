@@ -29,18 +29,15 @@ html:not(.still) :is(#about, #lost) img { opacity: 0; animation: late .4s 6s for
 @media (max-aspect-ratio: 85/100) {
   .still .flat { min-height: 0; display: flex; flex-direction: column; }
   .still .flat img { display: none; }
-  .still .flat::before, .still .flat::after { content: ""; width: 100%; }
-  .still .links { position: static; order: 3; width: 100%; padding: 16px 18px 40px; background: var(--ink); }
+  .still .flat::before { content: ""; width: 100%; }
+  .still .links { display: none; }
 
   /* the three with a still of their own for tall windows */
   :is(#about, #contact, #lost) img { aspect-ratio: 1010/1200; transform: translate(-50%, -50%); }
-  .still #about { padding-bottom: 9vw; }
   .still #about img { display: block; transform: none; order: 0; width: 100%; height: auto; aspect-ratio: 555/1200; object-fit: cover; }
-  .still #about::before { order: 2; aspect-ratio: 866/272; background-size: 332.564% 441.176%; background-position: 26.365% 94.504%; }
-  .still #about::after { order: 1; aspect-ratio: 820/250; background-size: 347.707% 475.2%; background-position: 74.124% 92.751%; }
   .still #contact { display: block; }
   .still #contact img { display: block; transform: none; width: 100%; height: auto; aspect-ratio: 555/1130; object-fit: cover; object-position: 50% 0; }
   .still #lost { display: grid; align-items: center; min-height: 100lvh; }
   .still #lost img { display: block; transform: none; width: 100%; height: min(100lvh, 216.2vw); object-fit: cover; }
-  .still :is(#contact, #lost)::before, .still :is(#contact, #lost)::after { display: none; }
+  .still :is(#about, #contact, #lost)::before { display: none; }
 }

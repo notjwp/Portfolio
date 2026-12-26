@@ -81,6 +81,8 @@ html:not(.live, .still) #cue { opacity: 1; transition-delay: .7s; }
   .live:not(.waiting) #cue { opacity: 0 !important; }
 }
 
+/* a tall window has these on the sheets, see Leaf.astro */
+@media (max-aspect-ratio: 85/100) { #dial .side { display: none !important; } }
 @media (max-width: 359px) { .where { display: none; } }
 /* a phone on its side */
 @media (max-height: 480px) and (min-width: 621px) { #dial { --R: 42px; --r: 48vh; --coin: calc(var(--r) * .27); --up: calc(var(--r) * .2); } .name { font-size: 14px; top: calc(100% + 2px); } .where { bottom: calc(var(--R) + 8px); } }

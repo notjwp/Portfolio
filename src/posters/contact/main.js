@@ -3,7 +3,7 @@
 import { Texture, RepeatWrapping, LinearMipmapLinearFilter, NoColorSpace, DoubleSide, DynamicDrawUsage, BufferGeometry, BufferAttribute, Vector2, Vector3, Vector4 } from 'three';
 import { ease, clamp, mix, smooth, ramp, rand, RAD } from '../lib/stage.js';
 import * as glsl from './shaders.js';
-import { WIDE, TALL, CUT, AXIS, MOUTH, PLACE, LINES, SLANT, KEY, SIGN, LEAVE, OPEN, TURN, strokes, morse } from './story.js';
+import { WIDE, TALL, PHONE, CUT, AXIS, MOUTH, PLACE, LINES, SLANT, KEY, SIGN, LEAVE, OPEN, TURN, strokes, morse } from './story.js';
 import { desk, hold, sign, still as lay } from './desk.js';
 import { DESK } from '../lib/leaf.js';
 
@@ -123,4 +123,4 @@ function build(ctx) {
   };
 }
 
-export default { background: 0x0d0c0b, wide: WIDE, tall: TALL, build, still: lay, art: { paper: ['paper.avif'], type: ['type.avif', 'sharp'], typeTall: ['type_tall.avif', 'sharp'], head: ['head.avif', 'sharp'], depth: ['head.bin', 'bytes'], grain: ['grain.png', 'image'] } };
+export default { background: 0x0d0c0b, wide: WIDE, tall: TALL, phone: PHONE, build, still: lay, art: { paper: ['paper.avif'], type: ['type.avif', 'sharp'], typeTall: ['type_tall.avif', 'sharp'], head: ['head.avif', 'sharp'], depth: ['head.bin', 'bytes'], grain: ['grain.png', 'image'] } };

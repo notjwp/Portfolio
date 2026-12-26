@@ -24,22 +24,21 @@ const WIDE_BEATS = [
   { at: 0.79, box: [1290, 560, 1300, 1060], on: 190, turn: 22,  rise: 4,   sep: 1.4,  shade: 1,   code: 0 },
   { at: 0.87, box: [1342, 262, 560, 440],   on: 270, turn: -9,  rise: 0,   sep: 1.1,  shade: 0.9, code: 0 },
 ];
+// A phone shows the figure alone, close enough to be large; the text follows on a sheet of its own. PHONE: [screens of scroll, how far the story is], see lib/stage.js
 const TALL_BEATS = [
-  { at: 0.10, box: [655, 430, 470, 760],    on: 40,  turn: -18, rise: -12, sep: 0.42, shade: 1,   code: 0 },
-  { at: 0.21, box: [560, 640, 570, 900],    on: 20,  turn: -12, rise: -34, sep: 0.3,  shade: 1,   code: 0 },
-  { at: 0.32, box: [1110, 660, 620, 1000],  on: 60,  turn: 18,  rise: -20, sep: 0.6,  shade: 1,   code: 0 },
-  { at: 0.42, box: [1342, 610, 570, 1120],  on: 160, turn: 9,   rise: -4,   sep: 0.95, shade: 1,   code: 0 },
-  { at: 0.53, box: [1290, 620, 720, 1200],  on: 60,  turn: -12, rise: 8,   sep: 0.7,  shade: 1,   code: 0 },
-  { at: 0.63, box: [330, 690, 640, 420],    on: 60,  turn: 14,  rise: 4,   sep: 0.8,  shade: 0.9, code: 1 },
-  { at: 0.69, box: [335, 680, 580, 420],    on: 90,  turn: 3,   rise: 4,   sep: 1,    shade: 0.9, code: 1 },
-  { at: 0.79, box: [1342, 600, 660, 1180],  on: 190, turn: 16,  rise: 4,   sep: 1.3,  shade: 1,   code: 0 },
-  { at: 0.87, box: [1342, 330, 370, 520],   on: 270, turn: -8,  rise: 0,   sep: 1.1,  shade: 0.9, code: 0 },
+  { at: 0.10, box: [1342, 600, 470, 1120],  on: 20,  turn: -6,  rise: -3,  sep: 0.42, shade: 1,   code: 0 },
+  { at: 0.21, box: [1342, 540, 470, 1000],  on: 40,  turn: -14, rise: -4,  sep: 0.6,  shade: 1,   code: 0 },
+  { at: 0.32, box: [1342, 520, 500, 1000],  on: 100, turn: 12,  rise: -3,  sep: 0.8,  shade: 1,   code: 0 },
+  { at: 0.42, box: [1342, 560, 520, 1080],  on: 160, turn: 9,   rise: -4,  sep: 0.95, shade: 1,   code: 0 },
+  { at: 0.53, box: [1300, 600, 540, 1100],  on: 60,  turn: -10, rise: 3,   sep: 0.7,  shade: 1,   code: 0 },
+  { at: 0.64, box: [1320, 600, 520, 1100],  on: 60,  turn: 4,   rise: 2,   sep: 0.6,  shade: 1,   code: 0 },
 ];
+export const PHONE = [[0, 0], [0.9, 0], [1.15, 0.2], [2.1, 0.5], [3.0, 0.62], 'leaf'];
 const alone = (box, beats) => [{ at: 0, box, ...START }, ...beats, { at: 0.98, box, ...START }, { at: 1, box, ...START }];
-export const WIDE = alone([960, 600, 1920, 1200], WIDE_BEATS), TALL = alone([1342, 600, 470, 1200], TALL_BEATS);
+export const WIDE = alone([960, 600, 1920, 1200], WIDE_BEATS), TALL = [{ at: 0, box: [1342, 600, 470, 1200], ...START }, ...TALL_BEATS];
 
 // When the keyboard follows, the camera goes on, straight into the red eye.
 export const NEXT = {
-  from: 0.01, wide: WIDE_BEATS, tall: TALL_BEATS,
+  from: 0.01, wide: WIDE_BEATS,
   door: { at: 1.19, x: 1340.92, y: 225.58, z: 270, rot: 0, scale: 0.0083, fit: [7.4, 7.4, 11.2, 11.2, 11.2], tint: 0x0a0907, show: [0.028, 0.05], open: [0.035, 0.12], seen: [0.11, 0.3], dark: [0.5, 1], veil: [0.95, 1] },
 };

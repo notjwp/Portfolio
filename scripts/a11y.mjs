@@ -79,7 +79,7 @@ console.log('phone menu');
   check((await page.getAttribute('#menu', 'aria-expanded')) === 'true', 'opens');
   await page.waitForTimeout(900);
   await axe(page, 'open menu');
-  const small = await page.$$eval('#ways a, #menu, .side', (all) => all.filter((n) => n.offsetParent && n.getBoundingClientRect().height < 44).length);
+  const small = await page.$$eval('#ways a, #menu, .side, .leaf a', (all) => all.filter((n) => n.offsetParent && n.getBoundingClientRect().height < 44).length);
   check(!small, 'every target is at least 44 px high', `(${small} are not)`);
   await page.keyboard.press('Escape');
   check((await page.getAttribute('#menu', 'aria-expanded')) === 'false', 'Escape closes it');

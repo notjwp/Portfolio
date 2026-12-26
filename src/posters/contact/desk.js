@@ -1,6 +1,7 @@
 // What you can use on the Contact page: the address, the three links and the form. Real buttons and real fields, held exactly on the poster. Their html is in markup.js.
 import { pin, unpin, put } from '../lib/pin.js';
 import T, { gmail } from './text.ts';
+import '../lib/torn.css';
 import './desk.css';
 import { BOX } from './story.js';
 import { label, jolt, dress } from './button.js';

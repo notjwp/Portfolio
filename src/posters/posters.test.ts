@@ -2,7 +2,9 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { projects } from '../data/projects';
+import { site } from '../data/site';
 import { markup } from './contact/markup.js';
+import { words } from './leaf/text';
 import { lost, pages } from './pages';
 
 const here = import.meta.dirname;
@@ -38,6 +40,22 @@ describe('posters', () => {
 
   it('every project has a poster and the other way round', () => {
     expect(pages.flatMap((p) => p.project ?? [])).toEqual(projects.map((p) => p.slug));
+  });
+
+  it('every project has its sheet for phones, with its engraving and a place in the scroll', () => {
+    for (const { id, project } of pages) {
+      const story = readFileSync(join(here, id, 'story.js'), 'utf8');
+      expect(story, id).toContain('export const PHONE');
+      if (!project) continue;
+      expect(words[id]?.open, id).toBeTruthy();
+      expect(existsSync(join(here, 'leaf', `${id}.avif`)), id).toBe(true);
+      expect(story, id).toMatch(/PHONE = .*'leaf'\]/);
+    }
+  });
+
+  it('the address is the same everywhere', () => {
+    const root = join(here, '../..');
+    for (const f of ['astro.config.mjs', 'public/robots.txt']) expect(readFileSync(join(root, f), 'utf8'), f).toContain(site.url);
   });
 
   it('the contact page never opens a mail program', () => {

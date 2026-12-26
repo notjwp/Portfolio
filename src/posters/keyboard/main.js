@@ -3,7 +3,7 @@ import { BufferGeometry, BufferAttribute, CanvasTexture, NoColorSpace, Vector2, 
 import { ease, clamp, mix, smooth, ramp } from '../lib/stage.js';
 import * as glsl from './shaders.js';
 import { offers } from './words.js';
-import { WIDE, TALL, NEXT } from './story.js';
+import { WIDE, TALL, PHONE, NEXT } from './story.js';
 import { DESK } from '../lib/leaf.js';
 import bold from '@fontsource/geist-mono/files/geist-mono-latin-700-normal.woff2';
 import semi from '@fontsource/geist-mono/files/geist-mono-latin-600-normal.woff2';
@@ -129,4 +129,4 @@ function build(ctx) {
 }
 
 const fonts = () => Promise.all([['700', bold], ['600', semi]].map(async ([weight, url]) => { const f = new FontFace('Geist Mono', `url(${url})`, { weight }); await f.load(); document.fonts.add(f); })).catch(() => {});
-export default { ready: fonts, art: { paper: ['paper.avif'], type: ['type.avif'], smith: ['smith.avif'], relief: ['relief.avif', 'field'], forge: ['forge.avif'], hand: ['hand.avif'], arc: ['arc.avif', 'sharp'], ticks: ['ticks.avif'], typed: ['typed.avif', 'sharp'], keycaps: ['keycaps.avif', 'sharp'] }, wide: WIDE, tall: TALL, next: NEXT, background: 0x0a0907, build };
+export default { ready: fonts, art: { paper: ['paper.avif'], type: ['type.avif'], smith: ['smith.avif'], relief: ['relief.avif', 'field'], forge: ['forge.avif'], hand: ['hand.avif'], arc: ['arc.avif', 'sharp'], ticks: ['ticks.avif'], typed: ['typed.avif', 'sharp'], keycaps: ['keycaps.avif', 'sharp'] }, wide: WIDE, tall: TALL, phone: PHONE, next: NEXT, background: 0x0a0907, build };

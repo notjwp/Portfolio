@@ -12,6 +12,7 @@ import '@fontsource/grenze/latin-600.css';
 import '../posters/posters.css';
 import { projects } from '../data/projects';
 import { profileUrls, site } from '../data/site';
+import Leaf from '../components/Leaf.astro';
 import type { Page } from '../posters/pages';
 import { css, stills } from '../posters/stills';
 
@@ -81,6 +82,7 @@ const personSchema = {
         pages.map((page, i) => {
           const pic = stills(page);
           return (
+            <>
             <div class:list={['flat', { first: i === 0 }]} id={page.id} data-length={page.length}>
               <picture style="display:contents">
                 {pic.tall && <source media="(max-aspect-ratio:85/100)" type="image/avif" srcset={pic.tall} />}
@@ -100,6 +102,8 @@ const personSchema = {
               )}
               {page.id === 'contact' && <slot name="contact" />}
             </div>
+            {(page.project || page.id === 'about') && <Leaf page={page} />}
+            </>
           );
         })
       }

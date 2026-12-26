@@ -1,0 +1,86 @@
+---
+/**
+ * The text of a poster as a sheet of the same paper. In a wide window the
+ * poster itself shows all of it, and this is only there for search engines
+ * and screen readers. On a phone half a poster is all that fits, so there the
+ * sheet comes up over the picture. Where it lies is worked out by stage.js.
+ */
+import '../posters/lib/torn.css';
+import '../posters/leaf/leaf.css';
+import { projects } from '../data/projects';
+import { site } from '../data/site';
+import { button } from '../posters/contact/button.js';
+import { about, words } from '../posters/leaf/text';
+import { pages, type Page } from '../posters/pages';
+
+const { page } = Astro.props as { page: Page };
+const pictures = import.meta.glob<{ default: ImageMetadata }>('../posters/leaf/*.avif', { eager: true });
+const project = projects.find((p) => p.slug === page.project);
+const say = words[page.id];
+const fig = pictures[`../posters/leaf/${page.id}.avif`]?.default;
+const light = page.id === 'sentinel' || page.id === 'keyboard';
+const LINKS: Record<string, string> = { GitHub: 'Code' };
+const works = pages.filter((p) => p.project).map((p) => ({ id: p.id, ...projects.find((x) => x.slug === p.project)! }));
+/* Old English cannot be read in capitals */
+const title = project && (project.title === project.title.toUpperCase() ? project.title[0] + project.title.slice(1).toLowerCase() : project.title);
+---
+
+<article class:list={['leaf', page.id, { light }]} data-for={page.id}>
+  {
+    page.id === 'about' && (
+      <>
+        <p class="text">{about.before} {site.bio} {about.after}</p>
+        <nav class="works on-phone" aria-label="Four works">
+          <header><b>Four works</b><small>github.com/notjwp</small></header>
+          <ol>
+            {works.map((w, i) => (
+              <li><a href={`#${w.id}`}><i>0{i + 1}</i><b>{w.title}</b><small>{w.kicker}</small></a></li>
+            ))}
+          </ol>
+          <p class="bar">Open to work</p>
+        </nav>
+      </>
+    )
+  }
+  {
+    project && say && (
+      <>
+        <h2>{title}</h2>
+        <p class="kind">{project.kicker}</p>
+        {say.note && <p class="note"><b lang="el">{say.note.word}</b> {say.note.text}</p>}
+        <figure class="on-phone">
+          <img src={fig!.src} width={fig!.width} height={fig!.height} alt={say.alt} loading="lazy" decoding="async" />
+          <figcaption>Fig. I. {say.fig}</figcaption>
+        </figure>
+        <p class="open"><span class="sr">{say.open}</span><span aria-hidden="true"><b>{say.open[0]}</b>{say.open.slice(1)}</span></p>
+        <p class="text">{project.narrative}</p>
+        <div class="box on-phone">
+          <header><span>Fig. II. {say.box.title}</span><small>{say.box.where}</small></header>
+          {say.box.rows && (
+            <ul class:list={{ code: say.box.rows[0].no }}>
+              {say.box.rows.map((r) => (
+                <li class={r.kind}>{r.no && <i>{r.no}</i>}<span lang={r.lang}>{r.text}</span>{r.tag && <small>{r.tag}</small>}</li>
+              ))}
+            </ul>
+          )}
+          {say.box.keys && (
+            <div class="keys">
+              <p><span>{say.box.keys.typed}</span>{say.box.keys.offered.map((w) => <b>{w}</b>)}</p>
+              {say.box.keys.rows.map((r, i) => (
+                <div class:list={{ lit: i === say.box.keys!.lit }} aria-hidden="true">{[...r].map((k) => <i class:list={{ held: k === say.box.keys!.held }}>{k}</i>)}</div>
+              ))}
+            </div>
+          )}
+          {say.box.foot && <p class="foot">{say.box.foot}</p>}
+        </div>
+        <dl>{say.numbers.map(([n, what]) => <div><dt>{n}</dt><dd>{what}</dd></div>)}</dl>
+        <p class="with"><b>Built with</b> {project.stack.join(', ')}</p>
+        <p class="act on-phone">
+          {project.links.map((l) => (
+            <Fragment set:html={button('a', '', LINKS[l.label] ?? l.label, `href="${l.href}" target="_blank" rel="noopener" data-ink="${page.accent}" aria-label="${LINKS[l.label] ?? l.label} of ${project.title}"`)} />
+          ))}
+        </p>
+      </>
+    )
+  }
+</article>

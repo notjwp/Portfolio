@@ -1,0 +1,21 @@
+/* The buttons: pieces of stone, see contact/button.js. b: their own unit */
+:is(#desk,.leaf) .btn{--b:var(--u,1px);appearance:none;position:relative;display:inline-grid;place-items:center;flex:none;height:calc(64*var(--b));padding:0 calc(34*var(--b));border:0;border-radius:0;background:none;color:#0a0907;font:600 calc(27*var(--b))/1 Grenze,Georgia,serif;white-space:nowrap;cursor:pointer;isolation:isolate;-webkit-tap-highlight-color:transparent}
+:is(#desk,.leaf) .btn i{position:absolute;inset:0;font-style:normal;transition:transform .26s cubic-bezier(.2,1.5,.35,1);pointer-events:none}
+/* two real pieces, not one that is clipped: clipping cost a late frame when the boxes first fade */
+:is(#desk,.leaf) .btn .half{background:var(--face) 0 0/100% calc(64*var(--b)) no-repeat}
+:is(#desk,.leaf) .btn .up{bottom:calc(23*var(--b))}:is(#desk,.leaf) .btn .low{top:calc(40*var(--b));background-position:0 calc(-40*var(--b))}
+:is(#desk,.leaf) .btn b{position:absolute;left:0;right:0;top:calc(11*var(--b));text-align:center;font-weight:600;letter-spacing:.005em}
+:is(#desk,.leaf) .btn svg{position:absolute;left:50%;top:calc(6.5*var(--b));height:calc(3*var(--b));transform:translateX(-50%);overflow:visible}
+:is(#desk,.leaf) .btn path{fill:none;stroke:#0a0907;stroke-width:2.5;stroke-linecap:round}
+:is(#desk,.leaf) .btn .size{visibility:hidden}
+:is(#desk,.leaf) .btn .plate{background:var(--one) 0 0/100% 100% no-repeat;transform:translateX(calc(-4*var(--b)))}
+:is(#desk,.leaf) .btn .plate.two{background-image:var(--two);transform:translateX(calc(4*var(--b)))}
+:is(#desk,.leaf) .btn .core{inset:calc(32*var(--b)) calc(9*var(--b)) calc(17*var(--b));background:var(--core) 50% calc(-32*var(--b))/calc(100% + 18*var(--b)) calc(64*var(--b)) no-repeat;transform:none}
+@media (hover:hover){:is(#desk,.leaf) .btn:hover .up{transform:translate(calc(-3*var(--b)),calc(-5*var(--b)))}:is(#desk,.leaf) .btn:hover .low{transform:translate(calc(5*var(--b)),calc(4*var(--b)))}:is(#desk,.leaf) .btn:hover .one{transform:translateX(calc(-10*var(--b)))}:is(#desk,.leaf) .btn:hover .two{transform:translateX(calc(11*var(--b)))}}
+:is(#desk,.leaf) .btn:focus-visible .up{transform:translate(calc(-3*var(--b)),calc(-5*var(--b)))}:is(#desk,.leaf) .btn:focus-visible .low{transform:translate(calc(5*var(--b)),calc(4*var(--b)))}
+:is(#desk,.leaf) .btn:active i{transform:none;transition-duration:.05s}
+:is(#desk,.leaf) .btn.jolt .up{animation:up .34s steps(1)}:is(#desk,.leaf) .btn.jolt .low{animation:low .34s steps(1)}:is(#desk,.leaf) .btn.jolt .one{animation:low .34s steps(1) reverse}:is(#desk,.leaf) .btn.jolt .two{animation:up .34s steps(1) reverse}
+@keyframes up{0%{transform:translateX(calc(-15*var(--b)))}28%{transform:translateX(calc(9*var(--b)))}52%{transform:translateX(calc(-6*var(--b)))}76%{transform:translateX(calc(3*var(--b)))}}
+@keyframes low{0%{transform:translateX(calc(17*var(--b)))}28%{transform:translateX(calc(-11*var(--b)))}52%{transform:translateX(calc(7*var(--b)))}76%{transform:translateX(calc(-3*var(--b)))}}
+:is(#desk,.leaf) .btn[disabled]{opacity:.6;cursor:default}
+@media (prefers-reduced-motion:reduce){:is(#desk,.leaf) .btn i{transition:none;animation:none!important}}

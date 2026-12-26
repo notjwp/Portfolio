@@ -4,7 +4,7 @@
 import { Texture, RepeatWrapping, LinearMipmapLinearFilter, NoColorSpace, DoubleSide, Vector2, Vector3, Vector4 } from 'three';
 import { ease, clamp, mix, smooth, ramp, rand, tray } from '../lib/stage.js';
 import * as glsl from './shaders.js';
-import { WIDE, TALL, NEXT, BEAT, STAR, clock } from './story.js';
+import { WIDE, TALL, NEXT, PHONE, BEAT, STAR, clock } from './story.js';
 import { coins, arms, lettering, pen, stars, dust, figures, lines, sayings, tail, TAIL, PLACE, COINS, SPOT, REST } from './shapes.js';
 import box from './boxes.json';
 import { DESK } from '../lib/leaf.js';
@@ -110,12 +110,12 @@ function build(ctx) {
       const W = S.uWord.value; if (W.z === 0 && pick !== W.x) { W.y = pick; W.z = 1e-4; } if (W.z > 0) { W.z += still ? 1 : dt * 4.6; if (W.z >= 1) { W.x = W.y; W.z = 0; } } W.w = smooth((D - 0.82) / 0.14);
       if (pick < NONE && pick !== shownRow) { under += (0 - under) * ease(dt, 18); if (under < 0.03) shownRow = pick; } else under += ((pick < NONE ? 1 : 0) - under) * ease(dt, pick < NONE ? 7 : 12); if (under < 0.003 && pick === NONE) under = 0;
       S.uRow.value.set(LIST[shownRow] ?? 0, under, 0, 0); ray.w += ((pick < NONE ? 1 : 0) - ray.w) * (still ? 1 : ease(dt, 8)); if (pick < NONE) { const [cx, cy] = COINS[pick], want = Math.atan2(cy - 572, cx - 960); ray.a = ray.w < 0.05 ? want : ray.a + (want - ray.a) * ease(dt, 7); } S.uRay.value.set(Math.cos(ray.a), Math.sin(ray.a), ray.w);
-      S.uTall.value = laid ? 1 - ramp(V.p, 0.014, 0.036) * (1 - ramp(V.p, 0.14, 0.165)) : 0;
+      S.uTall.value = laid ? 1 : 0;
     },
   };
 }
 
 export default {
   art: { paper: ['paper.avif'], type: ['type.avif'], hands: ['hands.avif'], relief: ['relief.png', 'field'], halo: ['halo.avif'], marks: ['marks.avif', 'sharp'], words: ['words.avif'], figs: ['figs.avif'], say: ['say.avif', 'sharp'], sky: ['sky.avif'], dots: ['dust.bin', 'bytes'], land: ['land.bin', 'bytes'], grain: ['grain.png', 'image'] },
-  wide: WIDE, tall: TALL, next: NEXT, background: 0x0d0c0b, build, dark: true,   // dark: only its first view is the printed page
+  wide: WIDE, tall: TALL, phone: PHONE, next: NEXT, background: 0x0d0c0b, build, dark: true,   // dark: only its first view is the printed page
 };

@@ -2,7 +2,7 @@
 import { BufferGeometry, BufferAttribute, InterleavedBuffer, InterleavedBufferAttribute, Vector2, Vector3, Vector4, Quaternion, DoubleSide } from 'three';
 import { clamp, mix, smooth, ramp, rand } from '../lib/stage.js';
 import * as glsl from './shaders.js';
-import { WIDE, TALL, NEXT } from './story.js';
+import { WIDE, TALL, PHONE, NEXT } from './story.js';
 import { DESK } from '../lib/leaf.js';
 
 const HOME = new Vector3(), HEART = [600, 352, 78];   // the middle of the hollow head
@@ -146,4 +146,4 @@ function build(ctx) {
   };
 }
 
-export default { art: { paper: ['paper.avif'], type: ['type.avif'], head: ['head.avif'], fates: ['fates.avif'], dial: ['dial.avif'], shadow: ['shadow.png', 'field'], shards: ['shards.bin', 'bytes'] }, wide: WIDE, tall: TALL, next: NEXT, background: 0x0d0c0b, build };
+export default { art: { paper: ['paper.avif'], type: ['type.avif'], head: ['head.avif'], fates: ['fates.avif'], dial: ['dial.avif'], shadow: ['shadow.png', 'field'], shards: ['shards.bin', 'bytes'] }, wide: WIDE, tall: TALL, phone: PHONE, next: NEXT, background: 0x0d0c0b, build };

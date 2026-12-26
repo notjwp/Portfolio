@@ -57,6 +57,9 @@ const nextFrame = () => new Promise((r) => requestAnimationFrame(r)), wait = (ms
 
 // posters: [{ id (also its folder), length (screens x 100), own (it has a still of its own for tall windows), art, wide, tall, next?, background, build, ready? }]
 // The page arrives in its still form (class "still"), which needs no code at all; Posters.astro takes that off again if there may be motion.
+// phone: [[screens of scroll, how far the story is], ...]. In a tall window the scroll is not one even ride: every poster has a path of its own, and the word 'leaf' in it is
+//   where its sheet of text (Leaf.astro) comes up over the picture. While that covers the window nothing is drawn, and behind it the next poster takes the place of this one.
+//   Only where no sheet lies between two posters does the story carry on into the next one
 // next: how the story carries on when another poster follows: { from, wide, tall } and one of
 //   door                 the next one is seen through a door on this one, and the camera goes in
 //   at, under: { seen }  the next one lies under this one, which clears away. Its scene does the clearing. seen: from when on there is something to see (0..1)
@@ -80,13 +83,34 @@ async function run(posters, root) {
   const cue = document.getElementById('cue'), word = (text) => { if (cue && cue.textContent !== text) cue.textContent = text; };
   if (posters.length > 1) root.classList.add('chain');
   // ---- one long ride. Each poster has a stretch of it, measured in screens of scroll
-  const chain = posters.length > 1, units = posters.map((p) => p.length / 100 - 1), ends = posters.map((p, i) => (chain && p.next && i < posters.length - 1 ? p.next.door?.at ?? p.next.at : 1)), start = []; let total = 0;
-  units.forEach((u, i) => { start.push(total); total += u * ends[i]; }); main.style.height = `${(total + 1) * 100}vh`;
-  const unit = () => main.offsetHeight / (total + 1), wanted = () => clamp(scrollY / unit(), 0, total);
+  // pos, all through this file: how far along that ride we are.   path: [scrollY, pos] at every point where the speed changes, in a tall window   cover: [from, to, which poster] while a sheet hides everything
+  const chain = posters.length > 1, leaves = posters.map((p) => document.querySelector(`.leaf[data-for="${p.id}"]`)); let units = [], ends = [], start = [], total = 0, path = null, cover = [], tops = [];
+  const runsOn = (i) => chain && !!posters[i].next && i < posters.length - 1 && (!tall || posters[i].phone.at(-1) !== 'leaf');
+  const measure = () => {
+    path = null; cover = []; start = []; tops = []; total = 0;
+    if (!tall || !chain) { units = posters.map((p) => p.length / 100 - 1); ends = posters.map((p, i) => (runsOn(i) ? p.next.door?.at ?? p.next.at : 1)); units.forEach((u, i) => { start.push(total); total += u * ends[i]; }); main.style.height = `${(total + 1) * 100}vh`; return; }
+    path = []; units = []; ends = []; let y = 0, shut = false;   // shut: a sheet still covers the window when this poster begins
+    posters.forEach((p, i) => {
+      const steps = p.phone.filter((v) => v !== 'leaf'); ends[i] = steps.at(-1)[1]; units[i] = steps.at(-1)[0] / ends[i]; start[i] = total; tops[i] = y + (shut ? H : 0); let from = y, last = 0, gone = 0;
+      for (const v of p.phone) {
+        if (v !== 'leaf') { shut = false; [last] = v; y = from + (last - gone) * H; path.push([y, total + v[1] * units[i]]); continue; }
+        const n = leaves[i], tallness = n.offsetHeight; n.style.top = `${Math.round(y)}px`; const free = y + Math.max(0, tallness - H); cover.push([y, free, i]); path.push([free, path.at(-1)[1]]); from = y = free; gone = last; shut = true;
+      }
+      total += units[i] * ends[i];
+    });
+    main.style.height = `${Math.round(y + H)}px`;
+  };
+  const unit = () => main.offsetHeight / (total + 1);
+  const wanted = () => { if (!path) return clamp(scrollY / unit(), 0, total); const y = scrollY; let i = 0; while (i < path.length - 2 && y > path[i + 1][0]) i++; const [a, u] = path[i], [b, v] = path[i + 1]; return b > a ? mix(u, v, clamp((y - a) / (b - a))) : v; };
+  // where to scroll to for this point of that story
+  const yOf = (i, p) => { const want = start[i] + clamp(p, 0, ends[i]) * units[i]; if (!path) return want * unit(); if (p < 0.01) return tops[i]; const k = path.findIndex(([, v], n) => n && v >= want && v > path[n - 1][1]); if (k < 1) return topOf(i); const [a, u] = path[k - 1], [b, v] = path[k]; return mix(a, b, (want - u) / (v - u)); };
+  // a tablet sees more to the sides than a phone: the picture must not reach into the text half (poster.right), which would be cut off there
+  const held = (stops, { right }) => (tall && right ? stops.map((v) => { const w = Math.max(v.box[3] * (W / H), v.box[2]) * 1.03; return { ...v, box: [Math.min(v.box[0], right - w / 2), ...v.box.slice(1)] }; }) : stops);
+  const topOf = (i) => (path ? tops[i] : start[i] * unit()), covered = () => cover.find(([a, b]) => b > a && scrollY >= a - 0.5 && scrollY <= b + 0.5);
   const section = (s) => { let i = 0; while (i < posters.length - 1 && s >= start[i + 1]) i++; return i; };
   const story = (i, s) => (units[i] ? clamp((s - start[i]) / units[i], 0, ends[i]) : 0);   // a page of one screen has nothing to scroll
 
-  let W = 0, H = 0, tall = false, dpr = Math.min(devicePixelRatio || 1, 2), hold = false;
+  let W = 0, H = 0, tall = false, dpr = Math.min(devicePixelRatio || 1, small ? 1.75 : 2), hold = false;
   const ptr = { x: 0, y: 0, tx: 0, ty: 0, at: -1e9, on: false };
   const list = posters.map((poster) => ({ poster, state: 'off', fade: 0, edge: new Vector4(0, 0, 1920, 1200), tour: null, flat: null, V: {}, camera: new PerspectiveCamera(FOV, 1, 20, 20000), aim: new Vector3(), up: new Vector3(), lean: { x: 0, y: 0 }, slip: { x: 0, y: 0 }, mouse: { x: 0, y: 0, tx: 0, ty: 0, at: -1e9, on: false } }));
 
@@ -248,25 +272,29 @@ async function run(posters, root) {
   const resize = (force) => {
     const w = innerWidth, h = canvas.clientHeight || innerHeight;
     if (!force && w === W && Math.abs(h - H) < 2) return;
-    const was = tall; W = w; H = h; tall = W / H < 0.85; if (was !== tall) for (const it of list) { it.flat?.t.dispose(); it.flat = null; } renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
-    const side = tall ? 'tall' : 'wide', tours = buildTours(list.map(({ poster }, i) => { const next = chain && i < list.length - 1 && poster.next; return { unit: units[i], door: next?.door, stops: next ? [...poster[side].filter((v) => v.at < next.from), ...next[side]] : poster[side] }; }), W / H, TAN);
-    list.forEach((it, i) => { it.tour = tours[i]; it.over = i < list.length - 1 ? it.poster.next?.at : undefined; it.home = tours[i].home; it.fit(); });
+    const was = tall, turned = W && chain && was !== w / h < 0.85, on = Math.max(shown, 0), stay = turned && [on, (pos - start[on]) / units[on]]; W = w; H = h; tall = W / H < 0.85; if (was !== tall) for (const it of list) { it.flat?.t.dispose(); it.flat = null; } renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
+    measure();
+    const side = tall ? 'tall' : 'wide', tours = buildTours(list.map(({ poster }, i) => { const next = runsOn(i) && poster.next; return { unit: units[i], door: next?.door, stops: held(next ? [...poster[side].filter((v) => v.at < next.from), ...next[side]] : poster[side], poster) }; }), W / H, TAN);
+    list.forEach((it, i) => { it.tour = tours[i]; it.over = runsOn(i) ? it.poster.next.at : undefined; it.home = tours[i].home; it.fit(); });
+    if (turned) requestAnimationFrame(() => { scrollTo(0, Math.ceil(yOf(stay[0], stay[1]))); pos = wanted(); });   // a phone that is turned stays where it was
   };
   addEventListener('resize', () => resize());
+  // the sheets grow when their letters arrive, or when someone wants them larger
+  const grown = new ResizeObserver(() => { if (path) { measure(); if (covered()) pos = wanted(); } }); for (const n of leaves) if (n) grown.observe(n);
 
   // ---- pointer and keys
   let at = 0, diving = false, moved = -1e9, pos = 0;
   const point = (x, y) => { ptr.tx = (x / W) * 2 - 1; ptr.ty = 1 - (y / H) * 2; ptr.at = performance.now(); ptr.on = true; };
   addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') point(e.clientX, e.clientY); }, { passive: true });
-  for (const n of ['touchstart', 'touchmove']) addEventListener(n, (e) => { const t = e.touches[0]; if (t) point(t.clientX, t.clientY); }, { passive: true });
+  if (!small) for (const n of ['touchstart', 'touchmove']) addEventListener(n, (e) => { const t = e.touches[0]; if (t) point(t.clientX, t.clientY); }, { passive: true });
   addEventListener('touchend', () => { ptr.on = false; }, { passive: true });
   document.addEventListener('mouseleave', () => { ptr.on = false; });
-  addEventListener('click', (e) => { point(e.clientX, e.clientY); const it = list[at]; if (it.state === 'ready') { it.point(); it.show.click?.(performance.now()); } });
+  addEventListener('click', (e) => { if (e.target.closest?.('.leaf')) return; point(e.clientX, e.clientY); const it = list[at]; if (it.state === 'ready') { it.point(); it.show.click?.(performance.now()); } });
   addEventListener('keydown', (e) => { const it = list[at]; if (it.state === 'ready') it.show.key?.(e); });
 
   // ---- jumping to another poster is a cut, not a ride through everything in between
   let cut = 0;
-  const jump = (i) => { if (cut) return; cut = performance.now() + 170; canvas.style.opacity = 0; scrollTo(0, Math.ceil(start[i] * unit())); };
+  const jump = (i) => { if (cut) return; cut = performance.now() + 170; canvas.style.opacity = 0; scrollTo(0, Math.ceil(topOf(i))); };
   const go = (id) => { const i = posters.findIndex((p) => p.id === id); if (i < 0 || !chain) return false; jump(i); history.replaceState(null, '', '#' + id); return true; }, hand = (on) => { if (chain && hand.on !== on) { hand.on = on; canvas.style.cursor = on ? 'pointer' : ''; } };
   addEventListener('hashchange', () => { const i = posters.findIndex((p) => '#' + p.id === location.hash); if (i >= 0) jump(i); });
   document.addEventListener('click', (e) => { const a = e.target.closest?.('a[href^="#"]'); if (a && go(a.hash.slice(1))) { e.preventDefault(); e.stopPropagation(); } }, true);
@@ -292,7 +320,10 @@ async function run(posters, root) {
     if (seen > 0) { renderer.clearDepth(); next.follow(it); next.draw(now, dt); if (seen < 1) { u.uA.value = 1 - seen; u.uVeil.value = 0; renderer.render(door.s, it.camera); } }
   };
   const frame = (now, dt) => {
-    const want = wanted();
+    const want = wanted(), under = covered();
+    if (under) {   // a sheet lies over everything: no need to draw, only to get the next poster ready
+      if (cut) { cut = 0; canvas.style.opacity = ''; } heading = want >= pos ? 1 : -1; pos = want; const i = Math.min(under[2] + (scrollY > (under[0] + under[1]) / 2 ? 1 : 0), section(pos)); if (i !== at) { at = i; liveSince = now; } diving = false; tell(under[2]); if (!hold) keep(now); return false;
+    }
     if (cut) { if (now >= cut) { cut = 0; pos = want; canvas.style.opacity = ''; } }
     else if (Math.abs(want - pos) > 4 && section(want) !== section(pos)) { cut = now + 170; canvas.style.opacity = 0; }
     else { const d = (want - pos) * ease(dt, 7); if (Math.abs(want - pos) > 0.004) { moved = now; heading = d > 0 ? 1 : -1; } pos = Math.abs(want - pos) < 0.0004 ? want : pos + d; }
@@ -301,38 +332,42 @@ async function run(posters, root) {
     const inside = it.V.dive, on = inside > 0.6 ? i + 1 : i; if (on !== at) { at = on; liveSince = now; } diving = inside > 0 && inside < 1;
     if (heading > 0 && at === list.length - 1) heading = -1; if (heading < 0 && at === 0) heading = 1;
     root.classList.toggle('moved', pos > 0.075);
-    if (shown !== at) { shown = at; root.dataset.at = posters[at].id; hand(false); canvas.setAttribute('aria-label', document.querySelector(`#${posters[at].id} img`).alt); root.dispatchEvent(new CustomEvent('poster', { detail: posters[at].id })); }
+    tell(at);
     const bare = it.state !== 'ready' && !it.flat; if (bare !== waiting) { waiting = bare; root.classList.toggle('waiting', bare); word(bare ? 'loading' : 'scroll'); }
-    if (!hold) keep(now);
+    if (!hold) keep(now); return true;
+  };
+  const tell = (at) => {
+    if (shown !== at) { shown = at; root.dataset.at = posters[at].id; hand(false); canvas.setAttribute('aria-label', document.querySelector(`#${posters[at].id} img`).alt); root.dispatchEvent(new CustomEvent('poster', { detail: posters[at].id })); }
   };
   let shown = -1, waiting = false;
 
   // ---- keep it smooth: if frames start slipping, draw a little less sharply
   const meter = query.has('fps') ? document.body.appendChild(Object.assign(document.createElement('div'), { id: 'fps' })) : null;
+  const FULL = small ? 30 : 60, LIMIT = small ? 20 : 8.9;   // a phone is asked for 50 frames a second at the very least, and is helped sooner
   let best = 99, slow = 0, count = 0, sum = 0, worst = 0, last = performance.now();
   const pace = (ms) => {
     if (ms > 100) return;
     count++; sum += ms; worst = Math.max(worst, ms);
-    if (count < 60) return;
+    if (count < FULL) return;
     const avg = sum / count; best = Math.min(best, avg);
     if (meter) meter.textContent = `${Math.round(1000 / avg)} fps  worst ${worst.toFixed(1)} ms  ${dpr.toFixed(2)}x`;
-    slow = avg > Math.max(best * 1.3, 8.9) ? slow + 1 : 0;
-    if (slow >= 3 && dpr > 1) { dpr = Math.max(1, dpr - 0.2); slow = 0; resize(true); }
+    slow = avg > (small ? LIMIT : Math.max(best * 1.3, LIMIT)) ? slow + 1 : 0;
+    if (slow >= (small ? 2 : 3) && dpr > 1) { dpr = Math.max(1, dpr - (small ? 0.25 : 0.2)); slow = 0; resize(true); }
     count = sum = worst = 0;
   };
   const loop = (now) => {
     const ms = now - last; last = now;
-    if (!document.hidden && !hold) { pace(ms); frame(now, Math.min(ms / 1000, 0.05)); }
+    if (!document.hidden && !hold && frame(now, Math.min(ms / 1000, 0.05))) pace(ms);
     requestAnimationFrame(loop);
   };
 
   // ---- go. The first poster on screen is loaded straight away, the rest wait their turn
   resize(true);
-  const first = posters.findIndex((p) => '#' + p.id === location.hash); if (first > 0 && scrollY < 2) scrollTo(0, Math.ceil(start[first] * unit()));
+  const first = posters.findIndex((p) => '#' + p.id === location.hash); if (first > 0 && scrollY < 2) scrollTo(0, Math.ceil(topOf(first)));
   pos = wanted(); at = section(pos);
   document.querySelectorAll('.flat').forEach((el) => el.classList.toggle('first', el.id === posters[at].id));
   if (query.has('test')) window.poster = {
-    renderer, list, ptr, frame, jump, mouse: ptr, hold: (v) => { hold = v; }, prepare, where: (p, i = at) => (start[i] + p * units[i]) * unit(), start, units, ends, total,
+    renderer, list, ptr, frame, jump, mouse: ptr, hold: (v) => { hold = v; }, prepare, where: (p, i = at) => (start[i] + p * units[i]) * unit(), topOf, get path() { return path; }, get cover() { return cover; }, get start() { return start; }, get units() { return units; }, get ends() { return ends; }, get total() { return total; }, get dpr() { return dpr; },
     view: { get p() { return story(at, pos); }, set p(v) { pos = start[at] + v * units[at]; }, get pos() { return pos; }, set pos(v) { pos = v; } },
     get at() { return at; }, get show() { return list[at].show; }, get V() { return list[at].V; }, get U() { return list[at].U; }, get scene() { return list[at].scene; }, get diving() { return diving; },
   };
