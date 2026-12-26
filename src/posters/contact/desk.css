@@ -1,0 +1,92 @@
+/* one unit of the poster in pixels. The two boxes are laid out in it, so they are part of the page at any size */
+#desk{--u:calc(min(100vw,160vh)/1920);--bone:#e8e4d9;--gold:#f0b93a;--plate:#131210;color:var(--bone);font:500 calc(21*var(--u))/1.2 Grenze,Georgia,serif;font-variant-numeric:lining-nums}
+@supports (height:1lvh){#desk{--u:calc(min(100vw,160lvh)/1920)}}
+#desk *{box-sizing:border-box;margin:0;padding:0}
+#desk .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#desk .box{will-change:transform,opacity;position:fixed;left:calc(50vw + (var(--x) - 960)*var(--u));top:calc(50vh + (var(--y) - 600)*var(--u));width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));transform-origin:0 0;background:var(--plate);border:max(1px,calc(2*var(--u))) solid var(--bone);box-shadow:0 calc(10*var(--u)) calc(26*var(--u)) rgba(0,0,0,.55)}
+@supports (height:1lvh){#desk .box{top:calc(50lvh + (var(--y) - 600)*var(--u))}}
+html:not(.live):not(.still) #desk .box{opacity:0}
+.still #desk .box{position:absolute}
+@media (min-aspect-ratio:85/100){.still #desk{position:absolute;inset:0}}
+/* with the other pages before it: nothing of this is there until the page is */
+@media (min-aspect-ratio:85/100){.chain:not([data-at=contact]) #desk .box{visibility:hidden!important}}
+.chain:not([data-at=contact]) #desk .sign{visibility:hidden!important}
+#desk a{color:inherit;text-decoration:none}
+/* the buttons: see button.js. b: their own unit */
+#desk .btn{--b:var(--u);appearance:none;position:relative;display:inline-grid;place-items:center;flex:none;height:calc(64*var(--b));padding:0 calc(34*var(--b));border:0;border-radius:0;background:none;color:#0a0907;font:600 calc(27*var(--b))/1 Grenze,Georgia,serif;white-space:nowrap;cursor:pointer;isolation:isolate;-webkit-tap-highlight-color:transparent}
+#desk .btn i{position:absolute;inset:0;font-style:normal;transition:transform .26s cubic-bezier(.2,1.5,.35,1);pointer-events:none}
+/* two real pieces, not one that is clipped: clipping cost a late frame when the boxes first fade */
+#desk .btn .half{background:var(--face) 0 0/100% calc(64*var(--b)) no-repeat}
+#desk .btn .up{bottom:calc(23*var(--b))}#desk .btn .low{top:calc(40*var(--b));background-position:0 calc(-40*var(--b))}
+#desk .btn b{position:absolute;left:0;right:0;top:calc(11*var(--b));text-align:center;font-weight:600;letter-spacing:.005em}
+#desk .btn svg{position:absolute;left:50%;top:calc(6.5*var(--b));height:calc(3*var(--b));transform:translateX(-50%);overflow:visible}
+#desk .btn path{fill:none;stroke:#0a0907;stroke-width:2.5;stroke-linecap:round}
+#desk .btn .size{visibility:hidden}
+#desk .btn .plate{background:var(--one) 0 0/100% 100% no-repeat;transform:translateX(calc(-4*var(--b)))}
+#desk .btn .plate.two{background-image:var(--two);transform:translateX(calc(4*var(--b)))}
+#desk .btn .core{inset:calc(32*var(--b)) calc(9*var(--b)) calc(17*var(--b));background:var(--core) 50% calc(-32*var(--b))/calc(100% + 18*var(--b)) calc(64*var(--b)) no-repeat;transform:none}
+@media (hover:hover){#desk .btn:hover .up{transform:translate(calc(-3*var(--b)),calc(-5*var(--b)))}#desk .btn:hover .low{transform:translate(calc(5*var(--b)),calc(4*var(--b)))}#desk .btn:hover .one{transform:translateX(calc(-10*var(--b)))}#desk .btn:hover .two{transform:translateX(calc(11*var(--b)))}}
+#desk .btn:focus-visible .up{transform:translate(calc(-3*var(--b)),calc(-5*var(--b)))}#desk .btn:focus-visible .low{transform:translate(calc(5*var(--b)),calc(4*var(--b)))}
+#desk .btn:active i{transform:none;transition-duration:.05s}
+#desk .btn.jolt .up{animation:up .34s steps(1)}#desk .btn.jolt .low{animation:low .34s steps(1)}#desk .btn.jolt .one{animation:low .34s steps(1) reverse}#desk .btn.jolt .two{animation:up .34s steps(1) reverse}
+@keyframes up{0%{transform:translateX(calc(-15*var(--b)))}28%{transform:translateX(calc(9*var(--b)))}52%{transform:translateX(calc(-6*var(--b)))}76%{transform:translateX(calc(3*var(--b)))}}
+@keyframes low{0%{transform:translateX(calc(17*var(--b)))}28%{transform:translateX(calc(-11*var(--b)))}52%{transform:translateX(calc(7*var(--b)))}76%{transform:translateX(calc(-3*var(--b)))}}
+#desk .btn[disabled]{opacity:.6;cursor:default}
+@media (prefers-reduced-motion:reduce){#desk .btn i{transition:none;animation:none!important}}
+#desk :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#desk .btn:focus-visible{outline-color:var(--bone);outline-offset:9px}
+#desk ::selection{background:var(--gold);color:#0a0907}
+/* the ways to reach him */
+#desk .reach{display:flex;flex-direction:column}
+#desk .reach header{display:flex;align-items:center;justify-content:space-between;gap:calc(16*var(--u));padding:0 calc(16*var(--u));flex:1 1 auto;border-bottom:max(1px,calc(1.4*var(--u))) solid var(--bone)}
+#desk .mail{font-size:calc(42*var(--u));font-weight:600;line-height:1.1;overflow-wrap:anywhere;transition:color .15s}
+#desk .mail:hover{color:var(--gold)}
+#desk ul{list-style:none;padding:calc(6*var(--u)) 0}
+#desk li a{display:flex;align-items:baseline;gap:calc(12*var(--u));padding:calc(12.5*var(--u)) calc(16*var(--u));font:700 calc(18*var(--u))/1.2 'Geist Mono',ui-monospace,monospace;transition:color .12s}
+#desk li i{flex:1;align-self:center;height:calc(4*var(--u));margin:0 calc(6*var(--u));background-repeat:repeat-x;background-size:calc(var(--w)*var(--u)) 100%;opacity:.62;transition:opacity .15s}
+#desk li small{font:500 calc(14.5*var(--u))/1.2 'Geist Mono',ui-monospace,monospace}
+#desk li a:hover,#desk li a:focus-visible{color:var(--gold)}#desk li a:hover i,#desk li a:focus-visible i{opacity:1;animation:wire 2.6s linear infinite}@keyframes wire{to{background-position-x:calc(var(--w)*var(--u))}}
+@media (prefers-reduced-motion:reduce){#desk li a i{animation:none!important}}
+/* the message */
+#desk .write{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;gap:calc(12*var(--u)) calc(22*var(--u));padding:calc(15*var(--u)) calc(18*var(--u)) calc(16*var(--u))}
+#desk .write.direct{grid-template-columns:1fr 1fr 1.2fr}
+#desk label{display:flex;flex-direction:column;min-width:0}
+#desk label span{font:700 calc(14.5*var(--u))/1.2 'Geist Mono',ui-monospace,monospace}
+#desk .wide,#desk .foot{grid-column:1/-1}
+#desk input:not([type=checkbox]),#desk textarea{width:100%;background:none;border:0;border-bottom:max(1px,calc(1.4*var(--u))) solid rgba(232,228,217,.45);border-radius:0;color:var(--bone);font:500 calc(22*var(--u))/1.25 Grenze,Georgia,serif;padding:calc(5*var(--u)) 0 calc(6*var(--u));outline:0;caret-color:var(--gold);transition:border-color .15s}
+#desk textarea{flex:1;min-height:0;resize:none;scrollbar-width:thin;scrollbar-color:var(--bone) transparent}
+#desk ::placeholder{color:var(--bone);opacity:.56}
+#desk input:hover,#desk textarea:hover{border-color:var(--bone)}
+#desk input:focus-visible,#desk textarea:focus-visible{outline:0}
+#desk input:focus,#desk textarea:focus{border-color:var(--gold);box-shadow:0 calc(1.4*var(--u)) 0 var(--gold)}
+#desk .foot{display:flex;align-items:center;gap:calc(18*var(--u))}
+#desk .foot p{flex:1;font-size:calc(19*var(--u));line-height:1.18}
+#desk .foot p a{border-bottom:1px solid currentColor}
+#desk .foot .said{color:var(--gold)}
+#desk .trap{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+/* the names in the gaps of the stone */
+#desk .sign{position:fixed;left:0;top:0;width:calc(1728*var(--u));height:calc(120*var(--u));display:flex;align-items:center;justify-content:space-between;transform-origin:0 0;opacity:0;visibility:hidden;will-change:transform,opacity}
+#desk .sign b{font-weight:600;font-size:calc(104*var(--u));line-height:1;transition:color .15s}
+#desk .sign small{max-width:calc(440*var(--u));text-align:right;text-wrap:balance;font:500 calc(27*var(--u))/1.35 'Geist Mono',ui-monospace,monospace;transition:color .15s}
+#desk .sign:hover b,#desk .sign:hover small{color:var(--gold)}
+.still #desk .sign{display:none}
+/* a phone: the picture first, and the boxes on a sheet of their own that comes up over it. Everything at a size for reading and for fingers */
+@media (max-aspect-ratio:85/100){
+  #desk{--u:1px;position:relative;z-index:2;display:flex;flex-direction:column;gap:22px;padding:26px 18px calc(74px + env(safe-area-inset-bottom));background:#0d0c0b;border-top:2px solid var(--bone);font-size:18px}
+  #desk .box,.still #desk .box{position:static;width:auto;height:auto;box-shadow:none;opacity:1!important;visibility:visible!important;transform:none!important}
+  #desk .write{order:-1;grid-template-columns:1fr!important;gap:20px;padding:20px 18px 18px}
+  #desk .write textarea{min-height:132px;flex:none}
+  #desk input:not([type=checkbox]),#desk textarea{font-size:19px;padding:8px 0 9px}
+  #desk label span{font-size:14px}
+  #desk .foot{flex-direction:column;align-items:stretch;gap:12px}
+  #desk .foot p{font-size:17px;flex:none}
+  #desk .btn{--b:1.05px;width:100%}
+  #desk .reach header{flex-direction:column;align-items:stretch;gap:14px;padding:18px}
+  #desk .mail{font-size:clamp(24px,7.2vw,38px)}
+  #desk li a{flex-wrap:wrap;gap:4px 12px;padding:14px 18px;font-size:16px}
+  #desk li i{display:none}#desk li small{width:100%;font-size:13px}
+  #desk .sign{--v:min(100vw/555,100vh/1200);width:calc(520*var(--v));height:calc(68*var(--v));z-index:-1}
+  @supports (height:1lvh){#desk .sign{--v:min(100vw/555,100lvh/1200)}}
+  #desk .sign b{font-size:calc(52*var(--v))}#desk .sign small{font-size:calc(18.5*var(--v));max-width:calc(270*var(--v))}
+  #desk.past .sign{opacity:0!important;pointer-events:none!important}
+}
