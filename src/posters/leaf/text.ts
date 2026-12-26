@@ -25,11 +25,11 @@ export interface Words {
 
 export const words: Record<string, Words> = {
   chatbot: {
-    open: 'Ask in thine own tongue, and it shall search in all seven.',
-    fig: 'Seven travellers, seven languages, one library.',
-    alt: 'Engraving: seven travellers from seven countries stand in a library full of scrolls. One man on a ladder holds up the right one.',
+    open: 'Ask in thine own tongue, and it shall search in many.',
+    fig: 'Travellers from every land, one library.',
+    alt: 'Engraving: travellers from many countries stand in a library full of scrolls. One man on a ladder holds up the right one.',
     numbers: [
-      ['7', 'languages, every answer with its source'],
+      ['Many', 'languages, every answer with its source'],
       ['40,480', 'documents searched'],
       ['0.90', 'right passage found in the top five'],
       ['0.29 to 0.77', 'the same, for Hindi typed in English letters'],

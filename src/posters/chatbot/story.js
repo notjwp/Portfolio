@@ -15,7 +15,7 @@ export const BEAT = {
   row: [0.724, 0.756], said: [0.754, 0.778],
   melt: [0.778, 0.82], back: [0.982, 0.999],   // Hermes comes apart into letters, and is whole again
 };
-// the letters spell "source", in four of the seven languages. [when, shape], see letterVert
+// the letters spell "source", in four languages. [when, shape], see letterVert
 export const SPELL = [[0.796, 0], [0.83, 1], [0.846, 1], [0.87, 2], [0.883, 2], [0.907, 3], [0.92, 3], [0.944, 4], [0.96, 4], [0.986, 5]];
 
 // where the ribbon goes: x, y, height. It turns over at `gate`, between the two circles on the halo
