@@ -26,12 +26,12 @@ for (const b of el.querySelectorAll('.copy')) b.addEventListener('click', async 
 form.addEventListener('input', (e) => { const c = e.data?.at(-1); if (c) desk.onLetter?.(c); });
 const say = (text, address) => { note.className = 'said'; note.textContent = text; if (address) { const a = document.createElement('a'); a.href = gmail(); a.target = '_blank'; a.rel = 'noopener'; a.textContent = T.email; note.append(' ', a, '.'); } };
 form.addEventListener('submit', async (e) => {
-  e.preventDefault(); const data = new FormData(form), get = (n) => String(data.get(n) ?? '').trim(), name = get('name'), subject = get('subject') || `Hello from ${name}`, message = get('message');
+  e.preventDefault(); const data = new FormData(form), get = (n) => String(data.get(n) ?? '').trim(), name = get('name'), subject = get('su') || `Hello from ${name}`, message = get('body');
   if (!direct) { desk.onSend?.(message); say(how.sent, true); window.open(gmail(subject, `${message}\n\n— ${name}`), '_blank', 'noopener'); return; }
   if (data.get('botcheck')) { form.reset(); say(how.sent); return; }
   send.disabled = true; label(send, T.sending);
   try {
-    const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ access_key: T.key, subject: `Portfolio: ${subject}`, from_name: `${name} via the portfolio`, name, email: get('email'), building: get('subject'), message }) });
+    const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ access_key: T.key, subject: `Portfolio: ${subject}`, from_name: `${name} via the portfolio`, name, email: get('email'), building: get('su'), message }) });
     if (!r.ok || !(await r.json().catch(() => ({}))).success) throw new Error('not sent'); form.reset(); say(how.sent); desk.onSend?.(message);
   } catch { say(how.failed, true); } finally { send.disabled = false; label(send, T.send); }
 });
@@ -41,4 +41,4 @@ export function hold(ctx, z, seen) { for (const [n, [x, y]] of boxes) if (ctx.ta
 // the line in a gap of the stone: x of its left end, y of its middle, z above the page. The name on the left, the rest on the right
 export function sign(i, ctx, x, y, z, seen) { const n = signs[i]; pin(n, ctx, x, y - (ctx.tall ? 34 : 60), z, seen); put(n, 'pointerEvents', seen > 0.6 ? 'auto' : 'none'); }
 // the page without motion: the boxes belong to the picture, wherever on the page that is
-export function still() { document.getElementById('contact').append(el); }
+export function still() { for (const [n] of boxes) unpin(n); for (const n of signs) unpin(n); document.getElementById('contact').append(el); }

@@ -35,12 +35,14 @@ export const tray = (...panels) => `${FLOOR}. * smoothstep(20., 320., vP.y - uLe
 // Pictures are fetched and unpacked in a worker, away from the scrolling; if there can be no worker it happens here
 const unpack = async ({ url, bytes, scale }) => {
   const got = await fetch(url); if (!got.ok) throw new Error(`${got.status} ${url}`);
-  if (bytes) { const raw = await got.arrayBuffer(), h = new Uint8Array(raw, 0, 2); return h[0] === 31 && h[1] === 139 ? new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : raw; }
+  if (bytes) { const raw = await got.arrayBuffer(), h = new Uint8Array(raw, 0, 2); return h[0] === 31 && h[1] === 139 ? typeof DecompressionStream === 'undefined' ? unzip(raw) : new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : raw; }
   const opt = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }, b = await createImageBitmap(await got.blob(), opt);
   if (scale === 1) return b;
   const less = await createImageBitmap(b, { ...opt, resizeWidth: Math.round(b.width * scale), resizeHeight: Math.round(b.height * scale), resizeQuality: 'high' });
   b.close(); return less;
 };
+// phones from before 2023 cannot unzip by themselves. The worker does not know this function: it fails there, and the work is done here
+const unzip = async (raw) => { const { gunzipSync } = await import('three/examples/jsm/libs/fflate.module.js'), out = gunzipSync(new Uint8Array(raw)); return out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength); };
 const jobs = new Map(); let helper = null, jobId = 0;
 const here = (job, message) => { jobs.delete(message); unpack(job.ask).then(job.done, job.fail); };
 try {
@@ -48,12 +50,14 @@ try {
   helper.onmessage = ({ data }) => { const job = jobs.get(data.id); if (!job) return; if (data.out) { jobs.delete(data.id); job.done(data.out); } else here(job, data.id); };
   helper.onerror = () => { helper = null; for (const [id, job] of [...jobs]) here(job, id); };
 } catch { helper = null; }
-const load = (url, { bytes = false, scale = 1 } = {}) => {
+const once = (url, { bytes = false, scale = 1 } = {}) => {
   const ask = { id: ++jobId, bytes, scale, url: new URL(url, location.href).href };   // the worker has no address of its own to start from
   if (!helper) return unpack(ask);
   return new Promise((done, fail) => { jobs.set(ask.id, { ask, done, fail }); helper.postMessage(ask); });
 };
 const nextFrame = () => new Promise((r) => requestAnimationFrame(r)), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// one lost request on a train must not cost the whole scene. A picture this browser cannot read stays unreadable, though
+const load = async (url, how) => { for (let go = 0; ; go++) try { return await once(url, how); } catch (e) { if (go === 2 || e.name === 'InvalidStateError') throw e; await wait(500 * 3 ** go); } };
 
 // posters: [{ id (also its folder), length (screens x 100), own (it has a still of its own for tall windows), art, wide, tall, next?, background, build, ready? }]
 // The page arrives in its still form (class "still"), which needs no code at all; Posters.astro takes that off again if there may be motion.
@@ -65,17 +69,28 @@ const nextFrame = () => new Promise((r) => requestAnimationFrame(r)), wait = (ms
 //   at, under: { seen }  the next one lies under this one, which clears away. Its scene does the clearing. seen: from when on there is something to see (0..1)
 //   at, over: { full }   the next one is laid over this one and does that itself: V.come goes from 0 to 1. full: from when on nothing of this one is left
 export function stage(posters) {
-  const root = document.documentElement;
+  const root = document.documentElement; root.classList.add('js', 'started'); try { sessionStorage.removeItem('again'); } catch { /* not allowed: nothing to forget */ }   // see Posters.astro
   // no motion, or no WebGL: the posters themselves, and on phones one page above the other
   const still = () => { root.classList.add('still'); for (const p of posters) p.still?.(); };
-  if (root.classList.contains('still')) still();
-  else run(posters, root).catch((e) => { console.error(e); still(); });
+  if (root.classList.contains('still')) return still();
+  // it can also go wrong later: a picture does not arrive, or a phone takes the graphics memory back. Then everything the engine has set is taken off again,
+  // or the sheets would stay where its long ride had put them, thousands of pixels below their pictures. You stay at the poster, or the line, you were at
+  const life = { on: true, at: null }, leaves = [...document.querySelectorAll('.leaf')];
+  const fall = (e) => {
+    if (!life.on) return; life.on = false; console.error(e);
+    const read = root.classList.contains('live') && leaves.find((n) => { const r = n.getBoundingClientRect(); return r.height > 1 && r.top < innerHeight / 2 && r.bottom > innerHeight / 2; }), top = read && read.getBoundingClientRect().top, at = life.at ?? location.hash.slice(1);
+    root.classList.remove('live', 'chain', 'waiting'); delete root.dataset.at; for (const n of leaves) n.style.top = ''; still();
+    if (read) scrollTo(0, scrollY + read.getBoundingClientRect().top - top); else if (at) document.getElementById(at)?.scrollIntoView();
+  };
+  run(posters, root, life, fall).catch(fall);
 }
 
-async function run(posters, root) {
+async function run(posters, root, life, fall) {
   const canvas = document.getElementById('stage'), main = document.querySelector('main');
   const renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, depth: true, stencil: false, powerPreference: 'high-performance' });
   renderer.autoClear = false; renderer.setScissorTest(true);
+  canvas.addEventListener('webglcontextlost', () => fall(new Error('the graphics memory was taken away')));
+  renderer.debug.onShaderError = () => { throw new Error('this graphics card cannot draw the scene'); };
   const small = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
   const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
@@ -110,7 +125,8 @@ async function run(posters, root) {
   const section = (s) => { let i = 0; while (i < posters.length - 1 && s >= start[i + 1]) i++; return i; };
   const story = (i, s) => (units[i] ? clamp((s - start[i]) / units[i], 0, ends[i]) : 0);   // a page of one screen has nothing to scroll
 
-  let W = 0, H = 0, tall = false, dpr = Math.min(devicePixelRatio || 1, small ? 1.75 : 2), hold = false;
+  const lowest = document.body.appendChild(Object.assign(document.createElement('div'), { style: 'position:fixed;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none' })), MENU = 16;   // as high as the window is with all bars showing
+  let foot = 0, W = 0, H = 0, tall = false, dpr = Math.min(devicePixelRatio || 1, small ? 1.75 : 2), hold = false;
   const ptr = { x: 0, y: 0, tx: 0, ty: 0, at: -1e9, on: false };
   const list = posters.map((poster) => ({ poster, state: 'off', fade: 0, edge: new Vector4(0, 0, 1920, 1200), tour: null, flat: null, V: {}, camera: new PerspectiveCamera(FOV, 1, 20, 20000), aim: new Vector3(), up: new Vector3(), lean: { x: 0, y: 0 }, slip: { x: 0, y: 0 }, mouse: { x: 0, y: 0, tx: 0, ty: 0, at: -1e9, on: false } }));
 
@@ -184,7 +200,13 @@ async function run(posters, root) {
   const across = new Vector3(0, 0, 1), RZ = new Vector3();
   for (const it of list) Object.assign(it, {
     // the sheet reaches the edges of the window; k: how far it has got (it is its own size while it is small, inside the poster before)
-    leaf(k, desk) { const h = it.home, w = (h.h * W) / H, o = it.edge; o.set(Math.min(0, h.x - w / 2), Math.min(0, h.y - h.h / 2), Math.max(1920, h.x + w / 2), Math.max(1200, h.y + h.h / 2)); if (k < 1) o.set(o.x * k, o.y * k, mix(1920, o.z, k), mix(1200, o.w, k)); if (it.U) { it.U.uLeaf.value.copy(o); it.U.uDesk.value = desk; } },
+    leaf(k, desk) { const h = it.home, w = (h.h * W) / H, o = it.edge; o.set(Math.min(0, h.x - w / 2), Math.min(0, h.y - h.h / 2), Math.max(1920, h.x + w / 2), Math.max(1200, h.y + h.h / 2, it.low ?? 0)); if (k < 1) o.set(o.x * k, o.y * k, mix(1920, o.z, k), mix(1200, o.w, k)); if (it.U) { it.U.uLeaf.value.copy(o); it.U.uDesk.value = desk; } },
+    // The bars of a phone's browser lie over the lower part of the window until you scroll. The very first view keeps clear of them, and of the menu;
+    // while its sheet lies over the picture, where nobody sees it, the picture takes the whole window. The paper reaches down to the bars and follows them out
+    clear(V) {
+      const over = path && cover[0] ? (cover[0][0] + cover[0][1]) / 2 : 0, a = !foot || it !== list[0] ? 0 : over ? 1 - ramp(scrollY, over - H * 0.1, over + H * 0.1) : 1; it.low = 0; if (!a) return;
+      const top = V.y - V.h / 2, unit = V.h / (H - foot * a), least = H + MENU - foot; V.h = unit * H; V.y = top + V.h / 2; it.low = top + unit * (least + clamp(scrollY, 0, H - least));
+    },
     fit() { const h = it.home; if (it.U) it.U.uHome.value.set(h.x, h.y, h.h / 2 / TAN); it.leaf(1, 1); it.camera.aspect = W / H; },
     point() { const { mouse } = it; mouse.tx = ptr.tx; mouse.ty = ptr.ty; mouse.x = ptr.x; mouse.y = ptr.y; mouse.at = ptr.at; mouse.on = ptr.on && it === list[at]; },
     settle(D) { const { camera } = it; camera.up.copy(it.up); camera.lookAt(it.aim); camera.near = Math.max(D * 0.02, D - 2500); camera.far = Math.max(D * 1.2, D + 6000); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
@@ -193,7 +215,7 @@ async function run(posters, root) {
       slip.x = -lean.x; slip.y = lean.y; it.U?.uSwing.value.set(-e[0] * lean.x, -e[5] * lean.y);
     },
     pose(now, p) {
-      const V = it.V, { camera } = it; it.tour.at(p, V); V.p = p; V.come = chain ? 1 : undefined; if (it.over !== undefined) V.dive = clamp((p - 1) / (it.over - 1)); it.point();
+      const V = it.V, { camera } = it; it.tour.at(p, V); it.clear(V); V.p = p; V.come = chain ? 1 : undefined; if (it.over !== undefined) V.dive = clamp((p - 1) / (it.over - 1)); it.point();
       const turn = (V.turn + ptr.x * V.sway + (small ? Math.sin(now / 2600) * 2 : 0)) * RAD, rise = (V.rise + ptr.y * V.sway * 0.6 + (small ? Math.sin(now / 3400) : 0)) * RAD, D = V.h / 2 / TAN, roll = -V.roll * RAD;
       const s = SWING * V.deep * (tall ? 0.6 : 1); it.lean.x = s * (ptr.x + (small ? 0.4 * Math.sin(now / 2600) : 0)); it.lean.y = s * (tall ? 0.45 : 0.8) * (ptr.y + (small ? 0.4 * Math.sin(now / 3400) : 0));
       it.aim.set(V.x - 960, 600 - V.y, V.z); it.up.set(0, 1, 0).applyAxisAngle(across, roll);
@@ -253,13 +275,13 @@ async function run(posters, root) {
   const keep = (now) => {
     const far = small ? 1 : 2; list.forEach((it, i) => { if (it.state === 'ready' && (Math.abs(i - at) >= 2 || (Math.abs(i - at) >= far && i !== at + heading && !diving))) drop(it); });
     if (busy) return;
-    const go = (it, job) => { busy = true; job(it).catch(async (e) => { console.error(e); if (it.state === 'loading') drop(it); await wait(3000); }).finally(() => { busy = false; }); };   // no connection: try again in a moment
+    const go = (it, job) => { busy = true; job(it).catch(async (e) => { console.error(e); if (navigator.onLine) it.bad = (it.bad ?? 0) + 1; if (it.state === 'loading') drop(it); await wait(3000); }).finally(() => { busy = false; }); };   // no connection: try again in a moment
     const here = list[at], near = list[at + heading];
     if (here.state !== 'ready' && !here.flat && chain) return go(here, picture);
-    if (here.state === 'off') return go(here, (it) => prepare(it, false));
+    if (here.state === 'off' && !(here.bad > 4)) return go(here, (it) => prepare(it, false));
     if (here.state !== 'ready' || now - liveSince < 900 || !chain) return;
     if (near && !near.flat) return go(near, picture);
-    if (near?.state === 'off') return go(near, (it) => prepare(it, false));
+    if (near?.state === 'off' && !(near.bad > 4)) return go(near, (it) => prepare(it, false));
     const bare = list.find((it) => !it.flat); if (bare) go(bare, picture);
   };
   // its still, for whenever the scene is not ready. Some have a picture of their own for tall windows
@@ -270,9 +292,10 @@ async function run(posters, root) {
 
   // ---- size
   const resize = (force) => {
+    if (!life.on) return;
     const w = innerWidth, h = canvas.clientHeight || innerHeight;
     if (!force && w === W && Math.abs(h - H) < 2) return;
-    const was = tall, turned = W && chain && was !== w / h < 0.85, on = Math.max(shown, 0), stay = turned && [on, (pos - start[on]) / units[on]]; W = w; H = h; tall = W / H < 0.85; if (was !== tall) for (const it of list) { it.flat?.t.dispose(); it.flat = null; } renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
+    const was = tall, turned = W && chain && was !== w / h < 0.85, on = Math.max(shown, 0), stay = turned && [on, (pos - start[on]) / units[on]]; W = w; H = h; tall = W / H < 0.85; foot = tall ? Math.max(0, H - lowest.offsetHeight) + MENU : 0; if (was !== tall) for (const it of list) { it.flat?.t.dispose(); it.flat = null; } renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
     measure();
     const side = tall ? 'tall' : 'wide', tours = buildTours(list.map(({ poster }, i) => { const next = runsOn(i) && poster.next; return { unit: units[i], door: next?.door, stops: held(next ? [...poster[side].filter((v) => v.at < next.from), ...next[side]] : poster[side], poster) }; }), W / H, TAN);
     list.forEach((it, i) => { it.tour = tours[i]; it.over = runsOn(i) ? it.poster.next.at : undefined; it.home = tours[i].home; it.fit(); });
@@ -280,7 +303,7 @@ async function run(posters, root) {
   };
   addEventListener('resize', () => resize());
   // the sheets grow when their letters arrive, or when someone wants them larger
-  const grown = new ResizeObserver(() => { if (path) { measure(); if (covered()) pos = wanted(); } }); for (const n of leaves) if (n) grown.observe(n);
+  const grown = new ResizeObserver(() => { if (path && life.on) { measure(); if (covered()) pos = wanted(); } }); for (const n of leaves) if (n) grown.observe(n);
 
   // ---- pointer and keys
   let at = 0, diving = false, moved = -1e9, pos = 0;
@@ -294,8 +317,8 @@ async function run(posters, root) {
 
   // ---- jumping to another poster is a cut, not a ride through everything in between
   let cut = 0;
-  const jump = (i) => { if (cut) return; cut = performance.now() + 170; canvas.style.opacity = 0; scrollTo(0, Math.ceil(topOf(i))); };
-  const go = (id) => { const i = posters.findIndex((p) => p.id === id); if (i < 0 || !chain) return false; jump(i); history.replaceState(null, '', '#' + id); return true; }, hand = (on) => { if (chain && hand.on !== on) { hand.on = on; canvas.style.cursor = on ? 'pointer' : ''; } };
+  const jump = (i) => { if (cut || !life.on) return; cut = performance.now() + 170; canvas.style.opacity = 0; scrollTo(0, Math.ceil(topOf(i))); };
+  const go = (id) => { const i = posters.findIndex((p) => p.id === id); if (i < 0 || !chain || !life.on) return false; jump(i); history.replaceState(null, '', '#' + id); return true; }, hand = (on) => { if (chain && hand.on !== on) { hand.on = on; canvas.style.cursor = on ? 'pointer' : ''; } };
   addEventListener('hashchange', () => { const i = posters.findIndex((p) => '#' + p.id === location.hash); if (i >= 0) jump(i); });
   document.addEventListener('click', (e) => { const a = e.target.closest?.('a[href^="#"]'); if (a && go(a.hash.slice(1))) { e.preventDefault(); e.stopPropagation(); } }, true);
 
@@ -337,7 +360,7 @@ async function run(posters, root) {
     if (!hold) keep(now); return true;
   };
   const tell = (at) => {
-    if (shown !== at) { shown = at; root.dataset.at = posters[at].id; hand(false); canvas.setAttribute('aria-label', document.querySelector(`#${posters[at].id} img`).alt); root.dispatchEvent(new CustomEvent('poster', { detail: posters[at].id })); }
+    if (shown !== at) { shown = at; root.dataset.at = life.at = posters[at].id; hand(false); canvas.setAttribute('aria-label', document.querySelector(`#${posters[at].id} img`).alt); root.dispatchEvent(new CustomEvent('poster', { detail: posters[at].id })); }
   };
   let shown = -1, waiting = false;
 
@@ -356,6 +379,7 @@ async function run(posters, root) {
     count = sum = worst = 0;
   };
   const loop = (now) => {
+    if (!life.on) return;
     const ms = now - last; last = now;
     if (!document.hidden && !hold && frame(now, Math.min(ms / 1000, 0.05))) pace(ms);
     requestAnimationFrame(loop);
@@ -371,7 +395,7 @@ async function run(posters, root) {
     view: { get p() { return story(at, pos); }, set p(v) { pos = start[at] + v * units[at]; }, get pos() { return pos; }, set pos(v) { pos = v; } },
     get at() { return at; }, get show() { return list[at].show; }, get V() { return list[at].V; }, get U() { return list[at].U; }, get scene() { return list[at].scene; }, get diving() { return diving; },
   };
-  busy = true; await prepare(list[at], true); busy = false;
+  busy = true; await prepare(list[at], true); busy = false; if (!life.on) return;
   if (chain) { flat.u.tMap.value = new Texture(); renderer.setScissor(0, 0, 1, 1); renderer.render(door.s, list[at].camera); renderer.render(flat.s, list[at].camera); }
   if (performance.now() > LATE && 'drawn' in list[at].show) list[at].show.drawn = 1;   // it took so long that the still is already there: carry on from that
   last = performance.now(); liveSince = last; pos = wanted(); frame(last, 0.001); word('scroll');

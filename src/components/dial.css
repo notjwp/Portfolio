@@ -78,7 +78,7 @@ html:not(.live, .still) #cue { opacity: 1; transition-delay: .7s; }
   .where { bottom: calc(var(--R) + var(--low) + 10px); }
   .where b { font-size: calc(var(--r) * .17); }
   .where small { font-size: max(13px, calc(var(--r) * .08)); }
-  .live:not(.waiting) #cue { opacity: 0 !important; }
+  .live:not(.waiting) #cue { opacity: 0 !important; transition: none; }
 }
 
 /* a tall window has these on the sheets, see Leaf.astro */

@@ -14,10 +14,11 @@ import { about, words } from '../posters/leaf/text';
 import { pages, type Page } from '../posters/pages';
 
 const { page } = Astro.props as { page: Page };
-const pictures = import.meta.glob<{ default: ImageMetadata }>('../posters/leaf/*.avif', { eager: true });
+const pictures = import.meta.glob<{ default: ImageMetadata }>('../posters/leaf/{,old/}*.{avif,webp}', { eager: true });
 const project = projects.find((p) => p.slug === page.project);
 const say = words[page.id];
 const fig = pictures[`../posters/leaf/${page.id}.avif`]?.default;
+const oldFig = pictures[`../posters/leaf/old/${page.id}.webp`]?.default; // for phones that do not know AVIF
 const light = page.id === 'sentinel' || page.id === 'keyboard';
 const LINKS: Record<string, string> = { GitHub: 'Code' };
 const works = pages.filter((p) => p.project).map((p) => ({ id: p.id, ...projects.find((x) => x.slug === p.project)! }));
@@ -49,7 +50,10 @@ const title = project && (project.title === project.title.toUpperCase() ? projec
         <p class="kind">{project.kicker}</p>
         {say.note && <p class="note"><b lang="el">{say.note.word}</b> {say.note.text}</p>}
         <figure class="on-phone">
-          <img src={fig!.src} width={fig!.width} height={fig!.height} alt={say.alt} loading="lazy" decoding="async" />
+          <picture>
+            <source type="image/avif" srcset={fig!.src} />
+            <img src={oldFig!.src} width={fig!.width} height={fig!.height} alt={say.alt} loading="lazy" decoding="async" />
+          </picture>
           <figcaption>Fig. I. {say.fig}</figcaption>
         </figure>
         <p class="open"><span class="sr">{say.open}</span><span aria-hidden="true"><b>{say.open[0]}</b>{say.open.slice(1)}</span></p>

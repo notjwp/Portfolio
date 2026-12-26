@@ -5,11 +5,16 @@
 @media (max-aspect-ratio: 85/100) {
   .on-phone { display: block; }
   .leaf {
-    --fg: var(--bone); --line: rgb(232 228 217 / .85); --soft: rgb(232 228 217 / .3); --mark: var(--own); --sheet: url(./dark.avif); --top: url(./dark-top.avif); --low: url(./dark-low.avif); --side: max(26px, (100vw - 560px) / 2);
+    --fg: var(--bone); --line: rgb(232 228 217 / .85); --soft: rgb(232 228 217 / .3); --mark: var(--own); --sheet: url(./old/dark.webp); --top: url(./old/dark-top.webp); --low: url(./old/dark-low.webp); --side: max(26px, (100vw - 560px) / 2);
     position: absolute; z-index: 1; left: 0; top: 0; width: 100%; height: auto; overflow: visible; clip-path: none;
     padding: 58px var(--side) 92px; color: var(--fg); background: #2c2b2a var(--sheet) 50% 0/100% auto; font: 500 20px/1.32 Grenze, Georgia, serif; font-variant-numeric: lining-nums;
   }
-  .leaf.light { --fg: #0f0d0a; --line: rgb(15 13 10 / .85); --soft: rgb(15 13 10 / .3); --mark: var(--deep); --sheet: url(./light.avif); --top: url(./light-top.avif); --low: url(./light-low.avif); background-color: #cac2b1; }
+  .leaf.light { --fg: #0f0d0a; --line: rgb(15 13 10 / .85); --soft: rgb(15 13 10 / .3); --mark: var(--deep); --sheet: url(./old/light.webp); --top: url(./old/light-top.webp); --low: url(./old/light-low.webp); background-color: #cac2b1; }
+  /* the same as smaller files, for browsers that can say whether they read AVIF */
+  @supports (background: image-set(url('a.avif') type('image/avif'))) {
+    .leaf { --sheet: image-set(url(./dark.avif) type('image/avif'), url(./old/dark.webp) type('image/webp')); --top: image-set(url(./dark-top.avif) type('image/avif'), url(./old/dark-top.webp) type('image/webp')); --low: image-set(url(./dark-low.avif) type('image/avif'), url(./old/dark-low.webp) type('image/webp')); }
+    .leaf.light { --sheet: image-set(url(./light.avif) type('image/avif'), url(./old/light.webp) type('image/webp')); --top: image-set(url(./light-top.avif) type('image/avif'), url(./old/light-top.webp) type('image/webp')); --low: image-set(url(./light-low.avif) type('image/avif'), url(./old/light-low.webp) type('image/webp')); }
+  }
   html:not(.live, .still) .leaf { visibility: hidden; }
   /* its torn edges, and the shadow it throws on the picture below */
   .leaf::before, .leaf::after { content: ''; position: absolute; left: 0; right: 0; aspect-ratio: 1000/267; pointer-events: none; }
@@ -78,7 +83,6 @@
 
   .leaf.chatbot { --big: 16.2vw; } .leaf.sentinel { --big: 20.5vw; --deep: #c93a17; } .leaf.keyboard { --big: 15.8vw; --deep: #5a30d8; } .leaf.noesis { --big: 27vw; }
 }
-html:not(.js) .leaf .btn { background: var(--own); }
 @media (max-aspect-ratio: 85/100) {
   /* without motion: the picture, then its sheet over the lower edge of it */
   .still .leaf { position: relative; margin-top: -7vw; }

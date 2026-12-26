@@ -15,7 +15,7 @@ function build({ U, T, raw, layer, table, mouse, hit, small }) {
   const own = { uShade, uSpin, uTilt, uStir, uAlive, uGaze, uTap, uBar };
   // the relief is read once, then baked into the mesh
   const relief = (() => {
-    const c = new OffscreenCanvas(depth.width, depth.height), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(depth, 0, 0);
+    const c = Object.assign(document.createElement('canvas'), { width: depth.width, height: depth.height }), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(depth, 0, 0);
     const px = x.getImageData(0, 0, depth.width, depth.height).data, w = depth.width, h = depth.height;
     return (u, v) => {
       const fx = clamp(u * w - 0.5, 0, w - 1.001), fy = clamp(v * h - 0.5, 0, h - 1.001), ix = fx | 0, iy = fy | 0, a = fx - ix, b = fy - iy, g = (i, j) => px[(j * w + i) * 4] / 255;

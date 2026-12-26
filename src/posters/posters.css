@@ -32,6 +32,9 @@ html:not(.still) :is(#about, #lost) img { opacity: 0; animation: late .4s 6s for
   .still .flat::before { content: ""; width: 100%; }
   .still .links { display: none; }
 
+  /* the first view stays clear of the bars of the browser and of the menu, see clear() in lib/stage.js */
+  html:not(.still) :is(#about, #lost) img { height: calc(100svh - 16px); top: calc(50svh - 8px); }
+
   /* the three with a still of their own for tall windows */
   :is(#about, #contact, #lost) img { aspect-ratio: 1010/1200; transform: translate(-50%, -50%); }
   .still #about img { display: block; transform: none; order: 0; width: 100%; height: auto; aspect-ratio: 555/1200; object-fit: cover; }

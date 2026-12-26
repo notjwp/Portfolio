@@ -19,3 +19,5 @@
 @keyframes low{0%{transform:translateX(calc(17*var(--b)))}28%{transform:translateX(calc(-11*var(--b)))}52%{transform:translateX(calc(7*var(--b)))}76%{transform:translateX(calc(-3*var(--b)))}}
 :is(#desk,.leaf) .btn[disabled]{opacity:.6;cursor:default}
 @media (prefers-reduced-motion:reduce){:is(#desk,.leaf) .btn i{transition:none;animation:none!important}}
+/* no code, nobody to paint the stone: a plain block of colour. And no button that could not do anything */
+html:not(.js) :is(#desk,.leaf) .btn{background:var(--own,#f0b93a)}html:not(.js) #desk .copy{display:none}

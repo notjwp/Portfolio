@@ -22,11 +22,12 @@ const check = (ok, text, more = '') => {
 
 const browser = await chromium.launch({ channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist'] });
 
-async function open(path, options = {}) {
+async function open(path, options = {}, before) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options });
   // nothing leaves the machine: no Gmail tab, no mail program
   await context.route((url) => url.origin !== new URL(base).origin, (route) => route.abort());
   const page = await context.newPage();
+  if (before) await page.addInitScript(before);
   await page.goto(base + path);
   await page.waitForSelector('html.live, html.still, header', { state: 'attached', timeout: 60_000 });
   await page.waitForTimeout(1500);
@@ -83,6 +84,41 @@ console.log('phone menu');
   check(!small, 'every target is at least 44 px high', `(${small} are not)`);
   await page.keyboard.press('Escape');
   check((await page.getAttribute('#menu', 'aria-expanded')) === 'false', 'Escape closes it');
+  await page.context().close();
+}
+
+console.log('when the 3D cannot start');
+for (const [name, options] of [['on a phone', PHONE], ['on a phone on its side', { ...PHONE, viewport: { width: 844, height: 390 } }]]) {
+  const page = await open('/', options, () => {
+    window.Worker = undefined;
+    window.createImageBitmap = () => Promise.reject(new DOMException('cannot read this', 'InvalidStateError'));
+  });
+  await page.waitForSelector('html.still', { timeout: 20_000 }).catch(() => {});
+  const seen = await page.evaluate(() => ({
+    still: /\bstill\b/.test(document.documentElement.className) && !/\b(chain|live)\b/.test(document.documentElement.className),
+    gaps: [...document.querySelectorAll('.leaf')].map((n) => Math.round(n.getBoundingClientRect().top - n.previousElementSibling.getBoundingClientRect().bottom)),
+    form: getComputedStyle(document.querySelector('#desk form')).visibility,
+  }));
+  check(seen.still, `${name}: the still page takes over`);
+  check(seen.gaps.length > 0 && seen.gaps.every((gap) => gap <= 0), `${name}: every sheet follows its picture`, `(gaps: ${seen.gaps})`);
+  check(seen.form === 'visible', `${name}: the form is there`);
+  await page.context().close();
+}
+
+console.log('when the code itself does not arrive');
+{
+  const page = await open('/', PHONE, () => { window.visits = (Number(sessionStorage.visits) || 0) + 1; sessionStorage.visits = window.visits; });
+  await page.route('**/_astro/*.js', (route) => route.abort());
+  await page.evaluate(() => { sessionStorage.clear(); });
+  await page.reload();
+  await page.waitForSelector('html.still', { timeout: 20_000 }).catch(() => {});
+  const seen = await page.evaluate(() => ({
+    still: document.documentElement.classList.contains('still'),
+    visits: window.visits,
+    sheets: [...document.querySelectorAll('.leaf')].filter((n) => getComputedStyle(n).visibility === 'visible' && n.offsetHeight > 300).length,
+  }));
+  check(seen.visits === 2, 'it tries once more, and only once', `(${seen.visits} visits)`);
+  check(seen.still && seen.sheets === 5, 'then the still page takes over', `(still: ${seen.still}, sheets: ${seen.sheets})`);
   await page.context().close();
 }
 
