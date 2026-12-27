@@ -6,6 +6,8 @@
 export const copy = {
   /** For a phone that is held upright. */
   turn: { title: 'Turn your phone', sub: 'These posters are wide.' },
+  /** The coin with the lyre. `file` is in public/, and without it there is no coin, see Music.astro. */
+  music: { label: 'Music', file: 'music.mp3', title: 'These Ends', by: 'sometimes jah' },
   contact: {
     title: 'SAY HELLO.',
     sub: 'Building something with models in it? Tell me what a wrong answer would look like and we can start from there.',

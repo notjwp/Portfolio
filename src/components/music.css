@@ -1,0 +1,42 @@
+/* The coin that plays the music, see Music.astro. It lies in the margin at the lower right, where no poster has any print. */
+#music { --D: clamp(44px, 7vh, 92px); position: fixed; z-index: 3; right: max(8px, calc(3.4vw - var(--D) / 2)); bottom: max(10px, 3.2vh); width: var(--D); height: var(--D); padding: 0; appearance: none; border: 0; border-radius: 50%; background: none; color: var(--bone); cursor: pointer; will-change: transform; transition: transform .28s cubic-bezier(.2, .8, .2, 1); -webkit-tap-highlight-color: transparent; }
+#music svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; }
+#music .face { fill: var(--ink); stroke-width: 3; transition: fill .3s, stroke .3s; }
+#music .beads { stroke-width: 2.6; stroke-dasharray: 0 2; stroke-linecap: round; opacity: .85; }
+#music .arms { stroke-width: 5; stroke-linecap: round; }
+#music .yoke { stroke-width: 4; stroke-linecap: round; }
+#music .bowl { fill: currentColor; stroke: none; }
+#music .strings { stroke-width: 1.5; }
+
+/* it plays */
+#music[aria-pressed=true] { color: #0a0907; }
+#music[aria-pressed=true] .face { fill: var(--accent); stroke: var(--accent); }
+#music[aria-pressed=true] .strings path { animation: pluck 2s calc(var(--i) * .2s) infinite; }
+@keyframes pluck {
+  0%, 46%, 100% { transform: none; }
+  3% { transform: translateX(1.7px); } 7% { transform: translateX(-1.6px); } 11% { transform: translateX(1.4px); } 15% { transform: translateX(-1.2px); }
+  19% { transform: translateX(1px); } 23% { transform: translateX(-.8px); } 28% { transform: translateX(.6px); } 33% { transform: translateX(-.4px); } 39% { transform: translateX(.2px); }
+}
+
+/* whose song it is */
+#music .song { position: absolute; right: calc(100% + 8px); top: 50%; padding: 7px 10px; background: var(--ink); color: var(--bone); font: 500 clamp(11px, 1.3vh, 16px)/1 'Geist Mono', ui-monospace, monospace; white-space: nowrap; transform: translateY(-50%); opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; pointer-events: none; }
+#music .song b { font: 600 1.35em/.8 Grenze, Georgia, serif; margin-right: .3em; }
+#music:focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; }
+#music:focus-visible .song { opacity: 1; visibility: visible; transition: opacity .2s; }
+@media (hover: hover) {
+  #music:hover { transform: rotate(-9deg) scale(1.06); }
+  #music:hover .song { opacity: 1; visibility: visible; transform: translateY(-50%) rotate(9deg) scale(.943); transform-origin: calc(100% + 8px + var(--D) / 2) 50%; transition: opacity .2s; }
+}
+
+/* A phone: in the corner, below the coins on the right edge. The coin is 38 px, the room for a thumb 46 */
+.phone:not(.still) #music { --edge: env(safe-area-inset-right, 0px); --R: clamp(34px, calc((var(--wide) - 1.6 * var(--high)) / 2 + .013 * var(--wide) - 2px), 42px); --D: 46px; right: calc(var(--edge) - 2px); bottom: clamp(0px, calc(var(--high) / 2 - 3 * var(--R) - 58px), 14px); padding: 4px; }
+.phone.turned:not(.still) #music { --edge: env(safe-area-inset-bottom, 0px); }
+/* the word for people who do not scroll makes room */
+.phone:not(.still) #dial:has(~ #music) #cue { left: calc(var(--right) - 52px); bottom: calc(var(--low) + 30px); }
+.turned:not(.seen) #music, .writing #music { visibility: hidden; }
+
+/* the still page has the project's links in that corner */
+.still #music { right: auto; left: 14px; transition: none; }
+.still #music .song { right: auto; left: calc(100% + 8px); }
+.still #music .strings path { animation: none; }
+html:not(.js) #music { display: none; }

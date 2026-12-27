@@ -32,6 +32,8 @@ public/            icons, og.jpg, resume.pdf
 
 **Phones.** They only get the wide posters. While a phone is held upright the page lies on its side (class `turned`: `layouts/Posters.astro`, `posters/posters.css`, `resize` in `posters/lib/stage.js`), after a short "Turn your phone" the very first time (`components/Turn.astro`). The coins of the menu wait on the right edge there, and the contact form gets up for the keyboard.
 
+**Music.** The coin with the lyre at the lower right (`components/Music.astro`) plays `public/music.mp3` in a loop. It is on by itself: at once where the browser allows it, otherwise with the first click, tap or key. Turned off, it stays off until the page is opened again. The file is not in the repo, because the song is somebody else's, and without it the coin is not there. Its title and artist are in `data/copy.ts`.
+
 **Tall windows** (tablets, narrow windows, and phones without motion or 3D). A tall window shows only the figure of a poster, and its text comes up over it as a sheet of paper (`components/Leaf.astro`, words in `posters/leaf/text.ts`). `PHONE` in each `story.js` says how long each part takes to scroll.
 
 **Pictures.** Each poster has full pictures in `textures/`, lighter ones for phones in `textures/small/` and stills for old browsers in `textures/old/`. They are made in a separate workshop folder, not here: `python -I tools/web.py <workshop> <this repo>/src/posters [poster …]`.

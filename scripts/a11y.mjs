@@ -75,6 +75,33 @@ console.log('keyboard');
   await page.context().close();
 }
 
+console.log('music');
+{
+  const page = await open('/');
+  if (!(await page.locator('#music').count())) console.log('  no public/music.mp3, so no coin');
+  else {
+    const pressed = () => page.getAttribute('#music', 'aria-pressed');
+    await page.waitForTimeout(1500);
+    // some browsers let it start by itself, the others wait for the first click, tap or key
+    if ((await pressed()) === 'false') await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(1500);
+    check((await pressed()) === 'true', 'on by itself, with the first key at the latest');
+    await axe(page, 'while it plays');
+    await page.focus('#music');
+    await page.keyboard.press('Enter');
+    check((await pressed()) === 'false', 'Enter on the coin stops it');
+    await page.waitForTimeout(700);
+    await page.evaluate(() => document.activeElement.blur());
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(800);
+    check((await pressed()) === 'false', 'and other keys do not start it again');
+    await page.focus('#music');
+    await page.keyboard.press('Enter');
+    check((await pressed()) === 'true', 'only the coin does');
+  }
+  await page.context().close();
+}
+
 console.log('phone menu');
 {
   const page = await open('/', PHONE);
@@ -82,7 +109,7 @@ console.log('phone menu');
   check((await page.getAttribute('#menu', 'aria-expanded')) === 'true', 'opens');
   await page.waitForTimeout(900);
   await axe(page, 'open menu');
-  const small = await page.$$eval('#ways a, #menu, .side', (all) => all.filter((n) => n.offsetWidth && Math.min(n.offsetWidth, n.offsetHeight) < 44).length);
+  const small = await page.$$eval('#ways a, #menu, .side, #music', (all) => all.filter((n) => n.offsetWidth && Math.min(n.offsetWidth, n.offsetHeight) < 44).length);
   check(!small, 'every target is at least 44 px', `(${small} are not)`);
   await page.keyboard.press('Escape');
   check((await page.getAttribute('#menu', 'aria-expanded')) === 'false', 'Escape closes it');
