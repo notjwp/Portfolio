@@ -88,12 +88,6 @@ ehthumbs.db
 desktop.ini
 $RECYCLE.BIN/
 
-# ─── Music ───────────────────────────────────────────────────────────────────
-# Someone else's song: it may only go into this public repo, and onto the live
-# site, with the artist's permission. Without the file the site has no music coin.
-/*.mp3
-/public/music.mp3
-
 # ─── NOT ignored, deliberately ───────────────────────────────────────────────
 # public/resume.pdf     — a site asset; it has to ship with the build
 # package-lock.json     — pins the exact dependency tree for reproducible builds

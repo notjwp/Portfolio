@@ -1,6 +1,5 @@
 ---
 import Dial from '../components/Dial.astro';
-import Music from '../components/Music.astro';
 import { site } from '../data/site';
 import Posters from '../layouts/Posters.astro';
 import { markup } from '../posters/contact/markup.js';
@@ -11,7 +10,6 @@ import { pages } from '../posters/pages';
   {/* What is printed on the posters follows as text, with each of them: see Leaf.astro */}
   <h1 class="sr">{site.name}, {site.role}</h1>
   <Dial slot="before" pages={pages} />
-  <Music slot="before" />
   <section slot="contact" id="desk" aria-label="Contact" set:html={markup} />
 
 </Posters>

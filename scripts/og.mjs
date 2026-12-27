@@ -18,7 +18,7 @@ await page.goto(base);
 await page.waitForSelector('html.live', { timeout: 60_000 });
 // the page draws itself first
 await page.waitForTimeout(5000);
-await page.addStyleTag({ content: '#dial, #music { display: none !important; }' });
+await page.addStyleTag({ content: '#dial { display: none !important; }' });
 await page.waitForTimeout(200);
 await page.screenshot({ path: 'public/og.jpg', quality: 84 });
 await browser.close();
