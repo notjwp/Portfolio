@@ -39,6 +39,7 @@ const pictures = import.meta.glob<string>('../posters/*/textures/small/wide.avif
     display: grid; grid-template: 1fr auto auto 1fr / 1fr; justify-items: center; gap: 34px 0; color: var(--bone); text-align: center;
     background: #2c2b2a url(../posters/leaf/old/dark.webp) 50% 0/100% auto; transition: opacity .5s, visibility 0s .5s; -webkit-tap-highlight-color: transparent;
   }
+  .turned.desktop #turn { --size: min(.74 * var(--high), .44 * var(--wide), 340px); width: var(--high); }
   @supports (background: image-set(url('a.avif') type('image/avif'))) {
     .turned #turn { background-image: image-set(url(../posters/leaf/dark.avif) type('image/avif'), url(../posters/leaf/old/dark.webp) type('image/webp')); }
   }

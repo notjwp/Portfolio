@@ -30,6 +30,8 @@ const origin = Astro.site ?? new URL(site.url);
 const canonical = new URL(Astro.url.pathname, origin).href;
 const ogImage = new URL('/og.jpg', origin).href;
 const linksOf = (page: Page) => projects.find((p) => p.slug === page.project)?.links ?? [];
+// what is printed on a poster and can be followed, with the full address: for the engine
+const printedOn = (page: Page) => page.printed.map(({ to, ...where }) => ({ ...where, href: to === 'github' ? (linksOf(page)[0]?.href ?? profileUrls[0]) : to }));
 
 const personSchema = {
   '@context': 'https://schema.org',
@@ -82,9 +84,15 @@ const personSchema = {
         let before;
         try { before = localStorage.turn; } catch { /* not allowed: then it is always the first time */ }
         const turn = () => {
+          // "Desktop site" in the menu of a phone's browser: it does not listen to the line about the viewport then, takes the
+          // window for one of about 980 px and shows all of it smaller. far: how many of those pixels go into a real one.
+          // To be read before the page lies down, because a page that is wider than its window counts as well
+          const far = root.clientWidth / Math.min(screen.width, screen.height);
           // in some browsers the keyboard makes the window low: that is not a phone that was turned
           const typing = root.classList.contains('turned') && document.activeElement?.matches('input, textarea') && !screen.orientation?.type.startsWith('landscape');
           root.classList.toggle('turned', phone && !root.classList.contains('still') && (innerHeight > innerWidth || typing));
+          root.classList.toggle('desktop', root.classList.contains('turned') && far > 1.5);
+          if (root.classList.contains('desktop')) root.style.setProperty('--far', far);
           // "Turn your phone" is only for the very first time, see Turn.astro
           if (before || !root.classList.contains('turned')) root.classList.add('seen');
         };
@@ -109,6 +117,8 @@ const personSchema = {
     <style is:inline set:html={pages.map(css).join('')} />
   </head>
   <body>
+    {/* these two are only there for "Desktop site" on a phone, see posters.css */}
+    <div id="ride"><div id="page">
     <slot name="before" />
     <main style={`height:${pages.reduce((sum, p) => sum + p.length, 0)}vh`}>
       {
@@ -116,7 +126,7 @@ const personSchema = {
           const pic = stills(page);
           return (
             <>
-            <div class:list={['flat', { first: i === 0 }]} id={page.id} data-length={page.length}>
+            <div class:list={['flat', { first: i === 0 }]} id={page.id} data-length={page.length} data-printed={JSON.stringify(printedOn(page))}>
               <picture style="display:contents">
                 {pic.tall && <source media="(max-aspect-ratio:85/100)" type="image/avif" srcset={pic.tall} />}
                 {pic.tall && <source media="(max-aspect-ratio:85/100)" srcset={pic.oldTall} />}
@@ -145,5 +155,6 @@ const personSchema = {
     </main>
     <slot name="after" />
     <Turn page={pages[0]} />
+    </div></div>
   </body>
 </html>

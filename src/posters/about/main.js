@@ -54,7 +54,7 @@ function build(ctx) {
     const ax = A2[0] - SPOT[0], ay = A2[1] - SPOT[1], bx = B2[0] - SPOT[0], by = B2[1] - SPOT[1], ra = Math.hypot(ax, ay), rb = Math.hypot(bx, by), tb = rb < 1 ? Math.atan2(ay, ax) + 2.4 : Math.atan2(by, bx), ta = ra < 1 ? tb - 2.4 : Math.atan2(ay, ax), d = (((tb - ta) % TAU) + TAU) % TAU, w = ta + d * u, r = mix(ra, rb, u); o[0] = SPOT[0] + Math.cos(w) * r; o[1] = SPOT[1] + Math.sin(w) * r; return o;
   };
 
-  const pointed = () => { let over = NONE; hit(0, p, glsl.RING); COINS.forEach(([x, y], i) => { if (Math.hypot(p.x - x, p.y - y) < 46) over = i; }); hit(0, p); if (!laid && p.x > box.left && p.x < box.right) LIST.forEach((y, i) => { if (Math.abs(p.y - y) < 19) over = i; }); return over; };
+  const pointed = () => { let over = NONE; hit(0, p, glsl.RING); COINS.forEach(([x, y], i) => { if (Math.hypot(p.x - x, p.y - y) < (small ? 64 : 46)) over = i; }); hit(0, p); if (!laid && p.x > box.left && p.x < box.right) LIST.forEach((y, i) => { if (Math.abs(p.y - y) < 19) over = i; }); return over; };
   const p = { x: 0, y: 0 }, over_ = COINS.map(() => ({ a: 0, v: 0 })), P2 = [0, 0], show = (m, v) => { m.visible = v; };
   let born = 0, T1 = 0, tap = -1, pick = NONE, under = 0, shownRow = 0, ray = { a: 0, w: 0 }, close = 0, kick = 0, spin = 0, lastTurn = null, lastPhase = 0, sweep = 0, trail = 0, push = 0;
 

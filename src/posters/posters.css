@@ -13,6 +13,15 @@ html.turned { --wide: 100vh; --high: 100vw; width: calc(100vw + var(--long) * va
 @supports (height: 1dvh) { html.turned { --wide: 100dvh; } }
 .turned body { position: fixed; left: 0; top: 0; width: var(--wide); height: var(--high); overflow: hidden; overflow: clip; transform-origin: 0 0; transform: translateX(var(--high)) rotate(90deg); direction: rtl; } /* the browser takes the direction of the scroll from here */
 .turned body > * { direction: ltr; }
+/* The same with "Desktop site" switched on in the menu of the browser (class "desktop", see Posters.astro). The window is about 980 px wide there and everything in it is shown smaller, so the page
+   is made as large again (--far). And a page that is wider than its window would be shown smaller still, until it fits: so here the body is the window, and #ride is what goes past in it, with #page held fast */
+#ride, #page { display: contents; }
+html.turned.desktop { --wide: calc(100vh / var(--far)); --high: calc(100vw / var(--far)); width: 100%; overflow: hidden; }
+@supports (height: 1dvh) { html.turned.desktop { --wide: calc(100dvh / var(--far)); } }
+.turned.desktop body { width: 100%; height: calc(var(--wide) * var(--far)); transform: none; overflow-x: auto; overflow-y: hidden; overscroll-behavior: none; scrollbar-width: none; }
+.turned.desktop body::-webkit-scrollbar { display: none; }
+.turned.desktop #ride { display: block; width: calc(100vw + var(--long) * 100vw); height: 100%; direction: rtl; }
+.turned.desktop #page { display: block; position: sticky; right: 0; width: var(--wide); height: var(--high); overflow: hidden; overflow: clip; transform-origin: 0 0; transform: translateX(var(--wide)) rotate(90deg) scale(var(--far)); direction: ltr; }
 .turned main { height: 0 !important; }
 .turned :is(#stage, .flat) { height: 100%; }
 .turned .leaf { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }

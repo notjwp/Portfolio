@@ -22,7 +22,17 @@ export interface Page {
   own?: boolean;
   /** Slug in projects.ts. */
   project?: string;
+  /**
+   * What is printed on it and can be followed. `box`: where it stands, as x0,
+   * y0, x1, y1. `touch`: where a finger may land. `to`: a place on this page,
+   * or the GitHub address of the project (of Jeevan, where there is none).
+   */
+  printed: { box: Box; touch: Box; to: 'github' | `#${string}` }[];
 }
+
+type Box = [number, number, number, number];
+/** The address in the left margin, from here to there. */
+const margin = (y0: number, y1: number): Page['printed'][number] => ({ box: [-20, y0 - 8, 52, y1 + 8], touch: [-80, y0 - 40, 130, y1 + 40], to: 'github' });
 
 const all: Page[] = [
   {
@@ -34,6 +44,11 @@ const all: Page[] = [
     accent: '#f0b93a',
     centre: 50,
     split: 972,
+    printed: [
+      margin(176, 303),
+      { box: [690, 897, 893, 936], touch: [480, 830, 930, 937], to: 'github' },
+      { box: [75, 1089, 893, 1135], touch: [60, 1089, 920, 1200], to: '#contact' },
+    ],
     leftFirst: true,
     own: true,
   },
@@ -46,6 +61,7 @@ const all: Page[] = [
     accent: '#8ea9ff',
     centre: 27.1,
     split: 1064,
+    printed: [margin(48, 304)],
     leftFirst: true,
     project: 'multilingual-rag',
   },
@@ -58,6 +74,7 @@ const all: Page[] = [
     accent: '#f0522b',
     centre: 69.9,
     split: 866,
+    printed: [margin(28, 254)],
     leftFirst: false,
     project: 'the-sentinel',
   },
@@ -70,6 +87,7 @@ const all: Page[] = [
     accent: '#9a78ff',
     centre: 72.1,
     split: 866,
+    printed: [margin(40, 341)],
     leftFirst: false,
     project: 'accessibility-keyboard',
   },
@@ -82,6 +100,7 @@ const all: Page[] = [
     accent: '#d9ff43',
     centre: 28.75,
     split: 1064,
+    printed: [margin(73, 254)],
     leftFirst: true,
     project: 'noesis',
   },
@@ -94,6 +113,7 @@ const all: Page[] = [
     accent: '#f0b93a',
     centre: 50,
     split: 972,
+    printed: [margin(176, 303)],
     leftFirst: true,
     own: true,
   },
@@ -106,6 +126,7 @@ const all: Page[] = [
     accent: '#f0b93a',
     centre: 50,
     split: 972,
+    printed: [],
     leftFirst: true,
     own: true,
   },

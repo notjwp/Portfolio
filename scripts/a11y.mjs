@@ -22,11 +22,16 @@ const check = (ok, text, more = '') => {
 
 const browser = await chromium.launch({ channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist'] });
 
-async function open(path, options = {}, before) {
+async function open(path, options = {}, before, desktopSite = false) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options });
   // nothing leaves the machine: no Gmail tab, no mail program
   await context.route((url) => url.origin !== new URL(base).origin, (route) => route.abort());
   const page = await context.newPage();
+  // "Desktop site" in the menu of a phone's browser does just this: it does not listen to the line about the viewport
+  if (desktopSite) await page.route(base + path, async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: (await response.text()).replace(/<meta name="viewport"[^>]*>/, '') });
+  });
   if (before) await page.addInitScript(before);
   await page.goto(base + path);
   await page.waitForSelector(path === '/resume' ? 'header' : 'html.live, html.still', { state: 'attached', timeout: 60_000 });
@@ -121,6 +126,23 @@ console.log('phone held upright: the page lies on its side');
   await page.waitForTimeout(900);
   await page.tap('#ways a[href="#contact"]');
   await page.waitForTimeout(3500);
+  const links = await page.evaluate(() => [...document.querySelectorAll('#desk .reach a')].map((a) => { const r = a.getBoundingClientRect(); return [a.textContent.slice(0, 8), Math.round(r.width), Math.round(r.height)]; }));
+  check(links.length === 4 && links.every(([, w, h]) => w >= 44 && h >= 44), 'every way to reach him is large enough for a finger', JSON.stringify(links));
+  // one swipe back: to the beginning of this poster, and then to the one before
+  const cdp = await page.context().newCDPSession(page);
+  const swipe = async (x0, x1, ms) => {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y: 300 }] });
+    for (let i = 1; i <= 10; i++) { await page.waitForTimeout(ms / 10); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + ((x1 - x0) * i) / 10, y: 300 }] }); }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(1800);
+  };
+  await swipe(300, 80, 120);
+  const before = (await look()).at;
+  await page.tap('#menu');
+  await page.waitForTimeout(900);
+  await page.tap('#ways a[href="#contact"]');
+  await page.waitForTimeout(3500);
+  check(before === 'noesis' && (await look()).at === 'contact', 'one swipe back goes to the poster before', before);
   const box = await page.locator('#desk textarea').boundingBox();
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
   await page.waitForTimeout(500);
@@ -130,6 +152,41 @@ console.log('phone held upright: the page lies on its side');
   await page.tap('#desk .back');
   await page.waitForTimeout(400);
   check(!(await page.evaluate(() => document.documentElement.classList.contains('writing'))), 'and lies down again');
+  await page.context().close();
+}
+
+console.log('what is printed on the posters can be followed');
+{
+  const page = await open('/');
+  const lists = await page.evaluate(() => [...document.querySelectorAll('.flat')].map((n) => [n.id, JSON.parse(n.dataset.printed)]));
+  check(lists.length === 6 && lists.every(([, l]) => l.length && l.every((p) => /^(https:\/\/github\.com\/notjwp|#contact$)/.test(p.href))), 'every poster has its address', JSON.stringify(lists));
+  await page.waitForTimeout(5000);
+  // "Open to work", at the lower left of the first poster: x and y in its own units, 1920 by 1200, the window has the same shape
+  await page.mouse.click(300 * 0.75, 1112 * 0.75);
+  await page.waitForTimeout(3000);
+  check((await page.evaluate(() => document.documentElement.dataset.at)) === 'contact', '"Open to work" leads to Contact');
+  await page.context().close();
+}
+
+console.log('phone held upright, with "Desktop site" switched on');
+{
+  const page = await open('/', { ...PHONE, screen: PHONE.viewport }, undefined, true);
+  // in pixels of the phone, whatever the page takes its window for
+  const look = () => page.evaluate(() => {
+    const far = innerWidth / screen.width, size = (id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((n) => Math.round(n / far)); };
+    return { far, zoom: visualViewport.scale * far, stage: size('stage'), menu: size('menu')[2], at: document.documentElement.dataset.at };
+  });
+  const near = (a, b) => Math.abs(a - b) <= 2;
+  const start = await look();
+  check(start.far > 2 && start.far < 3 && near(start.zoom * 100, 100), 'the browser shows the whole window and no more', JSON.stringify(start));
+  check([0, 0, 390, 844].every((n, i) => near(n, start.stage[i])), 'the poster fills it', JSON.stringify(start));
+  check(start.menu >= 44, 'the menu is as large as ever', JSON.stringify(start));
+  await page.waitForTimeout(3000);
+  await page.tap('#menu');
+  await page.waitForTimeout(900);
+  await page.tap('#ways a[href="#sentinel"]');
+  await page.waitForTimeout(3000);
+  check((await look()).at === 'sentinel', 'the menu takes you there');
   await page.context().close();
 }
 

@@ -27,5 +27,5 @@ import { pages } from '../posters/pages';
   for (const leaf of document.querySelectorAll('.leaf')) dress(leaf, () => 1.05);
 
   const posters = Object.entries({ about, chatbot, sentinel, keyboard, noesis, contact });
-  stage(posters.map(([id, it]) => ({ id, length: Number(document.getElementById(id)!.dataset.length), own: id === 'about' || id === 'contact', ...it })));
+  stage(posters.map(([id, it]) => ({ id, length: Number(document.getElementById(id)!.dataset.length), printed: JSON.parse(document.getElementById(id)!.dataset.printed!), own: id === 'about' || id === 'contact', ...it })));
 </script>

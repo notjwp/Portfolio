@@ -30,7 +30,7 @@ public/            icons, og.jpg, resume.pdf
 
 **Changing words.** The words printed on the posters are part of the pictures and are not in this repo as text. The text for search engines and screen readers, the form and the links come from `src/data/`.
 
-**Phones.** They only get the wide posters. While a phone is held upright the page lies on its side (class `turned`: `layouts/Posters.astro`, `posters/posters.css`, `resize` in `posters/lib/stage.js`), after a short "Turn your phone" the very first time (`components/Turn.astro`). The coins of the menu wait on the right edge there, and the contact form gets up for the keyboard.
+**Phones.** They only get the wide posters. While a phone is held upright the page lies on its side (class `turned`: `layouts/Posters.astro`, `posters/posters.css`, `resize` in `posters/lib/stage.js`), after a short "Turn your phone" the very first time (`components/Turn.astro`). The coins of the menu wait on the right edge there, and the contact form gets up for the keyboard. The way through is less than half as long as on a computer (`PACE` in `posters/lib/stage.js`), and one quick swipe back goes to the beginning of the poster, the next one to the poster before. With "Desktop site" switched on in the phone's browser the window counts as about 980 px wide: then (class `desktop`) the body scrolls instead of the page, and everything is scaled up to its normal size.
 
 **Tall windows** (tablets, narrow windows, and phones without motion or 3D). A tall window shows only the figure of a poster, and its text comes up over it as a sheet of paper (`components/Leaf.astro`, words in `posters/leaf/text.ts`). `PHONE` in each `story.js` says how long each part takes to scroll.
 

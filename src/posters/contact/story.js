@@ -17,7 +17,8 @@ export const SLANT = -40;
 // HELLO in small under the title: the middle of each letter, and their height
 export const KEY = { x: [1478, 1563, 1643, 1728, 1810], y: 303 };
 // the two boxes you can use: x, y, width, height   the line in each gap: its left end and its width
-export const BOX = { reach: [76, 850, 870, 272], write: [974, 850, 870, 272] }, SIGN = { wide: [96, 1728], tall: [700, 520] };
+// LOW: their upper edge and height on a phone, where they need the room
+export const BOX = { reach: [76, 850, 870, 272], write: [974, 850, 870, 272] }, LOW = [826, 312], SIGN = { wide: [96, 1728], tall: [700, 520] };
 
 // scrolling: when it leaves its place, and when each cut opens. It does not close again: the page ends with the head open and all four names there.   TURN: how far the pieces have turned by then
 export const LEAVE = [0.02, 0.16], OPEN = [0, 1, 2, 3].map((i) => [0.13 + 0.15 * i, 0.29 + 0.15 * i]), TURN = [0.12, 1, 4.85];

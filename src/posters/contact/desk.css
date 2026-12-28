@@ -67,6 +67,24 @@ html:not(.live):not(.still) #desk .box{opacity:0}
   html:not(.turned) #desk .sign{--v:min(var(--wide)/555,var(--high)/1200);width:calc(520*var(--v));height:calc(68*var(--v));z-index:-1}
   html:not(.turned) #desk .sign b{font-size:calc(52*var(--v))}html:not(.turned) #desk .sign small{font-size:calc(18.5*var(--v));max-width:calc(270*var(--v))}
   html:not(.turned) #desk.past .sign{opacity:0!important;pointer-events:none!important}}
+/* A phone that lies on its side: the poster is a third of its size there, so of the two boxes only what a finger needs is left, at a size for a finger. LOW in story.js says where they are */
+.phone:not(.writing,.still) #desk .box{--y:826!important;--h:312!important}
+.phone:not(.still) #desk .reach header{flex:0 0 50%;padding:0 calc(26*var(--u)) 0 0}
+.phone:not(.still) #desk .mail{flex:1;align-self:stretch;display:flex;align-items:center;padding-left:calc(20*var(--u));font-size:calc(50*var(--u))}
+.phone:not(.still) #desk .reach :is(.mail,li a){text-decoration:underline 1px var(--gold);text-underline-offset:.22em}
+.phone:not(.still) #desk .reach a:active{background:var(--gold);color:#0a0907}
+.phone:not(.still) #desk .copy{--b:calc(1.35*var(--u))}
+.phone:not(.still) #desk .copy::after{content:'';position:absolute;inset:calc(-34*var(--u)) calc(-24*var(--u))}
+.phone:not(.still) #desk ul{flex:1;display:grid;grid-template-columns:repeat(3,1fr);padding:0}
+.phone:not(.still) #desk li{display:grid}.phone:not(.still) #desk li+li{border-left:1px solid var(--bone)}
+.phone:not(.still) #desk li a{align-items:center;justify-content:center;padding:0;font:600 calc(50*var(--u))/1 Grenze,Georgia,serif}
+.phone:not(.still) #desk li :is(i,small){display:none}
+.phone:not(.writing,.still) #desk .write>label:not(.wide){display:none}
+.phone:not(.writing,.still) #desk .write{grid-template-rows:1fr auto}
+.phone:not(.writing,.still) #desk .write label span{font-size:calc(32*var(--u))}
+.phone:not(.writing,.still) #desk .write textarea{font-size:calc(42*var(--u));line-height:1.1;overflow:hidden}
+.phone:not(.writing,.still) #desk .write .btn{--b:calc(1.5*var(--u))}
+.phone:not(.writing,.still) #desk .foot p{font-size:calc(36*var(--u));line-height:1.1}
 /* Writing on a phone. The keyboard always stands upright, whichever way the page lies, so the form gets up for it and fills what the keyboard leaves free (--seen, see desk.js). Before that one tap anywhere on it opens it */
 .phone:not(.writing,.still) #desk .write>*{pointer-events:none}
 #desk .back{display:none}
@@ -74,6 +92,8 @@ html.writing{overflow:hidden!important}
 .writing #dial{visibility:hidden}
 html.phone.writing #desk .write{--u:1px;position:fixed;z-index:9;left:0;top:0;width:100vw;height:var(--seen,100%);transform:none!important;opacity:1!important;visibility:visible!important;overflow-y:auto;overscroll-behavior:contain;grid-template-columns:1fr;grid-template-rows:none;align-content:start;gap:18px;padding:22px max(20px,(100vw - 620px)/2) 24px;background:var(--plate);box-shadow:none;font-size:18px}
 html.phone.turned.writing #desk .write{transform:translateY(var(--high)) rotate(-90deg)!important}
+html.phone.turned.desktop.writing #desk .write{width:var(--high);padding-inline:20px}
+.turned.desktop.writing body{overflow:hidden}
 .phone.writing #desk .write>*{grid-column:1}
 .phone.writing #desk .write :is(input:not([type=checkbox]),textarea){font-size:19px;padding:8px 0 9px}
 .phone.writing #desk .write textarea{min-height:104px;flex:none}
